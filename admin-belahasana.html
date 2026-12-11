@@ -123,7 +123,10 @@ const firebaseConfig = {
     const auth = firebase.auth();
     const db = firebase.firestore();
     const ADMIN_EMAIL = "ahmadnd108@gmail.com";
-
+db.settings({
+  experimentalForceLongPolling: true,
+  merge: true
+});
     function adminLogin() {
       const provider = new firebase.auth.GoogleAuthProvider();
       auth.signInWithPopup(provider);
