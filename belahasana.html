@@ -314,19 +314,21 @@ const firebaseConfig = {
     });
 
     function playVideo(url, title) {
-      const player = document.getElementById('mainVideoPlayer');
-      document.getElementById('currentVideoTitle').textContent = title;
-      // تحويل روابط يوتيوب العادية إلى Embed تلقائياً
-      if (url.includes('youtube.com')) {
-        const id = url.split('v=')[1].split('&')[0];
-        player.innerHTML = `<iframe src="https://youtube.com{id}?autoplay=0" allowfullscreen></iframe>`;
-      } else if (url.includes('youtu.be/')) {
-        const id = url.split('youtu.be/')[1].split('?')[0];
-        player.innerHTML = `<iframe src="https://youtube.com{id}?autoplay=0" allowfullscreen></iframe>`;
-      } else {
-        player.innerHTML = `<video src="${url}" controls></video>`;
-      }
-    }
+  const player = document.getElementById('mainVideoPlayer');
+  document.getElementById('currentVideoTitle').textContent = title;
+
+  // استخراج معرف فيديو يوتيوب من أي صيغة رابط (عادي، قصير، Shorts، أو Live)
+  const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+
+  if (ytMatch && ytMatch[1]) {
+    const videoId = ytMatch[1];
+    player.innerHTML = `<iframe src="https://youtube.com{videoId}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+  } else {
+    // في حال كان الرابط ملف فيديو مباشر (مثل MP4)
+    player.innerHTML = `<video src="${url}" controls playsinline></video>`;
+  }
+}
+
 
     // 6. جلب أخبار RSS من الروابط التي حددها الأدمن في Firestore
     async function loadRSSFeeds() {
