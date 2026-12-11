@@ -330,35 +330,60 @@ function playVideo(url, title) {
 }
 
 
-    // 6. جلب أخبار RSS من الروابط التي حددها الأدمن في Firestore
-    async function loadRSSFeeds() {
-      const rssContainer = document.getElementById('rssFeed');
-      const snap = await db.collection('rss_sources').where('isActive', '==', true).get();
-      if (snap.empty) {
-        rssContainer.innerHTML = '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً.</p>';
-        return;
+   const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+async function fetchWithTimeout(url, ms = 8000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  finally { clearTimeout(t); }
+}
+
+async function loadRSSFeeds() {
+  const rssContainer = document.getElementById('rssFeed');
+  const snap = await db.collection('rss_sources').where('isActive', '==', true).get();
+
+  if (snap.empty) {
+    rssContainer.innerHTML = '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً.</p>';
+    return;
+  }
+
+  const results = await Promise.allSettled(
+    snap.docs.map(async doc => {
+      const source = doc.data();
+      const url = source.url?.trim();
+      if (!url) throw new Error('Missing URL');
+
+      const api = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`;
+      const res = await fetchWithTimeout(api);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.status !== 'ok' || !Array.isArray(data.items)) {
+        throw new Error(data.message || 'rss2json error');
       }
-      rssContainer.innerHTML = '';
-      
-      for (const doc of snap.docs) {
-        const source = doc.data();
-        try {
-          const res = await fetch(`https://rss2json.com{encodeURIComponent(source.url)}`);
-          const data = await res.json();
-          if (data.items) {
-            data.items.slice(0, 5).forEach(item => {
-              rssContainer.innerHTML += `
-                <div class="rss-item">
-                  <span class="rss-source">${source.name}</span>
-                  <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
-                </div>
-              `;
-            });
-          }
-        } catch (err) { console.error('RSS Error:', err); }
-      }
+      return { source, items: data.items.slice(0, 5) };
+    })
+  );
+
+  let html = '';
+  results.forEach(r => {
+    if (r.status !== 'fulfilled') {
+      console.warn('RSS Error:', r.reason?.message);
+      return;
     }
-    loadRSSFeeds();
+    const { source, items } = r.value;
+    items.forEach(item => {
+      html += `
+        <div class="rss-item">
+          <span class="rss-source">${esc(source.name)}</span>
+          <a href="${esc(item.link || '#')}" target="_blank" rel="noopener noreferrer">${esc(item.title || 'بدون عنوان')}</a>
+        </div>`;
+    });
+  });
+
+  rssContainer.innerHTML = html || '<p style="color:var(--text-muted);">تعذر تحميل الأخبار حالياً، تأكد من صحة روابط RSS.</p>';
+};
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
