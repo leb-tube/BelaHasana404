@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة التحكم السرية | بلا حصانة 404</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
     body { background: #0d1117; color: #f0f6fc; font-family: 'Cairo', sans-serif; padding: 20px; }
     .container { max-width: 1100px; margin: auto; }
@@ -24,38 +24,28 @@
 </head>
 <body>
 
-  <!-- شاشة تسجيل الدخول للأدمن -->
   <div id="loginScreen" style="text-align:center; margin-top:100px;">
     <h1>غرفة التحكم المركزية - بلا حصانة 404</h1>
     <p style="color:#8b949e; margin-bottom:20px;">الوصول مقيد بالمدير العام فقط (ahmadnd108@gmail.com)</p>
     <button class="btn-add" style="font-size:1.1rem;" onclick="adminLogin()">تسجيل الدخول بحساب الأدمن</button>
   </div>
 
-  <!-- لوحة التحكم الفعلية (مخفية حتى التحقق) -->
   <div id="adminDashboard" class="container" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
       <h1>لوحة إدارة بلا حصانة 404</h1>
       <button class="btn-disable" onclick="firebase.auth().signOut()">تسجيل الخروج</button>
     </div>
 
-    <!-- 1. التحكم بالصحافيين (Enable / Disable) -->
     <div class="panel">
       <h2>إدارة الصحافيين والاعتمادات</h2>
       <table>
         <thead>
-          <tr>
-            <th>الصحافي</th>
-            <th>الرقم الصحافي</th>
-            <th>البريد الإلكتروني</th>
-            <th>الحالة</th>
-            <th>الإجراء</th>
-          </tr>
+          <tr><th>الصحافي</th><th>الرقم الصحافي</th><th>البريد الإلكتروني</th><th>الحالة</th><th>الإجراء</th></tr>
         </thead>
         <tbody id="journalistsTable"></tbody>
       </table>
     </div>
 
-    <!-- 2. التحكم بسلسلة الفيديوهات -->
     <div class="panel">
       <h2>إدارة سلسلة الفيديوهات</h2>
       <div>
@@ -64,14 +54,11 @@
         <button class="btn-add" onclick="addVideo()">+ إضافة فيديو للقائمة</button>
       </div>
       <table>
-        <thead>
-          <tr><th>العنوان</th><th>الرابط</th><th>حذف</th></tr>
-        </thead>
+        <thead><tr><th>العنوان</th><th>الرابط</th><th>حذف</th></tr></thead>
         <tbody id="videosTable"></tbody>
       </table>
     </div>
 
-    <!-- 3. التحكم بروابط RSS العالمية -->
     <div class="panel">
       <h2>إدارة مصادر الأخبار العالمية (RSS)</h2>
       <div>
@@ -80,305 +67,255 @@
         <button class="btn-add" onclick="addRSS()">+ إضافة مصدر RSS</button>
       </div>
       <table>
-        <thead>
-          <tr><th>المصدر</th><th>الرابط</th><th>حذف</th></tr>
-        </thead>
+        <thead><tr><th>المصدر</th><th>الرابط</th><th>حذف</th></tr></thead>
         <tbody id="rssTable"></tbody>
       </table>
     </div>
 
-    <!-- 4. مراقبة وحذف التقارير المنشورة -->
     <div class="panel">
       <h2>مراقبة التقارير الصحافية المنشورة</h2>
       <table>
-        <thead>
-          <tr><th>العنوان</th><th>الصحافي</th><th>حذف فوري</th></tr>
-        </thead>
+        <thead><tr><th>العنوان</th><th>الصحافي</th><th>حذف فوري</th></tr></thead>
         <tbody id="reportsAdminTable"></tbody>
       </table>
     </div>
   </div>
 
- 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
-
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
   <script>
-    // ضع نفس إعدادات مشروع Firebase الجديد هنا
-const firebaseConfig = {
-  apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
-  authDomain: "belahasana404.firebaseapp.com",
-  projectId: "belahasana404",
-  storageBucket: "belahasana404.firebasestorage.app",
-  messagingSenderId: "94753126610",
-  appId: "1:94753126610:web:01464959716de83989950b",
-  measurementId: "G-VKB3R3QDH2"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+      authDomain: "belahasana404.firebaseapp.com",
+      projectId: "belahasana404",
+      storageBucket: "belahasana404.firebasestorage.app",
+      messagingSenderId: "94753126610",
+      appId: "1:94753126610:web:01464959716de83989950b",
+      measurementId: "G-VKB3R3QDH2"
+    };
 
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
     const ADMIN_EMAIL = "ahmadnd108@gmail.com";
-db.settings({
-  experimentalForceLongPolling: true,
-  merge: true
-});
- 
-  
-  // ====== أدوات مساعدة ======
-  function esc(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
+    db.settings({ experimentalForceLongPolling: true, merge: true });
 
-  function safeLink(url) {
-    try {
-      const u = new URL(url);
-      return u.protocol === "http:" || u.protocol === "https:" ? url : "#";
-    } catch {
-      return "#";
+    // ====== أدوات ======
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-  }
-
-  function isValidHttpUrl(s) {
-    try {
-      const u = new URL(s);
-      return u.protocol === "http:" || u.protocol === "https:";
-    } catch {
-      return false;
+    function safeLink(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === "http:" || u.protocol === "https:") ? url : "#";
+      } catch { return "#"; }
     }
-  }
-
-  // ====== تسجيل دخول الأدمن ======
-  function adminLogin() {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch((e) => {
-      console.error("Google sign-in failed:", e);
-      alert("تعذر تسجيل الدخول: " + e.message);
-    });
-  }
-
-  // ====== مراقبة حالة المصادقة ======
-  let adminUnsubs = [];       // دوال إلغاء مستمعي Firestore
-  let adminInitialized = false;
-
-  auth.onAuthStateChanged((user) => {
-    const loginScreen = document.getElementById("loginScreen");
-    const dashboard = document.getElementById("adminDashboard");
-
-    // إلغاء أي مستمعين سابقين قبل إعادة التهيئة
-    adminUnsubs.forEach((u) => { try { u(); } catch {} });
-    adminUnsubs = [];
-    adminInitialized = false;
-
-    if (user && user.email === ADMIN_EMAIL) {
-      loginScreen.style.display = "none";
-      dashboard.style.display = "block";
-      if (!adminInitialized) {
-        adminInitialized = true;
-        loadAdminData();
-      }
-    } else {
-      if (user) {
-        alert("عذراً، هذا الحساب غير مصرح له بدخول لوحة الإدارة!");
-        auth.signOut();
-      }
-      loginScreen.style.display = "block";
-      dashboard.style.display = "none";
+    function isValidHttpUrl(s) {
+      try { const u = new URL(s); return u.protocol === "http:" || u.protocol === "https:"; }
+      catch { return false; }
     }
-  });
 
-  // ====== تحميل بيانات لوحة الإدارة ======
-  function loadAdminData() {
-    // 1) الصحافيون
-    adminUnsubs.push(
-      db.collection("journalists").orderBy("createdAt", "desc").onSnapshot(
-        (snap) => {
-          const tbody = document.getElementById("journalistsTable");
-          tbody.innerHTML = snap.docs.map((doc) => {
-            const j = doc.data();
-            const photo = safeLink(j.photo || "");
-            const statusText =
-              j.status === "active" ? "مفعل"
-              : j.status === "disabled" ? "موقوف"
-              : "قيد الانتظار";
-            return `
-              <tr>
-                <td>
-                  ${photo !== "#" ? `<img src="${esc(photo)}" alt="" style="width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-left:8px;">` : ""}
-                  ${esc(j.name)}
-                </td>
-                <td>${esc(j.pressId)}</td>
-                <td>${esc(j.email)}</td>
-                <td class="status-${esc(j.status)}">${statusText}</td>
-                <td>
-                  <button class="btn-enable" data-action="jstatus" data-id="${esc(doc.id)}" data-status="active">تفعيل</button>
-                  <button class="btn-disable" data-action="jstatus" data-id="${esc(doc.id)}" data-status="disabled">إيقاف</button>
-                </td>
-              </tr>`;
-          }).join("");
-        },
-        (err) => console.error("journalists listener:", err)
-      )
-    );
-
-    // 2) الفيديوهات
-    adminUnsubs.push(
-      db.collection("news_videos").orderBy("createdAt", "desc").onSnapshot(
-        (snap) => {
-          const tbody = document.getElementById("videosTable");
-          tbody.innerHTML = snap.docs.map((doc) => {
-            const v = doc.data();
-            const link = safeLink(v.videoUrl || "");
-            return `
-              <tr>
-                <td>${esc(v.title)}</td>
-                <td dir="ltr">${link !== "#" ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(v.videoUrl)}</a>` : esc(v.videoUrl)}</td>
-                <td><button class="btn-disable" data-action="delete" data-coll="news_videos" data-id="${esc(doc.id)}">حذف</button></td>
-              </tr>`;
-          }).join("");
-        },
-        (err) => console.error("news_videos listener:", err)
-      )
-    );
-
-    // 3) مصادر RSS
-    adminUnsubs.push(
-      db.collection("rss_sources").onSnapshot(
-        (snap) => {
-          const tbody = document.getElementById("rssTable");
-          tbody.innerHTML = snap.docs.map((doc) => {
-            const r = doc.data();
-            return `
-              <tr>
-                <td>${esc(r.name)}</td>
-                <td dir="ltr">${esc(r.url)}</td>
-                <td><button class="btn-disable" data-action="delete" data-coll="rss_sources" data-id="${esc(doc.id)}">حذف</button></td>
-              </tr>`;
-          }).join("");
-        },
-        (err) => console.error("rss_sources listener:", err)
-      )
-    );
-
-    // 4) التقارير
-    adminUnsubs.push(
-      db.collection("news_reports").orderBy("createdAt", "desc").onSnapshot(
-        (snap) => {
-          const tbody = document.getElementById("reportsAdminTable");
-          tbody.innerHTML = snap.docs.map((doc) => {
-            const rep = doc.data();
-            return `
-              <tr>
-                <td>${esc(rep.title)}</td>
-                <td>${esc(rep.authorName)} (${esc(rep.pressId)})</td>
-                <td><button class="btn-disable" data-action="delete" data-coll="news_reports" data-id="${esc(doc.id)}">حذف التقرير</button></td>
-              </tr>`;
-          }).join("");
-        },
-        (err) => console.error("news_reports listener:", err)
-      )
-    );
-  }
-
-  // ====== تفويض الأحداث لكل الجداول (بدل onclick المضمّن) ======
-  ["journalistsTable", "videosTable", "rssTable", "reportsAdminTable"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-
-      const action = btn.dataset.action;
-      const docId = btn.dataset.id;
-
-      if (action === "jstatus") {
-        setJournalistStatus(docId, btn.dataset.status);
-      } else if (action === "delete") {
-        adminDeleteDoc(btn.dataset.coll, docId);
-      }
-    });
-  });
-
-  // ====== إجراءات التحكم ======
-  async function setJournalistStatus(uid, status) {
-    if (!["active", "disabled"].includes(status)) return;
-    try {
-      await db.collection("journalists").doc(uid).update({ status });
-    } catch (e) {
-      console.error("setJournalistStatus:", e);
-      alert("تعذر تحديث الحالة: " + e.message);
-    }
-  }
-
-  async function addVideo() {
-    const titleEl = document.getElementById("vidTitle");
-    const urlEl = document.getElementById("vidUrl");
-    const title = titleEl.value.trim();
-    const videoUrl = urlEl.value.trim();
-
-    if (!title || !videoUrl) return alert("أكمل البيانات");
-    if (!isValidHttpUrl(videoUrl)) return alert("رابط الفيديو غير صالح (يجب أن يبدأ بـ http/https)");
-
-    try {
-      await db.collection("news_videos").add({
-        title,
-        videoUrl,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    // ====== تسجيل الدخول ======
+    function adminLogin() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(e => {
+        console.error("Google sign-in failed:", e);
+        alert("تعذر تسجيل الدخول: " + e.message);
       });
-      titleEl.value = "";
-      urlEl.value = "";
-    } catch (e) {
-      console.error("addVideo:", e);
-      alert("تعذر الحفظ: " + e.message);
     }
-  }
 
-  async function addRSS() {
-    const nameEl = document.getElementById("rssName");
-    const urlEl = document.getElementById("rssUrl");
-    const name = nameEl.value.trim();
-    const url = urlEl.value.trim();
+    // ====== مراقبة المصادقة ======
+    let adminUnsubs = [];
+    let adminInitialized = false;
 
-    if (!name || !url) return alert("أكمل البيانات");
-    if (!isValidHttpUrl(url)) return alert("رابط RSS غير صالح (يجب أن يبدأ بـ http/https)");
+    auth.onAuthStateChanged((user) => {
+      const loginScreen = document.getElementById("loginScreen");
+      const dashboard = document.getElementById("adminDashboard");
 
-    try {
-      const dup = await db.collection("rss_sources").where("url", "==", url).limit(1).get();
-      if (!dup.empty) return alert("هذا المصدر مضاف مسبقاً");
+      adminUnsubs.forEach(u => { try { u(); } catch {} });
+      adminUnsubs = [];
+      adminInitialized = false;
 
-      await db.collection("rss_sources").add({ name, url, isActive: true });
-      nameEl.value = "";
-      urlEl.value = "";
-    } catch (e) {
-      console.error("addRSS:", e);
-      alert("تعذر الحفظ: " + e.message);
+      if (user && user.email === ADMIN_EMAIL) {
+        loginScreen.style.display = "none";
+        dashboard.style.display = "block";
+        if (!adminInitialized) {
+          adminInitialized = true;
+          loadAdminData();
+        }
+      } else {
+        if (user) {
+          alert("عذراً، هذا الحساب غير مصرح له بدخول لوحة الإدارة!");
+          auth.signOut();
+        }
+        loginScreen.style.display = "block";
+        dashboard.style.display = "none";
+      }
+    });
+
+    // ====== تحميل البيانات ======
+    function loadAdminData() {
+      adminUnsubs.push(
+        db.collection("journalists").orderBy("createdAt", "desc").onSnapshot(
+          (snap) => {
+            document.getElementById("journalistsTable").innerHTML = snap.docs.map(doc => {
+              const j = doc.data();
+              const photo = safeLink(j.photo || "");
+              const statusText = j.status === "active" ? "مفعل" : j.status === "disabled" ? "موقوف" : "قيد الانتظار";
+              return `
+                <tr>
+                  <td>
+                    ${photo !== "#" ? `<img src="${esc(photo)}" alt="" style="width:30px;height:30px;border-radius:50%;vertical-align:middle;margin-left:8px;">` : ""}
+                    ${esc(j.name)}
+                  </td>
+                  <td>${esc(j.pressId)}</td>
+                  <td>${esc(j.email)}</td>
+                  <td class="status-${esc(j.status)}">${statusText}</td>
+                  <td>
+                    <button class="btn-enable" data-action="jstatus" data-id="${esc(doc.id)}" data-status="active">تفعيل</button>
+                    <button class="btn-disable" data-action="jstatus" data-id="${esc(doc.id)}" data-status="disabled">إيقاف</button>
+                  </td>
+                </tr>`;
+            }).join("");
+          },
+          err => console.error("journalists listener:", err)
+        )
+      );
+
+      adminUnsubs.push(
+        db.collection("news_videos").orderBy("createdAt", "desc").onSnapshot(
+          (snap) => {
+            document.getElementById("videosTable").innerHTML = snap.docs.map(doc => {
+              const v = doc.data();
+              const link = safeLink(v.videoUrl || "");
+              return `
+                <tr>
+                  <td>${esc(v.title)}</td>
+                  <td dir="ltr">${link !== "#" ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(v.videoUrl)}</a>` : esc(v.videoUrl)}</td>
+                  <td><button class="btn-disable" data-action="delete" data-coll="news_videos" data-id="${esc(doc.id)}">حذف</button></td>
+                </tr>`;
+            }).join("");
+          },
+          err => console.error("news_videos listener:", err)
+        )
+      );
+
+      adminUnsubs.push(
+        db.collection("rss_sources").onSnapshot(
+          (snap) => {
+            document.getElementById("rssTable").innerHTML = snap.docs.map(doc => {
+              const r = doc.data();
+              return `
+                <tr>
+                  <td>${esc(r.name)}</td>
+                  <td dir="ltr">${esc(r.url)}</td>
+                  <td><button class="btn-disable" data-action="delete" data-coll="rss_sources" data-id="${esc(doc.id)}">حذف</button></td>
+                </tr>`;
+            }).join("");
+          },
+          err => console.error("rss_sources listener:", err)
+        )
+      );
+
+      adminUnsubs.push(
+        db.collection("news_reports").orderBy("createdAt", "desc").onSnapshot(
+          (snap) => {
+            document.getElementById("reportsAdminTable").innerHTML = snap.docs.map(doc => {
+              const rep = doc.data();
+              return `
+                <tr>
+                  <td>${esc(rep.title)}</td>
+                  <td>${esc(rep.authorName)} (${esc(rep.pressId)})</td>
+                  <td><button class="btn-disable" data-action="delete" data-coll="news_reports" data-id="${esc(doc.id)}">حذف التقرير</button></td>
+                </tr>`;
+            }).join("");
+          },
+          err => console.error("news_reports listener:", err)
+        )
+      );
     }
-  }
 
-  // ملاحظة: أعدنا تسمية deleteDoc → adminDeleteDoc لتجنّب تعارضها مع Firebase SDK
-  async function adminDeleteDoc(collection, id) {
-    if (!confirm("هل أنت متأكد من الحذف النهائي؟")) return;
-    try {
-      await db.collection(collection).doc(id).delete();
-    } catch (e) {
-      console.error("adminDeleteDoc:", e);
-      alert("تعذر الحذف: " + e.message);
+    // ====== تفويض الأحداث ======
+    ["journalistsTable", "videosTable", "rssTable", "reportsAdminTable"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const docId = btn.dataset.id;
+        if (action === "jstatus") setJournalistStatus(docId, btn.dataset.status);
+        else if (action === "delete") adminDeleteDoc(btn.dataset.coll, docId);
+      });
+    });
+
+    // ====== الإجراءات ======
+    async function setJournalistStatus(uid, status) {
+      if (!["active", "disabled"].includes(status)) return;
+      try {
+        await db.collection("journalists").doc(uid).update({ status });
+      } catch (e) {
+        console.error("setJournalistStatus:", e);
+        alert("تعذر تحديث الحالة: " + e.message);
+      }
     }
-  }
 
-  // إلغاء المستمعين عند مغادرة الصفحة
-  window.addEventListener("beforeunload", () => {
-    adminUnsubs.forEach((u) => { try { u(); } catch {} });
-  });
-</script>
+    async function addVideo() {
+      const titleEl = document.getElementById("vidTitle");
+      const urlEl = document.getElementById("vidUrl");
+      const title = titleEl.value.trim();
+      const videoUrl = urlEl.value.trim();
+      if (!title || !videoUrl) return alert("أكمل البيانات");
+      if (!isValidHttpUrl(videoUrl)) return alert("رابط الفيديو غير صالح (يجب أن يبدأ بـ http/https)");
+      try {
+        await db.collection("news_videos").add({
+          title, videoUrl,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+        titleEl.value = "";
+        urlEl.value = "";
+      } catch (e) {
+        console.error("addVideo:", e);
+        alert("تعذر الحفظ: " + e.message);
+      }
+    }
+
+    async function addRSS() {
+      const nameEl = document.getElementById("rssName");
+      const urlEl = document.getElementById("rssUrl");
+      const name = nameEl.value.trim();
+      const url = urlEl.value.trim();
+      if (!name || !url) return alert("أكمل البيانات");
+      if (!isValidHttpUrl(url)) return alert("رابط RSS غير صالح (يجب أن يبدأ بـ http/https)");
+      try {
+        const dup = await db.collection("rss_sources").where("url", "==", url).limit(1).get();
+        if (!dup.empty) return alert("هذا المصدر مضاف مسبقاً");
+        await db.collection("rss_sources").add({ name, url, isActive: true });
+        nameEl.value = "";
+        urlEl.value = "";
+      } catch (e) {
+        console.error("addRSS:", e);
+        alert("تعذر الحفظ: " + e.message);
+      }
+    }
+
+    async function adminDeleteDoc(collection, id) {
+      if (!confirm("هل أنت متأكد من الحذف النهائي؟")) return;
+      try {
+        await db.collection(collection).doc(id).delete();
+      } catch (e) {
+        console.error("adminDeleteDoc:", e);
+        alert("تعذر الحذف: " + e.message);
+      }
+    }
+
+    window.addEventListener("beforeunload", () => {
+      adminUnsubs.forEach(u => { try { u(); } catch {} });
+    });
+  </script>
 </body>
 </html>
