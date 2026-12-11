@@ -340,39 +340,57 @@ async function fetchWithTimeout(url, ms = 8000) {
   try { return await fetch(url, { signal: ctrl.signal }); }
   finally { clearTimeout(t); }
 }
-
 async function fetchSourceItems(feedUrl) {
-  // المحاولة 1: عبر rss2json
+  // Attempt 1: rss2json
   try {
     const api = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-    const res = await fetchWithTimeout(api);
+    const res = await fetchWithTimeout(api, 10000);
     if (res.ok) {
       const data = await res.json();
       if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
-        return data.items.slice(0, 5).map(i => ({ title: i.title, link: i.link }));
+        return data.items.slice(0, 5).map(i => ({
+          title: i.title || 'بدون عنوان',
+          link: safeLink(i.link)
+        }));
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn('rss2json failed:', e.message);
+  }
 
-  // المحاولة 2 (احتياطية): جلب XML مباشر عبر AllOrigins وتحليله
-  const proxyUrl = `https://allorigins.win{encodeURIComponent(feedUrl)}`;
+  // Attempt 2: AllOrigins proxy + XML parse
+  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
   const res = await fetchWithTimeout(proxyUrl, 10000);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
   const xmlText = await res.text();
-  const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
+  const xmlDoc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  if (xmlDoc.querySelector('parsererror')) throw new Error('XML parse error');
+
   const items = Array.from(xmlDoc.querySelectorAll('item, entry')).slice(0, 5);
-  
   if (items.length === 0) throw new Error('لم يتم العثور على أخبار في الرابط');
 
-  return items.map(item => ({
-    title: item.querySelector('title')?.textContent?.trim() || 'بدون عنوان',
-    link: item.querySelector('link')?.getAttribute('href') || item.querySelector('link')?.textContent?.trim() || '#'
-  }));
+  return items.map(item => {
+    const title = item.querySelector('title')?.textContent?.trim() || 'بدون عنوان';
+    const linkEl =
+      item.querySelector('link[rel="alternate"]') ||
+      item.querySelector('link');
+    const rawLink =
+      linkEl?.getAttribute('href') ||
+      linkEl?.textContent?.trim() ||
+      '#';
+    return { title, link: safeLink(rawLink) };
+  });
 }
-
-async function loadRSSFeeds() {
+    async function loadRSSFeeds() {
   const rssContainer = document.getElementById('rssFeed');
-  const snap = await db.collection('rss_sources').where('isActive', '==', true).get();
+  let snap;
+  try {
+    snap = await db.collection('rss_sources').where('isActive', '==', true).get();
+  } catch (e) {
+    rssContainer.innerHTML = '<p style="color:var(--text-muted);">تعذر تحميل المصادر.</p>';
+    return;
+  }
 
   if (snap.empty) {
     rssContainer.innerHTML = '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً.</p>';
@@ -407,6 +425,7 @@ async function loadRSSFeeds() {
 
   rssContainer.innerHTML = html || '<p style="color:var(--text-muted);">تعذر تحميل الأخبار حالياً، تأكد من صحة روابط RSS.</p>';
 }
+  
 
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
