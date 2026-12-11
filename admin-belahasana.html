@@ -124,17 +124,10 @@ const firebaseConfig = {
     const db = firebase.firestore();
     const ADMIN_EMAIL = "ahmadnd108@gmail.com";
 
-function adminLogin() {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider)
-    .then((result) => {
-      console.log("تم تسجيل الدخول بنجاح:", result.user.email);
-    })
-    .catch((error) => {
-      alert("حدث خطأ أثناء تسجيل الدخول: " + error.message);
-      console.error(error);
-    });
-}
+    function adminLogin() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider);
+    }
 
 
     // التحقق الصارم من هوية الأدمن
