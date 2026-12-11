@@ -61,11 +61,12 @@
 
     <div class="panel">
       <h2>إدارة مصادر الأخبار العالمية (RSS)</h2>
-      <div>
-        <input type="text" id="rssName" placeholder="اسم المصدر (مثال: الجزيرة)">
-        <input type="url" id="rssUrl" placeholder="رابط RSS XML...">
-        <button class="btn-add" onclick="addRSS()">+ إضافة مصدر RSS</button>
-      </div>
+     <div>
+  <input type="text" id="rssName" placeholder="اسم المصدر (مثال: الجزيرة)">
+  <input type="url" id="rssUrl" placeholder="رابط RSS XML...">
+  <button class="btn-add" onclick="addRSS()">+ إضافة مصدر RSS</button>
+  <button onclick="testRss()" style="background:#58a6ff; color:#fff;">اختبار الرابط</button>
+</div>
       <table>
         <thead><tr><th>المصدر</th><th>الرابط</th><th>حذف</th></tr></thead>
         <tbody id="rssTable"></tbody>
@@ -316,6 +317,25 @@
     window.addEventListener("beforeunload", () => {
       adminUnsubs.forEach(u => { try { u(); } catch {} });
     });
+   async function testRssUrl(url) {
+  if (!isValidHttpUrl(url)) return { ok: false, msg: 'رابط غير صالح' };
+  try {
+    const api = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`;
+    const res = await fetch(api);
+    const data = await res.json();
+    if (data.status === 'ok' && data.items?.length > 0) {
+      return { ok: true, msg: `✅ خلاصة صالحة — ${data.items.length} عنصر، أولها: "${data.items[0].title}"` };
+    }
+    return { ok: false, msg: '❌ الرابط ليس خلاصة RSS صالحة' };
+  } catch (e) {
+    return { ok: false, msg: '❌ تعذر الاختبار: ' + e.message };
+  }
+}
+   async function testRss() {
+  const url = document.getElementById('rssUrl').value.trim();
+  const result = await testRssUrl(url);
+  alert(result.msg);
+}
   </script>
 </body>
 </html>
