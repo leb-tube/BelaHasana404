@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بلا حصانة 404 | منصة إخبارية حرة</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d1117;
+      --bg-card: #161b22;
+      --accent-red: #e63946;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --border: #30363d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
+    
+    /* الهيدر */
+    header { background: var(--bg-card); border-bottom: 2px solid var(--accent-red); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 1.8rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .logo span { background: var(--accent-red); padding: 2px 8px; border-radius: 4px; font-size: 1.2rem; }
+    .nav-actions button { background: var(--accent-red); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    .nav-actions a { color: var(--text-muted); text-decoration: none; margin-left: 15px; font-size: 0.9rem; }
+
+    /* شريط العاجل */
+    .breaking-bar { background: var(--accent-red); color: #fff; display: flex; align-items: center; overflow: hidden; height: 40px; }
+    .breaking-title { background: #9b1c26; padding: 0 20px; font-weight: 900; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
+    .ticker-wrap { width: 100%; overflow: hidden; }
+    .ticker { display: inline-block; white-space: nowrap; animation: ticker 30s linear infinite; padding-right: 100%; }
+    @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+
+    /* الحاوية الرئيسية */
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+    .section-title { border-right: 4px solid var(--accent-red); padding-right: 10px; margin-bottom: 15px; font-size: 1.3rem; font-weight: 700; }
+
+    /* مشغل الفيديو */
+    .video-section { background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 25px; }
+    .main-player { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 6px; overflow: hidden; margin-bottom: 15px; }
+    .main-player iframe, .main-player video { width: 100%; height: 100%; border: none; }
+    .video-playlist { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+    .video-item { min-width: 180px; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 6px; padding: 8px; cursor: pointer; transition: 0.2s; }
+    .video-item:hover { border-color: var(--accent-red); }
+    .video-item h4 { font-size: 0.85rem; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* بطاقات الأخبار والتقارير */
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+    .journalist-badge { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .journalist-badge img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-red); }
+    .press-id { background: #21262d; color: #58a6ff; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
+    .card img.report-img { width: 100%; max-height: 350px; object-fit: cover; border-radius: 6px; margin: 10px 0; }
+    .rss-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .rss-item a { color: var(--text-main); text-decoration: none; font-weight: 600; display: block; }
+    .rss-item a:hover { color: var(--accent-red); }
+    .rss-source { font-size: 0.75rem; color: var(--accent-red); }
+
+    /* النوافذ المنبثقة والنماذج */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; justify-content: center; align-items: center; padding: 15px; }
+    .modal-content { background: var(--bg-card); border: 1px solid var(--border); padding: 25px; border-radius: 10px; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    input, textarea { width: 100%; padding: 10px; margin: 8px 0 15px; background: var(--bg-dark); border: 1px solid var(--border); color: #fff; border-radius: 6px; }
+    .disclaimer-box { background: rgba(230, 57, 70, 0.1); border: 1px solid var(--accent-red); padding: 12px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 15px; }
+    .btn { background: var(--accent-red); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 700; width: 100%; }
+    .btn:disabled { background: #555; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo">بلا حصانة <span>404</span></a>
+    <div class="nav-actions">
+      <a href="https://github.io">العودة إلى LEB-Book</a>
+      <button id="openRegModalBtn" onclick="openModal('regModal')">انضم كصحافي</button>
+    </div>
+  </header>
+
+  <div class="breaking-bar">
+    <div class="breaking-title">عاجل 404</div>
+    <div class="ticker-wrap">
+      <div class="ticker" id="breakingTicker">جاري تحميل آخر الأخبار العاجلة...</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- العمود الرئيسي: الفيديو + التقارير الصحافية -->
+    <main>
+      <!-- قسم مشغل الفيديو -->
+      <section class="video-section">
+        <h2 class="section-title">البث والتقارير المصورة</h2>
+        <div class="main-player" id="mainVideoPlayer">
+          <p style="text-align:center; padding-top:20%; color:#888;">جاري تحميل الفيديو...</p>
+        </div>
+        <h3 id="currentVideoTitle" style="margin-bottom:10px;"></h3>
+        <div class="video-playlist" id="videoPlaylist"></div>
+      </section>
+
+      <!-- صندوق نشر تقرير (يظهر حصراً للصحافي المفعل) -->
+      <section id="publishSection" class="card" style="display:none; border-color: #2ea043;">
+        <h3 class="section-title" style="border-color: #2ea043;">نشر تقرير صحافي جديد</h3>
+        <input type="text" id="reportTitle" placeholder="عنوان التقرير الصحافي...">
+        <input type="url" id="reportImage" placeholder="رابط صورة التقرير (اختياري)...">
+        <textarea id="reportContent" rows="4" placeholder="نص التقرير والتفاصيل..."></textarea>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:0.9rem;">
+          <input type="checkbox" id="reportIsBreaking" style="width:auto; margin:0;"> إرسال كخبر عاجل في الشريط العلوي
+        </label>
+        <button class="btn" style="background:#2ea043;" onclick="publishReport()">نشر التقرير على مسؤوليتي</button>
+      </section>
+
+      <!-- قسم التقارير الصحافية -->
+      <section>
+        <h2 class="section-title">تقارير مراسلي بلا حصانة 404</h2>
+        <div id="reportsFeed">جاري تحميل التقارير...</div>
+      </section>
+    </main>
+
+    <!-- العمود الجانبي: أخبار عالمية RSS -->
+    <aside>
+      <div class="card">
+        <h2 class="section-title">أخبار عالمية (RSS)</h2>
+        <div id="rssFeed">جاري جلب الأخبار العالمية...</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- نافذة تسجيل الصحافيين -->
+  <div class="modal" id="regModal">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <h3>تسجيل عضوية صحافي</h3>
+        <span style="cursor:pointer; font-size:1.5rem;" onclick="closeModal('regModal')">&times;</span>
+      </div>
+      
+      <div id="authNotice" style="margin-bottom:15px; color:#58a6ff; font-size:0.9rem;"></div>
+
+      <form id="journalistForm" onsubmit="registerJournalist(event)">
+        <label>الاسم الكامل (كما يظهر في البطاقة):</label>
+        <input type="text" id="jName" required>
+        
+        <label>رقم البطاقة الصحافية / النقابة:</label>
+        <input type="text" id="jPressId" required placeholder="مثال: PRESS-9842">
+        
+        <label>رابط صورتك الشخصية (أو رابط صورة البطاقة للتحقق):</label>
+        <input type="url" id="jPhoto" required placeholder="https://...">
+
+        <div class="disclaimer-box">
+          <label style="display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+            <input type="checkbox" id="legalAgree" required style="width:auto; margin-top:5px;" onchange="document.getElementById('submitRegBtn').disabled = !this.checked">
+            <span><strong>إخلاء مسؤولية وتعهد قانوني:</strong> أقر بصفتي صحافياً مسجلاً أن كل ما أنشره من أخبار أو تقارير أو وسائط يقع على عاتقي الشخصي والقانوني الكامل، ولا تتحمل منصة "بلا حصانة 404" أو إدارة "LEB-Book" أي مسؤولية جزائية أو مدنية في حال مخالفة القوانين أو نشر أخبار كاذبة.</span>
+          </label>
+        </div>
+
+        <button type="submit" id="submitRegBtn" class="btn" disabled>إرسال طلب الاعتماد</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
+
+  <script>
+    // ضع إعدادات مشروع Firebase الجديد هنا
+const firebaseConfig = {
+  apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+  authDomain: "belahasana404.firebaseapp.com",
+  projectId: "belahasana404",
+  storageBucket: "belahasana404.firebasestorage.app",
+  messagingSenderId: "94753126610",
+  appId: "1:94753126610:web:01464959716de83989950b",
+  measurementId: "G-VKB3R3QDH2"
+};
+
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let currentJournalist = null;
+
+    // 1. التحقق من حالة المستخدم وصلاحيته كصحافي
+    auth.onAuthStateChanged(async (user) => {
+      const authNotice = document.getElementById('authNotice');
+      if (user) {
+        authNotice.textContent = `مسجل كـ: ${user.email}`;
+        const doc = await db.collection('journalists').doc(user.uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (data.status === 'active') {
+            currentJournalist = data;
+            document.getElementById('publishSection').style.display = 'block';
+            document.getElementById('openRegModalBtn').textContent = `مرحباً، ${data.name} (مفعل)`;
+          } else if (data.status === 'pending') {
+            document.getElementById('openRegModalBtn').textContent = 'طلبك قيد المراجعة';
+          } else if (data.status === 'disabled') {
+            document.getElementById('openRegModalBtn').textContent = 'تم إيقاف صلاحية النشر';
+            document.getElementById('openRegModalBtn').style.background = '#555';
+          }
+        }
+      } else {
+        authNotice.innerHTML = 'يجب تسجيل الدخول بحساب جوجل أولاً لتقديم طلب صحافي: <button type="button" onclick="loginGoogle()" style="padding:4px 10px; margin-top:5px;">تسجيل الدخول عبر Google</button>';
+      }
+    });
+
+    function loginGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider);
+    }
+
+    // 2. تسجيل صحافي جديد
+    async function registerJournalist(e) {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return alert('يرجى تسجيل الدخول أولاً');
+
+      await db.collection('journalists').doc(user.uid).set({
+        uid: user.uid,
+        email: user.email,
+        name: document.getElementById('jName').value,
+        pressId: document.getElementById('jPressId').value,
+        photo: document.getElementById('jPhoto').value,
+        status: 'pending', // ينتظر موافقة الأدمن
+        agreedToTerms: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      alert('تم إرسال طلبك بنجاح! سيتم تفعيل حسابك بعد مراجعة الرقم الصحافي من قبل الإدارة.');
+      closeModal('regModal');
+    }
+
+    // 3. نشر تقرير صحافي (للمفعلين فقط)
+    async function publishReport() {
+      if (!currentJournalist || currentJournalist.status !== 'active') return alert('غير مصرح لك بالنشر.');
+      const title = document.getElementById('reportTitle').value;
+      const content = document.getElementById('reportContent').value;
+      if (!title || !content) return alert('يرجى إدخال العنوان والمحتوى');
+
+      await db.collection('news_reports').add({
+        title: title,
+        image: document.getElementById('reportImage').value || '',
+        content: content,
+        isBreaking: document.getElementById('reportIsBreaking').checked,
+        authorUid: auth.currentUser.uid,
+        authorName: currentJournalist.name,
+        authorPhoto: currentJournalist.photo,
+        pressId: currentJournalist.pressId,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      document.getElementById('reportTitle').value = '';
+      document.getElementById('reportContent').value = '';
+      document.getElementById('reportImage').value = '';
+      alert('تم نشر التقرير بنجاح');
+    }
+
+    // 4. جلب وعرض التقارير الصحافية وشريط العاجل
+    db.collection('news_reports').orderBy('createdAt', 'desc').limit(20).onSnapshot((snap) => {
+      const feed = document.getElementById('reportsFeed');
+      const ticker = document.getElementById('breakingTicker');
+      feed.innerHTML = '';
+      let breakingTexts = [];
+
+      snap.forEach(doc => {
+        const r = doc.data();
+        if (r.isBreaking) breakingTexts.push(`🔴 ${r.title} (${r.authorName})`);
+        
+        feed.innerHTML += `
+          <article class="card">
+            <div class="journalist-badge">
+              <img src="${r.authorPhoto || 'https://github.io'}" alt="صورة الصحافي">
+              <div>
+                <strong>${r.authorName}</strong>
+                <span class="press-id">بطاقة رقم: ${r.pressId}</span>
+              </div>
+            </div>
+            <h3 style="margin-bottom:8px;">${r.title}</h3>
+            ${r.image ? `<img src="${r.image}" class="report-img" alt="صورة الخبر">` : ''}
+            <p style="color:#c9d1d9; white-space:pre-line;">${r.content}</p>
+            <small style="color:var(--text-muted); display:block; margin-top:10px;">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>
+          </article>
+        `;
+      });
+
+      if (breakingTexts.length > 0) {
+        ticker.textContent = breakingTexts.join('   ***   ');
+      }
+    });
+
+    // 5. جلب وعرض سلسلة الفيديوهات من Firestore
+    db.collection('news_videos').orderBy('createdAt', 'desc').onSnapshot((snap) => {
+      const playlist = document.getElementById('videoPlaylist');
+      playlist.innerHTML = '';
+      let isFirst = true;
+
+      snap.forEach(doc => {
+        const v = doc.data();
+        if (isFirst) {
+          playVideo(v.videoUrl, v.title);
+          isFirst = false;
+        }
+        const item = document.createElement('div');
+        item.className = 'video-item';
+        item.innerHTML = `
+          <div style="background:#000; height:90px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:var(--accent-red); font-weight:bold;">▶ تشغيل</div>
+          <h4>${v.title}</h4>
+        `;
+        item.onclick = () => playVideo(v.videoUrl, v.title);
+        playlist.appendChild(item);
+      });
+    });
+
+    function playVideo(url, title) {
+      const player = document.getElementById('mainVideoPlayer');
+      document.getElementById('currentVideoTitle').textContent = title;
+      // تحويل روابط يوتيوب العادية إلى Embed تلقائياً
+      if (url.includes('youtube.com')) {
+        const id = url.split('v=')[1].split('&')[0];
+        player.innerHTML = `<iframe src="https://youtube.com{id}?autoplay=0" allowfullscreen></iframe>`;
+      } else if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1].split('?')[0];
+        player.innerHTML = `<iframe src="https://youtube.com{id}?autoplay=0" allowfullscreen></iframe>`;
+      } else {
+        player.innerHTML = `<video src="${url}" controls></video>`;
+      }
+    }
+
+    // 6. جلب أخبار RSS من الروابط التي حددها الأدمن في Firestore
+    async function loadRSSFeeds() {
+      const rssContainer = document.getElementById('rssFeed');
+      const snap = await db.collection('rss_sources').where('isActive', '==', true).get();
+      if (snap.empty) {
+        rssContainer.innerHTML = '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً.</p>';
+        return;
+      }
+      rssContainer.innerHTML = '';
+      
+      for (const doc of snap.docs) {
+        const source = doc.data();
+        try {
+          const res = await fetch(`https://rss2json.com{encodeURIComponent(source.url)}`);
+          const data = await res.json();
+          if (data.items) {
+            data.items.slice(0, 5).forEach(item => {
+              rssContainer.innerHTML += `
+                <div class="rss-item">
+                  <span class="rss-source">${source.name}</span>
+                  <a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>
+                </div>
+              `;
+            });
+          }
+        } catch (err) { console.error('RSS Error:', err); }
+      }
+    }
+    loadRSSFeeds();
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  </script>
+</body>
+</html>
