@@ -201,7 +201,7 @@
       </form>
     </div>
   </div>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -394,39 +394,23 @@
       err => console.error('news_videos listener:', err)
     );
 
-   function playVideo(url, title) {
-  const player = document.getElementById('mainVideoPlayer');
-  document.getElementById('currentVideoTitle').textContent = title || '';
-  const safe = safeLink(url);
-  if (safe === '#') {
-    player.innerHTML = '<p style="text-align:center;padding-top:20%;color:#888;">رابط فيديو غير صالح</p>';
-    return;
-  }
-
-  // يوتيوب
-  const ytMatch = safe.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-  );
-  if (ytMatch && ytMatch[1]) {
-    player.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
-    return;
-  }
-
-  // Cloudinary HLS
-  const isHls = /\.m3u8(\?|$)/i.test(safe);
-
-  if (isHls && window.Hls && Hls.isSupported()) {
-    player.innerHTML = `<video id="hlsVideo" controls playsinline></video>`;
-    const video = document.getElementById('hlsVideo');
-    const hls = new Hls();
-    hls.loadSource(safe);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-    // إذا كان Safari يدعم HLS أصلاً
-  } else {
-    player.innerHTML = `<video src="${esc(safe)}" controls playsinline preload="metadata"></video>`;
-  }
-}
+  function playVideo(url, title) {
+      const player = document.getElementById('mainVideoPlayer');
+      document.getElementById('currentVideoTitle').textContent = title || '';
+      const safe = safeLink(url);
+      if (safe === '#') {
+        player.innerHTML = '<p style="text-align:center; padding-top:20%; color:#888;">رابط فيديو غير صالح</p>';
+        return;
+      }
+      const ytMatch = safe.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      );
+      if (ytMatch && ytMatch[1]) {
+        player.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+      } else {
+        player.innerHTML = `<video src="${esc(safe)}" controls playsinline></video>`;
+      }
+    }
 
 
     // ====== RSS (الإصلاح الأساسي) ======
