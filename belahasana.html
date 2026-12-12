@@ -201,7 +201,7 @@
       </form>
     </div>
   </div>
-
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -395,45 +395,37 @@
     );
 
    function playVideo(url, title) {
-    const player = document.getElementById('mainVideoPlayer');
-    document.getElementById('currentVideoTitle').textContent = title || '';
-    const safe = safeLink(url);
+  const player = document.getElementById('mainVideoPlayer');
+  document.getElementById('currentVideoTitle').textContent = title || '';
+  const safe = safeLink(url);
+  if (safe === '#') {
+    player.innerHTML = '<p style="text-align:center;padding-top:20%;color:#888;">رابط فيديو غير صالح</p>';
+    return;
+  }
 
-    if (safe === '#') {
-        player.innerHTML = '<p style="text-align:center; padding-top:20%; color:#888;">رابط فيديو غير صالح</p>';
-        return;
-    }
+  // يوتيوب
+  const ytMatch = safe.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (ytMatch && ytMatch[1]) {
+    player.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+    return;
+  }
 
-    const ytMatch = safe.match(
-        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-    );
+  // Cloudinary HLS
+  const isHls = /\.m3u8(\?|$)/i.test(safe);
 
-    if (ytMatch && ytMatch[1]) {
-        player.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
-    } else {
-        let finalUrl = safe;
-
-        // تحسين روابط Cloudinary لضمان توافق الصوت (AAC) والصورة (H.264)
-        if (finalUrl.includes('cloudinary.com') && finalUrl.includes('/upload/')) {
-            finalUrl = finalUrl.replace('/upload/', '/upload/f_mp4,vc_h264,ac_aac/');
-        }
-
-        player.innerHTML = `
-            <video id="customHtml5Video" controls playsinline preload="metadata" style="width:100%; height:100%;">
-                <source src="${esc(finalUrl)}" type="video/mp4">
-                متصفحك لا يدعم تشغيل الفيديو.
-            </video>`;
-
-        const videoEl = document.getElementById('customHtml5Video');
-        if (videoEl) {
-            videoEl.muted = false;
-            videoEl.volume = 1.0;
-            // محاولة التشغيل مع التقاط أي خطأ في الصوت أو التشغيل
-            videoEl.play().catch(err => {
-                console.warn('تعذر التشغيل التلقائي بالصوت:', err);
-            });
-        }
-    }
+  if (isHls && window.Hls && Hls.isSupported()) {
+    player.innerHTML = `<video id="hlsVideo" controls playsinline></video>`;
+    const video = document.getElementById('hlsVideo');
+    const hls = new Hls();
+    hls.loadSource(safe);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+    // إذا كان Safari يدعم HLS أصلاً
+  } else {
+    player.innerHTML = `<video src="${esc(safe)}" controls playsinline preload="metadata"></video>`;
+  }
 }
 
 
