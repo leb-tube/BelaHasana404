@@ -121,31 +121,34 @@ const firebaseConfig = {
   measurementId: "G-VKB3R3QDH2"
 };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    const ADMIN_EMAIL = "ahmadnd108@gmail.com";
+   firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const ADMIN_EMAIL = "ahmadnd108@gmail.com";
+db.settings({ experimentalForceLongPolling: true, merge: true });
 
-    function adminLogin() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithPopup(provider);
+function adminLogin() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(e => {
+    console.error("Google sign-in failed:", e);
+    alert("تعذر تسجيل الدخول: " + e.message);
+  });
+}
+
+auth.onAuthStateChanged((user) => {
+  if (user && user.email === ADMIN_EMAIL) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    loadAdminData();
+  } else {
+    if (user) {
+      alert('عذراً، هذا الحساب غير مصرح له بدخول لوحة الإدارة!');
+      auth.signOut();
     }
-
-    // التحقق الصارم من هوية الأدمن
-    auth.onAuthStateChanged((user) => {
-      if (user && user.email === ADMIN_EMAIL) {
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('adminDashboard').style.display = 'block';
-        loadAdminData();
-      } else {
-        if (user) {
-          alert('عذراً، هذا الحساب غير مصرح له بدخول لوحة الإدارة!');
-          auth.signOut();
-        }
-        document.getElementById('loginScreen').style.display = 'block';
-        document.getElementById('adminDashboard').style.display = 'none';
-      }
-    });
+    document.getElementById('loginScreen').style.display = 'block';
+    document.getElementById('adminDashboard').style.display = 'none';
+  }
+});
 
    function loadAdminData() {
   // 1) الصحافيون
