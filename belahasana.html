@@ -612,20 +612,17 @@
     // ====== Modal ======
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-      function updateHeaderDateTime() {
+ function updateHeaderDateTime() {
     const now = new Date();
 
-    // 1. اسم اليوم
     document.getElementById('day-name').textContent = 
       now.toLocaleDateString('ar-LB', { weekday: 'long' });
 
-    // 2. التاريخ الميلادي مفصول بـ /
     const d = String(now.getDate()).padStart(2, '0');
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const y = now.getFullYear();
     document.getElementById('gregorian-date').textContent = `${d}/${m}/${y}`;
 
-    // 3. التاريخ الهجري
     document.getElementById('hijri-date').textContent = 
       new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
         day: 'numeric',
@@ -633,7 +630,6 @@
         year: 'numeric'
       }).format(now).replace('هـ', '').trim();
 
-    // 4. الوقت المباشر بتوقيت بيروت
     document.getElementById('live-time').textContent = 
       now.toLocaleTimeString('en-GB', {
         timeZone: 'Asia/Beirut',
