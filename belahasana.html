@@ -634,35 +634,58 @@ header {
     // ====== Modal ======
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
- function updateHeaderDateTime() {
-    const now = new Date();
+ 
+function updateHeaderDateTime() {
+  const now = new Date();
+  const timeZone = 'Asia/Beirut';
 
-    document.getElementById('day-name').textContent = 
-      now.toLocaleDateString('ar-LB', { weekday: 'long' });
+  // 1. اسم اليوم بتوقيت لبنان
+  document.getElementById('day-name').textContent = 
+    new Intl.DateTimeFormat('ar-LB', { 
+      weekday: 'long', 
+      timeZone 
+    }).format(now);
 
-    const d = String(now.getDate()).padStart(2, '0');
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const y = now.getFullYear();
-    document.getElementById('gregorian-date').textContent = `${d}/${m}/${y}`;
+  // 2. التاريخ الميلادي (يوم/شهر/سنة) بتوقيت لبنان
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone
+  }).formatToParts(now);
 
-    document.getElementById('hijri-date').textContent = 
-      new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(now).replace('هـ', '').trim();
+  const day = parts.find(p => p.type === 'day').value;
+  const month = parts.find(p => p.type === 'month').value;
+  const year = parts.find(p => p.type === 'year').value;
+  document.getElementById('gregorian-date').textContent = `${day}/${month}/${year}`;
 
-    document.getElementById('live-time').textContent = 
-      now.toLocaleTimeString('en-GB', {
-        timeZone: 'Asia/Beirut',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-  }
+  // 3. التاريخ الهجري بتوقيت لبنان
+  document.getElementById('hijri-date').textContent = 
+    new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone
+    }).format(now).replace('هـ', '').trim();
 
-  updateHeaderDateTime();
-  setInterval(updateHeaderDateTime, 1000);
+  // 4. الوقت المباشر بتوقيت بعلبك / بيروت (نظام 12 ساعة: ص / م)
+  const timeString = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  }).format(now)
+    .replace('AM', 'ص')
+    .replace('PM', 'م');
+
+  document.getElementById('live-time').textContent = timeString;
+}
+
+updateHeaderDateTime();
+setInterval(updateHeaderDateTime, 1000);
+
+ 
   </script>
 </body>
 </html>
