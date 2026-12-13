@@ -178,14 +178,14 @@ header {
 /* لتوسيط أي حاوية محتوى (أخبار، مقالات، إلخ) */
 .container, main {
   max-width: 1280px;
-  width: 90%;
+  width: 100%;
   margin: 0 auto; /* التوسيط الأفقي التام */
 }
 
     .breaking-bar { background: var(--accent-red); color: #fff; display: flex; align-items: center; overflow: hidden; height: 40px; }
     .breaking-title { background: #9b1c26; padding: 0 20px; font-weight: 900; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
     .ticker-wrap { width: 100%; overflow: hidden; }
-    .ticker { display: inline-block; white-space: nowrap; animation: ticker 30s linear infinite; padding-right: 100%; }
+    .ticker { display: inline-block; white-space: nowrap; animation: ticker 40s linear infinite; padding-right: 100%; }
     @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 
     .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; display: grid; grid-template-columns: 2fr 1fr; gap: 25px; }
