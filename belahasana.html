@@ -116,17 +116,74 @@
     border-radius: 5px;
   }
 }
+     header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 12px 20px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .top-dates {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .top-dates .vr {
+    width: 1px;
+    height: 15px;
+    background-color: currentColor;
+    opacity: 0.3;
+    display: inline-block;
+  }
+
+  #live-time {
+    font-weight: bold;
+    direction: ltr;
+  }
+
+  @media (max-width: 768px) {
+    .top-dates {
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+  }
   </style>
 </head>
 <body>
 
-  <header>
+ <header>
+  <div class="header-right">
     <a href="#" class="logo">بلا حصانة <span>404</span></a>
-    <div class="nav-actions">
-      <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
-      <button id="openRegModalBtn" class="nav-btn" onclick="openModal('regModal')">انضم كصحافي</button>
+
+    <!-- الوقت والتاريخ بعد العنوان مباشرة -->
+    <div class="top-dates">
+      <span id="day-name">الأحد</span>
+      <div class="vr"></div>
+      <span id="gregorian-date">13 12 2026</span>
+      <div class="vr"></div>
+      <span id="hijri-date">3 رجب 1448</span>
+      <div class="vr"></div>
+      <span id="live-time">00:00:00</span>
     </div>
-  </header>
+  </div>
+
+  <div class="nav-actions">
+    <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
+    <button id="openRegModalBtn" class="nav-btn" onclick="openModal('regModal')">انضم كصحافي</button>
+  </div>
+</header>
 
   <div class="breaking-bar">
     <div class="breaking-title">عاجل 404</div>
@@ -515,6 +572,38 @@
     // ====== Modal ======
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+     function updateHeaderDateTime() {
+    const now = new Date();
+
+    // اسم اليوم
+    document.getElementById('day-name').textContent = 
+      now.toLocaleDateString('ar-LB', { weekday: 'long' });
+
+    // التاريخ الميلادي
+    const d = String(now.getDate()).padStart(2, '0');
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const y = now.getFullYear();
+    document.getElementById('gregorian-date').textContent = `${d} ${m} ${y}`;
+
+    // التاريخ الهجري
+    document.getElementById('hijri-date').textContent = 
+      new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now).replace('هـ', '').trim();
+
+    // الوقت المباشر
+    document.getElementById('live-time').textContent = 
+      now.toLocaleTimeString('en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+  }
+
+  updateHeaderDateTime();
+  setInterval(updateHeaderDateTime, 1000);
   </script>
 </body>
 </html>
