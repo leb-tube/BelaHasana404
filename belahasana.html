@@ -37,12 +37,129 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { background: var(--bg-dark); color: var(--text-main); line-height: 1.6; }
 
-    header { background: var(--bg-card); border-bottom: 2px solid var(--accent-red); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .logo { font-size: 1.8rem; font-weight: 900; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-    .logo span { background: var(--accent-red); padding: 2px 8px; border-radius: 4px; font-size: 1.2rem; }
-    .nav-actions button { background: var(--accent-red); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; }
-    .nav-actions a { color: var(--text-muted); text-decoration: none; margin-left: 15px; font-size: 0.9rem; }
+    header {
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--accent-red);
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 15px;
+  }
 
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .logo {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .logo span {
+    background: var(--accent-red);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 1.2rem;
+  }
+
+  .top-dates {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    padding-right: 18px;
+  }
+
+  .top-dates .sep {
+    opacity: 0.35;
+  }
+
+  #gregorian-date,
+  #live-time {
+    direction: ltr;
+    display: inline-block;
+  }
+
+  #live-time {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .location-name {
+    color: var(--accent-red);
+    font-weight: 700;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .nav-actions a {
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-left: 15px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .nav-actions button {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ضبط التجاوب في الشاشات الصغيرة جداً فقط */
+  @media (max-width: 960px) {
+    header {
+      flex-wrap: wrap;
+      padding: 12px 4%;
+    }
+    .header-right {
+      display: contents;
+    }
+    .logo {
+      order: 1;
+    }
+    .nav-actions {
+      order: 2;
+    }
+    .top-dates {
+      order: 3;
+      width: 100%;
+      justify-content: center;
+      border-right: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-right: 0;
+      padding-top: 10px;
+      margin-top: 5px;
+      font-size: 0.8rem;
+    }
+  }
     .breaking-bar { background: var(--accent-red); color: #fff; display: flex; align-items: center; overflow: hidden; height: 40px; }
     .breaking-title { background: #9b1c26; padding: 0 20px; font-weight: 900; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2; }
     .ticker-wrap { width: 100%; overflow: hidden; }
@@ -86,19 +203,9 @@
 <body>
 
  <header>
-  <div cl<header>
   <div class="header-right">
     <a href="#" class="logo">بلا حصانة <span>404</span></a>
 
-
-
-
-  <div class="nav-actions">
-    <a href="https://github.io">العودة إلى LEB-Book</a>
-    <button id="openRegModalBtn" class="nav-btn" onclick="openModal('regModal')">انضم كصحافي</button>
-  </div
-     </div>
-       <!-- الوقت والتاريخ والمنطقة بعد العنوان مباشرة -->
     <div class="top-dates">
       <span id="day-name">الأحد</span>
       <span class="sep">|</span>
@@ -106,9 +213,16 @@
       <span class="sep">|</span>
       <span id="hijri-date">3 رجب 1448</span>
       <span class="sep">|</span>
-      <span id="live-time">00:00:00</span>
+      <span id="live-time">07:19:00</span>
       <span class="sep">|</span>
+      <span class="location-name">بعلبك</span>
     </div>
+  </div>
+
+  <div class="nav-actions">
+    <a href="https://github.io">العودة إلى LEB-Book</a>
+    <button id="openRegModalBtn" class="nav-btn" onclick="openModal('regModal')">انضم كصحافي</button>
+  </div>
 </header>
 
   <div class="breaking-bar">
