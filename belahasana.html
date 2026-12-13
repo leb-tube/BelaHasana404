@@ -635,57 +635,58 @@ header {
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
  
-function updateHeaderDateTime() {
-  const now = new Date();
-  const timeZone = 'Asia/Beirut';
+ let timeOffset = 0; // الفرق بين وقت الجهاز والوقت الحقيقي
 
-  // 1. اسم اليوم بتوقيت لبنان
-  document.getElementById('day-name').textContent = 
-    new Intl.DateTimeFormat('ar-LB', { 
-      weekday: 'long', 
-      timeZone 
-    }).format(now);
+  // 1. جلب الوقت الحقيقي لبيروت/بعلبك من الإنترنت
+  async function syncBeirutTime() {
+    try {
+      const response = await fetch('https://timeapi.io');
+      const data = await response.json();
+      const serverTime = new Date(data.dateTime).getTime();
+      timeOffset = serverTime - Date.now(); // حساب الفرق وتعويضه تلقائياً
+    } catch (e) {
+      console.log('تعذر الاتصال بخادم الوقت، سيتم استخدام توقيت المتصفح');
+    }
+  }
 
-  // 2. التاريخ الميلادي (يوم/شهر/سنة) بتوقيت لبنان
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone
-  }).formatToParts(now);
+  // 2. تحديث الساعة والتاريخ كل ثانية بناءً على الوقت المصحح
+  function updateHeaderDateTime() {
+    // الوقت المصحح لبعلبك
+    const now = new Date(Date.now() + timeOffset);
 
-  const day = parts.find(p => p.type === 'day').value;
-  const month = parts.find(p => p.type === 'month').value;
-  const year = parts.find(p => p.type === 'year').value;
-  document.getElementById('gregorian-date').textContent = `${day}/${month}/${year}`;
+    // اسم اليوم
+    document.getElementById('day-name').textContent = 
+      new Intl.DateTimeFormat('ar-LB', { weekday: 'long' }).format(now);
 
-  // 3. التاريخ الهجري بتوقيت لبنان
-  document.getElementById('hijri-date').textContent = 
-    new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone
-    }).format(now).replace('هـ', '').trim();
+    // التاريخ الميلادي (يوم/شهر/سنة)
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    document.getElementById('gregorian-date').textContent = `${day}/${month}/${year}`;
 
-  // 4. الوقت المباشر بتوقيت بعلبك / بيروت (نظام 12 ساعة: ص / م)
-  const timeString = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true
-  }).format(now)
-    .replace('AM', 'ص')
-    .replace('PM', 'م');
+    // التاريخ الهجري
+    document.getElementById('hijri-date').textContent = 
+      new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now).replace('هـ', '').trim();
 
-  document.getElementById('live-time').textContent = timeString;
-}
+    // الوقت المباشر بنظام 12 ساعة (ص / م)
+    const timeString = now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    }).replace('AM', 'ص').replace('PM', 'م');
 
-updateHeaderDateTime();
-setInterval(updateHeaderDateTime, 1000);
+    document.getElementById('live-time').textContent = timeString;
+  }
 
- 
+  // تشغيل المزامنة والتحديث فوراً
+  syncBeirutTime().then(updateHeaderDateTime);
+  updateHeaderDateTime();
+  setInterval(updateHeaderDateTime, 1000);
   </script>
 </body>
 </html>
