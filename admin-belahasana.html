@@ -1,4 +1,131 @@
- // ✅ التعريفات قبل أي استخدام (هذا كان سبب خطأ adminUnsubs)
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم السرية | بلا حصانة 404</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0d1117; color: #f0f6fc; font-family: 'Cairo', sans-serif; padding: 20px; }
+    .container { max-width: 1100px; margin: auto; }
+    .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+    h2 { color: #e63946; border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 15px; }
+    input { padding: 10px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 6px; margin-left: 10px; width: 250px; }
+    button { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-add { background: #2ea043; color: #fff; }
+    .btn-enable { background: #238636; color: #fff; }
+    .btn-disable { background: #da3633; color: #fff; }
+    .btn-delete { background: #6e7681; color: #fff; margin-right: 4px; }
+    .btn-delete:hover { background: #8b949e; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 12px; border-bottom: 1px solid #30363d; text-align: right; }
+    .status-active { color: #3fb950; font-weight: bold; }
+    .status-disabled { color: #f85149; font-weight: bold; }
+    .status-pending { color: #d29922; font-weight: bold; }
+    .status-banned { color: #8b949e; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول للأدمن -->
+  <div id="loginScreen" style="text-align:center; margin-top:100px;">
+    <h1>غرفة التحكم المركزية - بلا حصانة 404</h1>
+    <p style="color:#8b949e; margin-bottom:20px;">الوصول مقيد بالمدير العام فقط (ahmadnd108@gmail.com)</p>
+    <button class="btn-add" style="font-size:1.1rem;" onclick="adminLogin()">تسجيل الدخول بحساب الأدمن</button>
+  </div>
+
+  <!-- لوحة التحكم الفعلية -->
+  <div id="adminDashboard" class="container" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <h1>لوحة إدارة بلا حصانة 404</h1>
+      <button class="btn-disable" onclick="firebase.auth().signOut()">تسجيل الخروج</button>
+    </div>
+
+    <!-- 1. الصحافيون -->
+    <div class="panel">
+      <h2>إدارة الصحافيين والاعتمادات</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>الصحافي</th>
+            <th>الرقم الصحافي</th>
+            <th>البريد الإلكتروني</th>
+            <th>الحالة</th>
+            <th>الإجراء</th>
+          </tr>
+        </thead>
+        <tbody id="journalistsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- 2. الفيديوهات -->
+    <div class="panel">
+      <h2>إدارة سلسلة الفيديوهات</h2>
+      <div>
+        <input type="text" id="vidTitle" placeholder="عنوان الفيديو...">
+        <input type="url" id="vidUrl" placeholder="رابط يوتيوب أو رابط MP4 مباشر...">
+        <button class="btn-add" onclick="addVideo()">+ إضافة فيديو للقائمة</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>العنوان</th><th>الرابط</th><th>حذف</th></tr>
+        </thead>
+        <tbody id="videosTable"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. RSS -->
+    <div class="panel">
+      <h2>إدارة مصادر الأخبار العالمية (RSS)</h2>
+      <div>
+        <input type="text" id="rssName" placeholder="اسم المصدر (مثال: الجزيرة)">
+        <input type="url" id="rssUrl" placeholder="رابط RSS XML...">
+        <button class="btn-add" onclick="addRSS()">+ إضافة مصدر RSS</button>
+        <button onclick="testRss(this)" style="background:#58a6ff; color:#fff;">اختبار الرابط</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>المصدر</th><th>الرابط</th><th>حذف</th></tr>
+        </thead>
+        <tbody id="rssTable"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. التقارير -->
+    <div class="panel">
+      <h2>مراقبة التقارير الصحافية المنشورة</h2>
+      <table>
+        <thead>
+          <tr><th>العنوان</th><th>الصحافي</th><th>حذف فوري</th></tr>
+        </thead>
+        <tbody id="reportsAdminTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== سكربتات Firebase — الروابط الصحيحة ===== -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+  <script>
+    // ===== إعدادات Firebase =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+      authDomain: "belahasana404.firebaseapp.com",
+      projectId: "belahasana404",
+      storageBucket: "belahasana404.firebasestorage.app",
+      messagingSenderId: "94753126610",
+      appId: "1:94753126610:web:01464959716de83989950b",
+      measurementId: "G-VKB3R3QDH2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const ADMIN_EMAIL = "ahmadnd108@gmail.com";
+
+    // ✅ التعريفات قبل أي استخدام (هذا كان سبب خطأ adminUnsubs)
     let adminUnsubs = [];
     let adminInitialized = false;
 
@@ -128,151 +255,52 @@
         )
       );
 
-      // 4) التقارير
-     // 4) التقارير
-adminUnsubs.push(
-  db.collection("news_reports").orderBy("createdAt", "desc").onSnapshot(
-    (snap) => {
-      document.getElementById("reportsAdminTable").innerHTML = snap.docs.map(doc => {
-        const rep = doc.data();
-        return `<tr>
-          <td>${esc(rep.title)}</td>
-          <td>${esc(rep.authorName)} (${esc(rep.pressId)})</td>
-          <td>
-            <button class="btn-view" data-action="view-report" data-id="${esc(doc.id)}">قراءة</button>
-            <button class="btn-enable" data-action="edit-report" data-id="${esc(doc.id)}">تعديل</button>
-            <button class="btn-disable" data-action="delete" data-coll="news_reports" data-id="${esc(doc.id)}">حذف التقرير</button>
-          </td>
-        </tr>`;
-      }).join("");
-    },
-    err => console.error("news_reports listener:", err)
-  )
-);
-
+// 4) التقارير
+      adminUnsubs.push(
+        db.collection("news_reports").orderBy("createdAt", "desc").onSnapshot(
+          (snap) => {
+            document.getElementById("reportsAdminTable").innerHTML = snap.docs.map(doc => {
+              const rep = doc.data();
+              return `
+                <tr>
+                  <td>${esc(rep.title)}</td>
+                  <td>${esc(rep.authorName)} (${esc(rep.pressId)})</td>
+                  <td>
+                    <button class="btn-enable" data-action="view-report" data-id="${esc(doc.id)}">قراءة</button>
+                    <button class="btn-enable" data-action="edit-report" data-id="${esc(doc.id)}">تعديل</button>
+                    <button class="btn-disable" data-action="delete" data-coll="news_reports" data-id="${esc(doc.id)}">حذف التقرير</button>
+                  </td>
+                </tr>`;
+            }).join("");
+          },
+          err => console.error("news_reports listener:", err)
+        )
+      );
+    }
 
     // ===== تفويض الأحداث =====
-   ["journalistsTable", "videosTable", "rssTable", "reportsAdminTable"].forEach((id) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const docId = btn.dataset.id;
+    ["journalistsTable", "videosTable", "rssTable", "reportsAdminTable"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const docId = btn.dataset.id;
 
-    if (action === "jstatus") {
-      setJournalistStatus(docId, btn.dataset.status);
-    } else if (action === "delete") {
-      adminDeleteDoc(btn.dataset.coll, docId);
-    } else if (action === "delete-journalist") {
-      adminDeleteJournalist(docId, btn.dataset.name);
-    } else if (action === "view-report") {
-      adminViewReport(docId); // جديد: قراءة التقرير
-    } else if (action === "edit-report") {
-      adminEditReport(docId); // جديد: تعديل التقرير
-    }
-  });
-});
-// ===== قراءة التقرير الصحفي =====
-async function adminViewReport(id) {
-  try {
-    const doc = await db.collection("news_reports").doc(id).get();
-    if (!doc.exists) return alert("التقرير غير موجود!");
-    const rep = doc.data();
-
-    // التحقق من اسم حقل المحتوى في قاعدة بياناتك (content أو body أو text)
-    const reportContent = rep.content || rep.body || rep.text || rep.description || "لا يوجد محتوى نصي";
-
-    showAdminModal(`
-      <h3 style="margin-top:0;">${esc(rep.title)}</h3>
-      <p style="color:#666; font-size:0.9em;">
-        <strong>الكاتب:</strong> ${esc(rep.authorName)} (${esc(rep.pressId)})
-      </p>
-      ${rep.image ? `<img src="${esc(safeLink(rep.image))}" style="max-width:100%; border-radius:8px; margin-bottom:12px;">` : ""}
-      <div style="white-space:pre-wrap; line-height:1.7; background:#f9f9f9; padding:12px; border-radius:8px; border:1px solid #eee; max-height:400px; overflow-y:auto;">${esc(reportContent)}</div>
-      <div style="margin-top:15px; text-align:left;">
-        <button onclick="closeAdminModal()" style="padding:8px 16px; cursor:pointer;">إغلاق</button>
-      </div>
-    `);
-  } catch (e) {
-    console.error("adminViewReport:", e);
-    alert("تعذر جلب التقرير: " + e.message);
-  }
-}
-
-// ===== تعديل التقرير الصحفي =====
-async function adminEditReport(id) {
-  try {
-    const doc = await db.collection("news_reports").doc(id).get();
-    if (!doc.exists) return alert("التقرير غير موجود!");
-    const rep = doc.data();
-
-    // تحديد اسم حقل النص المستخدم في المستند لحفظ التعديل في نفس الحقل
-    const contentField = rep.content !== undefined ? "content" :
-                         rep.body !== undefined ? "body" :
-                         rep.text !== undefined ? "text" : "content";
-    const currentText = rep[contentField] || "";
-
-    showAdminModal(`
-      <h3 style="margin-top:0;">تعديل التقرير الصحفي</h3>
-      <label style="display:block; margin-bottom:6px; font-weight:bold;">عنوان التقرير:</label>
-      <input id="editRepTitle" type="text" value="${esc(rep.title || "")}" style="width:100%; padding:8px; margin-bottom:12px; box-sizing:border-box;">
-      
-      <label style="display:block; margin-bottom:6px; font-weight:bold;">محتوى التقرير:</label>
-      <textarea id="editRepContent" rows="10" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box; line-height:1.6;">${esc(currentText)}</textarea>
-      
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button onclick="closeAdminModal()" style="padding:8px 16px; cursor:pointer;">إلغاء</button>
-        <button id="saveRepBtn" style="padding:8px 16px; background:#1877f2; color:#fff; border:none; border-radius:5px; cursor:pointer;">حفظ التعديلات</button>
-      </div>
-    `);
-
-    document.getElementById("saveRepBtn").onclick = async function () {
-      const newTitle = document.getElementById("editRepTitle").value.trim();
-      const newContent = document.getElementById("editRepContent").value.trim();
-      if (!newTitle || !newContent) return alert("لا يمكن ترك العنوان أو المحتوى فارغاً");
-
-      this.disabled = true;
-      this.textContent = "جاري الحفظ...";
-
-      try {
-        await db.collection("news_reports").doc(id).update({
-          title: newTitle,
-          [contentField]: newContent,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          editedByAdmin: true
-        });
-        closeAdminModal();
-      } catch (err) {
-        console.error("saveRepBtn:", err);
-        alert("تعذر حفظ التعديل: " + err.message);
-        this.disabled = false;
-        this.textContent = "حفظ التعديلات";
-      }
-    };
-  } catch (e) {
-    console.error("adminEditReport:", e);
-    alert("تعذر فتح التقرير للتعديل: " + e.message);
-  }
-}
-
-// ===== دوال مساعدة للنافذة المنبثقة (Modal) =====
-function showAdminModal(innerHtml) {
-  closeAdminModal();
-  const overlay = document.createElement("div");
-  overlay.id = "adminReportModal";
-  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;";
-  overlay.innerHTML = `<div style="background:#fff; width:100%; max-width:650px; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.25); direction:rtl;">${innerHtml}</div>`;
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeAdminModal(); });
-  document.body.appendChild(overlay);
-}
-
-function closeAdminModal() {
-  const existing = document.getElementById("adminReportModal");
-  if (existing) existing.remove();
-}
-
+        if (action === "jstatus") {
+          setJournalistStatus(docId, btn.dataset.status);
+        } else if (action === "delete") {
+          adminDeleteDoc(btn.dataset.coll, docId);
+        } else if (action === "delete-journalist") {
+          adminDeleteJournalist(docId, btn.dataset.name);
+        } else if (action === "view-report") {
+          adminViewReport(docId);
+        } else if (action === "edit-report") {
+          adminEditReport(docId);
+        }
+      });
+    });
 
     // ===== الإجراءات =====
     async function setJournalistStatus(uid, status) {
@@ -372,6 +400,102 @@ function closeAdminModal() {
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'اختبار الرابط'; }
       }
+    }
+
+    // ===== قراءة التقرير الصحفي =====
+    async function adminViewReport(id) {
+      try {
+        const doc = await db.collection("news_reports").doc(id).get();
+        if (!doc.exists) return alert("التقرير غير موجود!");
+        const rep = doc.data();
+        const reportContent = rep.content || rep.body || rep.text || rep.description || "لا يوجد محتوى نصي";
+
+        showAdminModal(`
+          <h3 style="margin-top:0;">${esc(rep.title)}</h3>
+          <p style="color:#666; font-size:0.9em;">
+            <strong>الكاتب:</strong> ${esc(rep.authorName)} (${esc(rep.pressId)})
+          </p>
+          ${rep.image ? `<img src="${esc(safeLink(rep.image))}" style="max-width:100%; border-radius:8px; margin-bottom:12px;">` : ""}
+          <div style="white-space:pre-wrap; line-height:1.7; background:#f9f9f9; padding:12px; border-radius:8px; border:1px solid #eee; max-height:400px; overflow-y:auto;">${esc(reportContent)}</div>
+          <div style="margin-top:15px; text-align:left;">
+            <button onclick="closeAdminModal()" style="padding:8px 16px; cursor:pointer;">إغلاق</button>
+          </div>
+        `);
+      } catch (e) {
+        console.error("adminViewReport:", e);
+        alert("تعذر جلب التقرير: " + e.message);
+      }
+    }
+
+    // ===== تعديل التقرير الصحفي =====
+    async function adminEditReport(id) {
+      try {
+        const doc = await db.collection("news_reports").doc(id).get();
+        if (!doc.exists) return alert("التقرير غير موجود!");
+        const rep = doc.data();
+
+        const contentField = rep.content !== undefined ? "content" :
+                             rep.body !== undefined ? "body" :
+                             rep.text !== undefined ? "text" : "content";
+        const currentText = rep[contentField] || "";
+
+        showAdminModal(`
+          <h3 style="margin-top:0;">تعديل التقرير الصحفي</h3>
+          <label style="display:block; margin-bottom:6px; font-weight:bold;">عنوان التقرير:</label>
+          <input id="editRepTitle" type="text" value="${esc(rep.title || "")}" style="width:100%; padding:8px; margin-bottom:12px; box-sizing:border-box;">
+          
+          <label style="display:block; margin-bottom:6px; font-weight:bold;">محتوى التقرير:</label>
+          <textarea id="editRepContent" rows="10" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box; line-height:1.6;">${esc(currentText)}</textarea>
+          
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button onclick="closeAdminModal()" style="padding:8px 16px; cursor:pointer;">إلغاء</button>
+            <button id="saveRepBtn" style="padding:8px 16px; background:#1877f2; color:#fff; border:none; border-radius:5px; cursor:pointer;">حفظ التعديلات</button>
+          </div>
+        `);
+
+        document.getElementById("saveRepBtn").onclick = async function () {
+          const newTitle = document.getElementById("editRepTitle").value.trim();
+          const newContent = document.getElementById("editRepContent").value.trim();
+          if (!newTitle || !newContent) return alert("لا يمكن ترك العنوان أو المحتوى فارغاً");
+
+          this.disabled = true;
+          this.textContent = "جاري الحفظ...";
+
+          try {
+            await db.collection("news_reports").doc(id).update({
+              title: newTitle,
+              [contentField]: newContent,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              editedByAdmin: true
+            });
+            closeAdminModal();
+          } catch (err) {
+            console.error("saveRepBtn:", err);
+            alert("تعذر حفظ التعديل: " + err.message);
+            this.disabled = false;
+            this.textContent = "حفظ التعديلات";
+          }
+        };
+      } catch (e) {
+        console.error("adminEditReport:", e);
+        alert("تعذر فتح التقرير للتعديل: " + e.message);
+      }
+    }
+
+    // ===== دوال مساعدة للنافذة المنبثقة (Modal) =====
+    function showAdminModal(innerHtml) {
+      closeAdminModal();
+      const overlay = document.createElement("div");
+      overlay.id = "adminReportModal";
+      overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;";
+      overlay.innerHTML = `<div style="background:#fff; width:100%; max-width:650px; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.25); direction:rtl;">${innerHtml}</div>`;
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) closeAdminModal(); });
+      document.body.appendChild(overlay);
+    }
+
+    function closeAdminModal() {
+      const existing = document.getElementById("adminReportModal");
+      if (existing) existing.remove();
     }
 
     window.addEventListener("beforeunload", () => {
