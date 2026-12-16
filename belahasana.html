@@ -521,9 +521,14 @@
     </div>
 
     <div class="nav-actions">
-        <select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
-            <option value="ar">العربية</option><span>Lang</span>
-        </select>
+       <div class="lang-icon-wrapper notranslate">
+    <span class="lang-icon">🌐</span>
+    <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
+        <option value="ar">العربية</option>
+        <!-- باقي اللغات ستُضاف هنا تلقائياً كما في كودك -->
+    </select>
+</div>
+
         <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
         <button id="openRegModalBtn" class="nav-btn" onclick='openModal("regModal")'>انضم كصحافي</button>
     </div>
