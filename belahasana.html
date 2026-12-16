@@ -451,9 +451,25 @@
     body { top: 0px !important; position: static !important; }
     #google_translate_element { position: fixed; top: -9999px; left: -9999px; }
     
-  /* 1. تثبيت عرض زر اللغة ومنع تذبذبه */
+ header {
+    direction: rtl; /* تثبيت اتجاه الهيدر ومنعه من الانقلاب */
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--accent-red);
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 15px;
+}
+
+/* تأكد من أن زر اللغة ثابت العرض ولا يتأثر باتجاه النص */
 #custom-lang-select {
-    width: 65px; /* عرض ثابت بدلاً من auto */
+    direction: ltr; /* ليبقى سهم القائمة المنسدلة ثابتاً في مكانه */
+    text-align: center;
+    width: 65px;
     max-width: 65px;
     padding: 6px 8px;
     border-radius: 6px;
