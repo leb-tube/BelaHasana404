@@ -478,10 +478,15 @@
 /* تنسيق مخصص للشاشات الصغيرة (الجوال أقل من 600px) */
 @media (max-width: 600px) {
   #custom-lang-select {
-    max-width: 85px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
-    font-size: 12px;
+    max-width: 40px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
+    font-size: 10px;
     padding: 4px 6px;
   }
+      white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;            /* يمنع اختفاء الزر أو انضغاطه بشكل مشوه */
+}
 }
 
     </style>
