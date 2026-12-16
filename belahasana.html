@@ -469,8 +469,8 @@
 #custom-lang-select {
     direction: ltr; /* ليبقى سهم القائمة المنسدلة ثابتاً في مكانه */
     text-align: center;
-    width: 85px;
-    max-width: 85px;
+    width: 100px;
+    max-width: 0px;
     padding: 6px 8px;
     border-radius: 6px;
     border: 1px solid #555;
@@ -481,18 +481,16 @@
     text-overflow: ellipsis;
     flex-shrink: 0;
 }
-
-/* تصحيح خطأ القوس الزائد في ميديا الجوال */
+ /* تصحيح خطأ القوس الزائد في ميديا الجوال */
 @media (max-width: 600px) {
     #custom-lang-select {
-        width: 48px; /* عرض ثابت للجوال */
-        max-width: 65px;
+        width: 100px; /* عرض ثابت للجوال */
+        max-width: 0px;
         font-size: 11px;
         padding: 4px 6px;
     }
 }
 
- 
 #live-time {
     color: #fff;
     font-weight: 700;
