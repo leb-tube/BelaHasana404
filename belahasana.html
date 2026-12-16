@@ -446,6 +446,9 @@
         <div class="header-right"><a href="#" class="logo">بلا حصانة <span>404</span></a>
             <div class="top-dates"><span id="day-name">الأحد</span> <span class="sep">|</span> <span id="gregorian-date">13/12/2026</span> <span class="sep">|</span> <span id="hijri-date">3 رجب 1448</span> <span class="sep">|</span> <span id="live-time">07:19:00</span> <span class="sep">|</span> <span class="location-name">لبنان</span></div>
         </div>
+        <select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
+    <option value="ar">العربية (الأصلية)</option>
+  </select>
         <div class="nav-actions"><a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a> <button id="openRegModalBtn" class="nav-btn" onclick='openModal("regModal")'>انضم كصحافي</button></div>
     </header>
     <div class="breaking-bar">
@@ -753,6 +756,90 @@
         }
         syncBeirutTime().then(updateHeaderDateTime), updateHeaderDateTime(), setInterval(updateHeaderDateTime, 1e3)
     </script>
+     <div id="google_translate_element"></div>
+    <script>
+  const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
+  let googleSelectElement = null;
+
+  // 1. دالة قراءة اللغة الحالية من كوكي Google Translate
+  function getSavedLanguage() {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=\/ar\/([^;]+)/);
+    return match ? match[1] : 'ar';
+  }
+
+  // 2. تطبيق الاتجاه فوراً عند تحميل الصفحة بناءً على اللغة المحفوظة
+  const initialLang = getSavedLanguage();
+  document.documentElement.dir = rtlLangs.includes(initialLang) ? 'rtl' : 'ltr';
+
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ar',
+      autoDisplay: false
+    }, 'google_translate_element');
+
+    const checkInterval = setInterval(() => {
+      const select = document.querySelector('select.goog-te-combo');
+      if (select && select.options.length > 1) {
+        clearInterval(checkInterval);
+        googleSelectElement = select;
+        populateCustomSelect(select);
+      }
+    }, 200);
+  }
+
+  function populateCustomSelect(googleSelect) {
+    const customSelect = document.getElementById('custom-lang-select');
+    if (!customSelect) return;
+
+    Array.from(googleSelect.options).forEach(opt => {
+      if (opt.value && opt.value !== 'ar') {
+        const newOption = document.createElement('option');
+        newOption.value = opt.value;
+        newOption.textContent = opt.textContent;
+        customSelect.appendChild(newOption);
+      }
+    });
+
+    // 3. مزامنة القائمة المنسدلة لتعرض اللغة المترجمة حالياً بعد التحديث
+    const currentLang = getSavedLanguage();
+    customSelect.value = currentLang;
+    document.documentElement.dir = rtlLangs.includes(currentLang) ? 'rtl' : 'ltr';
+  }
+
+  function changeLanguage(lang) {
+    document.documentElement.dir = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
+
+    if (lang === 'ar') {
+      // 4. مسح كوكي الترجمة بجميع صيغ النطاقات لضمان العودة النظيفة للعربية
+      const host = location.hostname;
+      const rootDomain = host.split('.').slice(-2).join('.');
+      const cookiesToClear = [
+        "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${rootDomain};`
+      ];
+      cookiesToClear.forEach(c => document.cookie = c);
+
+      location.reload();
+      return;
+    }
+
+    if (googleSelectElement) {
+      googleSelectElement.value = lang;
+      googleSelectElement.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // تحميل سكربت جوجل بالرابط الكامل
+  (function() {
+    const s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    s.async = true;
+    document.body.appendChild(s);
+  })();
+</script>
 </body>
+
 
 </html>
