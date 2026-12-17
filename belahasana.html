@@ -115,33 +115,51 @@
     color: var(--accent-red);
     font-weight: 700;
 }
+/* التنسيق الافتراضي للشاشات الكبيرة */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: 10px; /* بديل أفضل وأنظم من margin-left */
+}
 
+.nav-actions a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
 
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            flex-shrink: 0;
-            white-space: nowrap
-        }
+.nav-actions button {
+  background: var(--accent-red);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
 
-        .nav-actions a {
-            color: var(--text-muted);
-            text-decoration: none;
-            margin-left: 15px;
-            font-size: .9rem;
-            white-space: nowrap
-        }
+/* التعديل الخاص بالشاشات الصغيرة (الموبايل) */
+@media (max-width: 600px) {
+  .nav-actions {
+    gap: 8px;
+  }
 
-        .nav-actions button {
-            background: var(--accent-red);
-            color: #fff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 700;
-            white-space: nowrap
-        }
+  .nav-actions a {
+    font-size: 0.75rem; /* تصغير خط الرابط */
+  }
+
+  .nav-actions button {
+    padding: 5px 10px; /* تقليل الحشوة الداخلية للزر */
+    font-size: 0.75rem; /* تصغير خط الزر */
+    border-radius: 4px;
+  }
+}
+
 
         @media (max-width:960px) {
             header {
