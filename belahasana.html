@@ -771,13 +771,124 @@ prayer-trigger-btn {
   border: none;
   display: block;
 }
+/* تنسيق الزر الشفاف */
+.prayer-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.prayer-trigger-btn {
+  --btn-size: 13px;
+  --icon-size: 15px;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--btn-size);
+  font-family: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.prayer-trigger-btn .mosque-icon {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+/* القائمة المنسدلة على الشاشات الكبيرة */
+.prayer-dropdown-content {
+  display: none;
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  width: 360px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  border: 1px solid #eee;
+  z-index: 99999;
+  overflow: hidden;
+}
+
+.prayer-dropdown-content.show {
+  display: block;
+}
+
+#prayer-iframe {
+  width: 100%;
+  height: 360px;
+  border: none;
+  display: block;
+}
+
+/* =========================================
+   تنسيق الشاشات الصغيرة (الهواتف والأجهزة اللوحية)
+   ========================================= */
+@media (max-width: 768px) {
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .top-dates {
+    font-size: 11px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px solid rgba(128, 128, 128, 0.15);
+  }
+
+  /* تصغير الأزرار والروابط قليلاً لتتسع في سطر واحد مريح */
+  .nav-actions a,
+  .nav-actions .nav-btn,
+  .prayer-trigger-btn {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+
+  /* توسيط القائمة المنسدلة على شاشة الهاتف لمنع خروجها من اليمين أو اليسار */
+  .prayer-dropdown-content {
+    position: fixed;
+    top: 105px; /* المسافة من أعلى الشاشة أسفل الهيدر */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 94vw;
+    max-width: 380px;
+  }
+}
 
 
     </style>
 </head>
 
 <body>
-   <header>
+<header>
     <div class="header-right">
         <a href="#" class="logo"><span class="notranslate">بلا حصانة 404</span></a>
         <div class="top-dates">
@@ -793,8 +904,18 @@ prayer-trigger-btn {
         </div>
     </div>
 
-
     <div class="nav-actions">
+        <!-- زر مواقيت الصلاة الشفاف المدمج -->
+        <div class="prayer-dropdown-wrapper">
+            <button type="button" id="prayer-dropdown-btn" class="prayer-trigger-btn">
+                <span class="mosque-icon">🕌</span>
+                <span class="prayer-btn-text">مواقيت الصلاة</span>
+            </button>
+            <div id="prayer-dropdown-menu" class="prayer-dropdown-content">
+                <iframe id="prayer-iframe" data-src="https://leb-tube.github.io/BelaHasana404/prayer-times.html" frameborder="0"></iframe>
+            </div>
+        </div>
+
         <div class="lang-icon-wrapper notranslate">
             <span class="lang-icon">🌐</span>
             <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
@@ -802,10 +923,9 @@ prayer-trigger-btn {
             </select>
         </div>
 
-        <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
+        <a href="https://leb-tube.github.io/Leb-Book/" class="back-link">العودة إلى LEB-Book</a>
         <button id="openRegModalBtn" class="nav-btn" onclick='openModal("regModal")'>انضم كصحافي</button>
 
-        <!-- جرس الإشعارات داخل nav-actions وبأيقونة SVG مضمونة الظهور -->
         <div class="notifications-wrapper">
             <a href="#" class="openHeaderNotifications" id="bellBtn" title="الإشعارات">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -815,24 +935,12 @@ prayer-trigger-btn {
                 <span id="notifBadge" style="display:none;">0</span>
             </a>
             <div class="notificationsHolder" id="notificationsDropdown" style="display:none;">
-                <div class="innerNotificationsHolder" id="notifList" data-simplebar data-simplebar-auto-hide="false">
-                    <!-- ستظهر الأخبار الجديدة هنا تلقائياً -->
-                </div>
+                <div class="innerNotificationsHolder" id="notifList" data-simplebar data-simplebar-auto-hide="false"></div>
             </div>
         </div>
     </div>
-       <div class="prayer-dropdown-wrapper">
-  <!-- زر فتح القائمة المنسدلة -->
-  <button type="button" id="prayer-dropdown-btn" class="prayer-trigger-btn">
-    🕌 مواقيت الصلاة <span class="arrow">▾</span>
-  </button>
-
-  <!-- حاوية القائمة المنسدلة -->
-  <div id="prayer-dropdown-menu" class="prayer-dropdown-content">
-    <iframe id="prayer-iframe" data-src="https://leb-tube.github.io/BelaHasana404/prayer-times.html" frameborder="0"></iframe>
-  </div>
-</div>
 </header>
+
 
 
     <div class="breaking-bar">
