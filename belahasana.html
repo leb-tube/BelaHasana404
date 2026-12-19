@@ -715,6 +715,50 @@ textarea {
         max-width: none;
     }
 }
+.prayer-dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+  direction: rtl;
+}
+
+.prayer-trigger-btn {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prayer-dropdown-content {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0; /* غيّرها إلى right: 0 إذا كان الزر في أقصى اليمين */
+  width: 380px;
+  max-width: 92vw;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid #eee;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.prayer-dropdown-content.show {
+  display: block;
+}
+
+#prayer-iframe {
+  width: 100%;
+  height: 430px; /* اضبط الارتفاع حسب حجم البطاقات */
+  border: none;
+  display: block;
+}
 
 
     </style>
@@ -736,6 +780,17 @@ textarea {
             <span class="location-name">لبنان</span>
         </div>
     </div>
+<div class="prayer-dropdown-wrapper">
+  <!-- زر فتح القائمة المنسدلة -->
+  <button type="button" id="prayer-dropdown-btn" class="prayer-trigger-btn">
+    🕌 مواقيت الصلاة <span class="arrow">▾</span>
+  </button>
+
+  <!-- حاوية القائمة المنسدلة -->
+  <div id="prayer-dropdown-menu" class="prayer-dropdown-content">
+    <iframe id="prayer-iframe" data-src="prayer-times.html" frameborder="0"></iframe>
+  </div>
+</div>
 
     <div class="nav-actions">
         <div class="lang-icon-wrapper notranslate">
@@ -1246,6 +1301,28 @@ textarea {
         }
     });
 })();
+        // prayer time 
+document.addEventListener("DOMContentLoaded", function () {
+  const btn = document.getElementById("prayer-dropdown-btn");
+  const menu = document.getElementById("prayer-dropdown-menu");
+  const iframe = document.getElementById("prayer-iframe");
+
+  btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    // تحميل الصفحة لأول مرة فقط عند النقر (Lazy Load)
+    if (!iframe.src) {
+      iframe.src = iframe.dataset.src;
+    }
+    menu.classList.toggle("show");
+  });
+
+  // إغلاق المنسدلة عند النقر في أي مكان خارجها
+  document.addEventListener("click", function (e) {
+    if (!menu.contains(e.target) && e.target !== btn) {
+      menu.classList.remove("show");
+    }
+  });
+});
 
 </script>
 </body>
