@@ -529,7 +529,189 @@ textarea {
         font-size: 14px;
     }
 }
+/* الحاوية الرئيسية للجرس والقائمة */
+.notifications-wrapper {
+    position: relative;
+    display: inline-block;
+    direction: rtl;
+}
 
+/* زر أيقونة الجرس */
+.openHeaderNotifications {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff; /* غيّر اللون حسب لون شريط الترويسة في موقعك */
+    font-size: 20px;
+    text-decoration: none;
+    padding: 8px 12px;
+    transition: color 0.3s ease;
+}
+
+.openHeaderNotifications:hover {
+    color: #e63946;
+}
+
+/* شارة العداد الحمراء (مضبوطة بدقة فوق الجرس) */
+#notifBadge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 4px !important;
+    background-color: #e63946 !important;
+    color: #ffffff !important;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* القائمة المنسدلة للإشعارات */
+.notificationsHolder {
+    position: absolute;
+    top: 100%;
+    left: 0; /* تفتح باتجاه اليمين لتناسب الشريط العلوي */
+    width: 340px;
+    max-width: 90vw;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    z-index: 9999;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+/* القائمة الداخلية القابلة للتمرير */
+.innerNotificationsHolder {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+/* تنسيق شريط التمرير */
+.innerNotificationsHolder::-webkit-scrollbar {
+    width: 6px;
+}
+.innerNotificationsHolder::-webkit-scrollbar-thumb {
+    background-color: #cccccc;
+    border-radius: 3px;
+}
+
+/* كل عنصر خبر داخل القائمة */
+.eachNotificationHolder {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.eachNotificationHolder:last-child {
+    border-bottom: none;
+}
+
+.eachNotificationHolder:hover {
+    background-color: #f9f9f9;
+}
+
+.eachNotificationHolder a.openInNewTab {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #222222;
+    gap: 12px;
+}
+
+/* صورة الخبر المصغرة */
+.eachNotificationHolder .imageHolder {
+    flex-shrink: 0;
+    width: 68px;
+    height: 50px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #eeeeee;
+}
+
+.eachNotificationHolder .imageHolder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* عنوان الخبر والوقت */
+.eachNotificationHolder .descriptionHolder {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.eachNotificationHolder .innerDescriptionHolder h4 {
+    margin: 0 0 4px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1a1a1a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* يختصر العنوان الطويل في سطرين */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.eachNotificationHolder .innerDescriptionHolder .time {
+    font-size: 11.5px;
+    color: #777777;
+    display: block;
+}
+@media (max-width: 480px) {
+    header {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    /* السماح لأزرار الهيدر بالالتفاف المنظم دون اختفاء أي عنصر */
+    .nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        width: 100%;
+        gap: 6px;
+    }
+
+    /* تصغير حجم الأزرار والروابط قليلاً لتتسع في سطر واحد أو سطرين مرتبين */
+    .nav-actions a,
+    .nav-actions .nav-btn {
+        font-size: 12px;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    /* ضبط حجم زر الجرس ليبقى ظاهراً ومرتباً */
+    .openHeaderNotifications {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+    }
+
+    .openHeaderNotifications svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* ضبط عرض القائمة المنسدلة لتتناسب مع شاشة 320px دون خروج عن الحواف */
+    .notificationsHolder {
+        position: fixed;
+        top: 95px; /* عدّل هذا الرقم حسب ارتفاع الهيدر عندك */
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+    }
+}
 
 
     </style>
@@ -553,18 +735,34 @@ textarea {
     </div>
 
     <div class="nav-actions">
-       <div class="lang-icon-wrapper notranslate">
-    <span class="lang-icon">🌐</span>
-    <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
-        <option value="ar">العربية</option>
-        <!-- باقي اللغات ستُضاف هنا تلقائياً كما في كودك -->
-    </select>
-</div>
+        <div class="lang-icon-wrapper notranslate">
+            <span class="lang-icon">🌐</span>
+            <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
+                <option value="ar">العربية</option>
+            </select>
+        </div>
 
         <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
         <button id="openRegModalBtn" class="nav-btn" onclick='openModal("regModal")'>انضم كصحافي</button>
+
+        <!-- جرس الإشعارات داخل nav-actions وبأيقونة SVG مضمونة الظهور -->
+        <div class="notifications-wrapper">
+            <a href="#" class="openHeaderNotifications" id="bellBtn" title="الإشعارات">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="notifBadge" style="display:none;">0</span>
+            </a>
+            <div class="notificationsHolder" id="notificationsDropdown" style="display:none;">
+                <div class="innerNotificationsHolder" id="notifList" data-simplebar data-simplebar-auto-hide="false">
+                    <!-- ستظهر الأخبار الجديدة هنا تلقائياً -->
+                </div>
+            </div>
+        </div>
     </div>
 </header>
+
 
     <div class="breaking-bar">
         <div class="breaking-title">عاجل 404</div>
@@ -948,11 +1146,104 @@ textarea {
 
   // تحميل سكربت جوجل بالرابط الكامل
   (function() {
-    const s = document.createElement('script');
+     const s = document.createElement('script');
     s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
     s.async = true;
     document.body.appendChild(s);
   })();
+
+ 
+(function() {
+    const notifList = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+    const bellBtn = document.getElementById('bellBtn');
+    const dropdown = document.getElementById('notificationsDropdown');
+
+    if (!bellBtn || !dropdown) return;
+
+    let unreadCount = 0;
+    let isInitialLoad = true;
+
+    // صوت تنبيه خفيف عند وصول خبر جديد
+    const alertSound = new Audio('https://mixkit.co');
+
+    // الاستماع اللحظي لمجموعة news_reports بصيغة Firebase v8
+    db.collection("news_reports")
+      .orderBy("createdAt", "desc")
+      .limit(10)
+      .onSnapshot(function(snapshot) {
+          snapshot.docChanges().forEach(function(change) {
+              if (change.type === "added") {
+                  const news = change.doc.data();
+                  const docId = change.doc.id;
+
+                  // تنسيق وقت النشر من createdAt
+                  let timeText = "الآن";
+                  if (news.createdAt && typeof news.createdAt.toDate === "function") {
+                      timeText = news.createdAt.toDate().toLocaleTimeString('ar-LB', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                      });
+                  }
+
+                  // تمييز الخبر العاجل
+                  const breakingTag = news.isBreaking 
+                      ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>' 
+                      : '';
+
+                  const itemHTML = `
+                      <div class="eachNotificationHolder" id="notif-${docId}">
+                          <a class="openInNewTab" href="#report-${docId}">
+                              <div class="imageHolder">
+                                  <img src="${news.image || 'https://placeholder.com'}" alt="صورة الخبر" />
+                              </div>
+                              <div class="descriptionHolder">
+                                  <div class="innerDescriptionHolder">
+                                      <h4>${breakingTag}${news.title || 'تقرير صحافي جديد'}</h4>
+                                      <span class="time">${news.authorName ? news.authorName + ' • ' : ''}${timeText}</span>
+                                  </div>
+                              </div>
+                          </a>
+                      </div>
+                  `;
+
+                  if (isInitialLoad) {
+                      notifList.insertAdjacentHTML('beforeend', itemHTML);
+                  } else {
+                      notifList.insertAdjacentHTML('afterbegin', itemHTML);
+                      unreadCount++;
+                      notifBadge.textContent = unreadCount;
+                      notifBadge.style.display = 'inline-block';
+                      alertSound.play().catch(function() {});
+                  }
+              }
+          });
+          isInitialLoad = false;
+      }, function(error) {
+          console.error("خطأ في جلب الإشعارات:", error);
+      });
+
+    // فتح وإغلاق القائمة عند النقر على الجرس
+    bellBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const isHidden = dropdown.style.display === 'none' || dropdown.style.display === '';
+        dropdown.style.display = isHidden ? 'block' : 'none';
+        
+        if (isHidden) {
+            unreadCount = 0;
+            notifBadge.style.display = 'none';
+        }
+    });
+
+    // إغلاق القائمة عند النقر خارجها
+    document.addEventListener('click', function(e) {
+        if (!bellBtn.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+})();
+
 </script>
 </body>
 
