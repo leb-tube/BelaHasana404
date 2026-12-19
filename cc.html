@@ -1107,8 +1107,8 @@ textarea {
   })();
 
  
-// تأكد أن هذا الكود موجود بعد تعريف db في ملفك
-document.addEventListener("DOMContentLoaded", () => {
+// تأكد أن هذا الكود يوضع بعد تعريف متغير db = firebase.firestore() في ملفك
+(function() {
     const notifList = document.getElementById('notifList');
     const notifBadge = document.getElementById('notifBadge');
     const bellBtn = document.getElementById('bellBtn');
@@ -1119,26 +1119,29 @@ document.addEventListener("DOMContentLoaded", () => {
     let unreadCount = 0;
     let isInitialLoad = true;
 
+    // صوت تنبيه خفيف عند وصول خبر جديد
     const alertSound = new Audio('https://mixkit.co');
 
-    // الاستماع اللحظي لمجموعة news_reports
+    // الاستماع اللحظي لمجموعة news_reports بصيغة Firebase v8
     db.collection("news_reports")
       .orderBy("createdAt", "desc")
       .limit(10)
-      .onSnapshot((snapshot) => {
-          snapshot.docChanges().forEach((change) => {
+      .onSnapshot(function(snapshot) {
+          snapshot.docChanges().forEach(function(change) {
               if (change.type === "added") {
                   const news = change.doc.data();
                   const docId = change.doc.id;
 
+                  // تنسيق وقت النشر من createdAt
                   let timeText = "الآن";
-                  if (news.createdAt && news.createdAt.toDate) {
+                  if (news.createdAt && typeof news.createdAt.toDate === "function") {
                       timeText = news.createdAt.toDate().toLocaleTimeString('ar-LB', {
                           hour: '2-digit',
                           minute: '2-digit'
                       });
                   }
 
+                  // تمييز الخبر العاجل
                   const breakingTag = news.isBreaking 
                       ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>' 
                       : '';
@@ -1166,17 +1169,17 @@ document.addEventListener("DOMContentLoaded", () => {
                       unreadCount++;
                       notifBadge.textContent = unreadCount;
                       notifBadge.style.display = 'inline-block';
-                      alertSound.play().catch(() => {});
+                      alertSound.play().catch(function() {});
                   }
               }
           });
           isInitialLoad = false;
-      }, (error) => {
+      }, function(error) {
           console.error("خطأ في جلب الإشعارات:", error);
       });
 
     // فتح وإغلاق القائمة عند النقر على الجرس
-    bellBtn.addEventListener('click', (e) => {
+    bellBtn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
         const isHidden = dropdown.style.display === 'none' || dropdown.style.display === '';
@@ -1189,12 +1192,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // إغلاق القائمة عند النقر خارجها
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', function(e) {
         if (!bellBtn.contains(e.target) && !dropdown.contains(e.target)) {
             dropdown.style.display = 'none';
         }
     });
-});
+})();
 
 </script>
 </body>
