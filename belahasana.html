@@ -21,11 +21,13 @@
     <meta name="twitter:description" content="منصة إخبارية مستقلة تنشر التقارير الصحافية والفيديوهات وأخبار RSS العالمية.">
     <meta name="twitter:image" content="https://leb-tube.github.io/BelaHasana404/bella.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>
-      :root {
+   
+</head>
+<style>:root {
     --bg-dark: #0d1117;
     --bg-card: #161b22;
     --accent-red: #e63946;
+    --accent-green: #2ea043;
     --text-main: #f0f6fc;
     --text-muted: #8b949e;
     --border: #30363d;
@@ -35,152 +37,152 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: Cairo, sans-serif;
+    font-family: 'Cairo', sans-serif;
 }
 
-body,
-html {
-    margin: 0;
-    padding: 0;
+html, body {
     width: 100%;
     overflow-x: hidden;
-}
-
-body {
     background: var(--bg-dark);
     color: var(--text-main);
-    line-height: 1.6;
-    top: 0px !important;
+    line-height: 1.65;
+    direction: rtl;
     position: static !important;
+    top: 0 !important;
 }
 
+/* ================= الهيدر (الشاشات الكبيرة) ================= */
 header {
-    direction: rtl;
     background: var(--bg-card);
     border-bottom: 2px solid var(--accent-red);
-    padding: 15px max(5%, calc((100% - 1280px) / 2));
+    padding: 12px max(4%, calc((100% - 1280px) / 2));
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: sticky;
     top: 0;
-    z-index: 100;
-    gap: 15px;
+    z-index: 1000;
+    gap: 12px;
     width: 100%;
-    box-sizing: border-box;
 }
 
 .header-right {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 15px;
     min-width: 0;
 }
 
 .logo {
-    font-size: 3rem;
+    font-size: 2rem;
     font-weight: 900;
     color: #fff;
     text-decoration: none;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     white-space: nowrap;
-    flex-shrink: 0;
 }
 
 .logo span {
     background: var(--accent-red);
     padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 1.2rem;
+    border-radius: 5px;
+    font-size: 1.1rem;
 }
 
 .top-dates {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: .65rem;
+    gap: 5px;
+    font-size: 0.78rem;
     color: var(--text-muted);
     white-space: nowrap;
-    border-inline-start: 1px solid rgba(255, 255, 255, .15);
-    padding-inline-start: 8px;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.15);
+    padding-inline-start: 10px;
 }
 
-.top-dates .sep {
-    opacity: .35;
-    margin-inline: 1px;
-}
-
-#gregorian-date,
-#live-time {
-    direction: ltr;
-    display: inline-block;
-}
-
-#live-time {
-    color: #fff;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.location-name {
-    color: var(--accent-red);
-    font-weight: 700;
-}
+.top-dates .sep { opacity: 0.35; }
+#gregorian-date, #live-time { direction: ltr; display: inline-block; }
+#live-time { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.location-name { color: var(--accent-red); font-weight: 700; }
 
 .nav-actions {
     display: flex;
     align-items: center;
-    flex-shrink: 0;
-    white-space: nowrap;
     gap: 10px;
+    flex-shrink: 0;
 }
 
-.nav-actions a {
+.nav-actions a.back-link {
     color: var(--text-muted);
     text-decoration: none;
-    font-size: 0.9rem;
-    white-space: nowrap;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: 0.2s;
 }
+.nav-actions a.back-link:hover { color: #fff; }
 
-.nav-actions button {
+.nav-actions .nav-btn {
     background: var(--accent-red);
     color: #fff;
     border: none;
-    padding: 8px 16px;
+    padding: 7px 14px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 700;
-    white-space: nowrap;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    transition: 0.2s;
 }
+.nav-actions .nav-btn:hover { opacity: 0.9; }
 
+/* زر مواقيت الصلاة الشفاف */
+.prayer-dropdown-wrapper { position: relative; display: inline-flex; align-items: center; }
+
+.prayer-trigger-btn {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 6px;
+    padding: 6px 10px !important;
+    color: #fff !important;
+    cursor: pointer;
+    font-size: 0.82rem !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: 0.2s;
+}
+.prayer-trigger-btn:hover { background: rgba(255, 255, 255, 0.08) !important; }
+
+.prayer-dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 340px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    z-index: 9999;
+    overflow: hidden;
+}
+.prayer-dropdown-content.show { display: block; }
+#prayer-iframe { width: 100%; height: 350px; border: none; display: block; }
+
+/* زر اللغة */
 .lang-icon-wrapper {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     background: rgba(255, 255, 255, 0.05);
     cursor: pointer;
-    flex-shrink: 0;
-    transition: background 0.2s;
 }
-
-.lang-icon-wrapper:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-.lang-icon {
-    font-size: 18px;
-    line-height: 1;
-    pointer-events: none;
-}
-
 #custom-lang-select {
     position: absolute;
     inset: 0;
@@ -188,140 +190,152 @@ header {
     height: 100%;
     opacity: 0;
     cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-      text-align: center;
-     text-align-last: center;
 }
 
-#custom-lang-select option {
-    background: #1a1a1a;
+/* زر الإشعارات */
+.notifications-wrapper { position: relative; display: inline-flex; }
+.openHeaderNotifications {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: #fff;
-    font-size: 14px;
+    padding: 6px;
+    transition: 0.2s;
+}
+.openHeaderNotifications:hover { color: var(--accent-red); }
+
+#notifBadge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--accent-red);
+    color: #fff;
+    border-radius: 50%;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
     text-align: center;
-    direction: ltr;
 }
 
+.notificationsHolder {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 320px;
+    max-width: 92vw;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    overflow: hidden;
+}
+.innerNotificationsHolder { max-height: 360px; overflow-y: auto; }
+.eachNotificationHolder { border-bottom: 1px solid #eee; }
+.eachNotificationHolder a.openInNewTab {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    text-decoration: none;
+    color: #222;
+    gap: 10px;
+}
+.eachNotificationHolder .imageHolder { width: 64px; height: 48px; border-radius: 5px; overflow: hidden; flex-shrink: 0; }
+.eachNotificationHolder .imageHolder img { width: 100%; height: 100%; object-fit: cover; }
+.eachNotificationHolder h4 { font-size: 0.82rem; line-height: 1.35; margin-bottom: 3px; }
+.eachNotificationHolder .time { font-size: 0.7rem; color: #777; }
+
+/* ================= شريط الأخبار العاجلة ================= */
 .breaking-bar {
     background: var(--accent-red);
     color: #fff;
     display: flex;
     align-items: center;
+    height: 38px;
     overflow: hidden;
-    height: 40px;
 }
-
 .breaking-title {
     background: #9b1c26;
-    padding: 0 20px;
+    padding: 0 16px;
     font-weight: 900;
+    font-size: 0.9rem;
     height: 100%;
     display: flex;
     align-items: center;
     white-space: nowrap;
     z-index: 2;
 }
-
-.ticker-wrap {
-    width: 100%;
-    overflow: hidden;
-}
-
+.ticker-wrap { width: 100%; overflow: hidden; }
 .ticker {
     display: inline-block;
     white-space: nowrap;
-    animation: ticker 60s linear infinite;
+    animation: ticker 55s linear infinite;
     padding-right: 100%;
+    font-size: 0.9rem;
 }
-
 @keyframes ticker {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(100%);
-    }
+    0% { transform: translateX(0); }
+    100% { transform: translateX(100%); }
 }
 
-.container,
-main {
-    max-width: 1280px;
-    width: 100%;
-    min-width: 0;
-    margin: 0 auto;
-}
-
+/* ================= الهيكل الرئيسي ================= */
 .container {
-    max-width: 1200px;
+    max-width: 1240px;
+    width: 100%;
     margin: 20px auto;
     padding: 0 15px;
     display: grid;
     grid-template-columns: 2fr 1fr;
-    gap: 25px;
+    gap: 22px;
 }
+main, aside { min-width: 0; }
 
 .section-title {
     border-right: 4px solid var(--accent-red);
     padding-right: 10px;
     margin-bottom: 15px;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 700;
 }
 
-.video-section {
+/* قسم الفيديو */
+.video-section, .card {
     background: var(--bg-card);
-    padding: 15px;
-    border-radius: 8px;
     border: 1px solid var(--border);
-    margin-bottom: 25px;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
 }
-
 .main-player {
     width: 100%;
     aspect-ratio: 16/9;
     background: #000;
     border-radius: 6px;
     overflow: hidden;
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 }
-
-.main-player iframe,
-.main-player video {
-    width: 100%;
-    height: 100%;
-    border: none;
-}
+.main-player iframe, .main-player video { width: 100%; height: 100%; border: none; }
 
 .video-playlist {
     display: flex;
     gap: 10px;
     overflow-x: auto;
-    padding-bottom: 10px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+    padding-bottom: 8px;
 }
-
-.video-playlist > * {
-    flex: 0 0 auto;
-}
-
 .video-item {
-    min-width: 180px;
+    flex: 0 0 175px;
     background: var(--bg-dark);
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 8px;
     cursor: pointer;
-    transition: .2s;
+    transition: 0.2s;
 }
-
-.video-item:hover {
-    border-color: var(--accent-red);
-}
-
+.video-item:hover { border-color: var(--accent-red); }
 .video-item h4 {
-    font-size: .85rem;
+    font-size: 0.82rem;
     margin-top: 5px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -329,631 +343,243 @@ main {
     overflow: hidden;
 }
 
-.card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
+/* ================= تحسين صندوق نشر الصحافي ================= */
+#publishSection {
+    background: linear-gradient(145deg, #161b22, #121d17);
+    border: 1px solid var(--accent-green) !important;
+    box-shadow: 0 4px 20px rgba(46, 160, 67, 0.08);
+}
+#publishSection input[type="text"],
+#publishSection input[type="url"],
+#publishSection textarea {
+    background: #0b0f14;
+    border: 1px solid #2b3a31;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+#publishSection input:focus,
+#publishSection textarea:focus {
+    outline: none;
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.15);
 }
 
+/* ================= بطاقة التقرير (صورة مصغّرة يمين + التفاف النص تحتها) ================= */
 .journalist-badge {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border);
 }
-
 .journalist-badge img {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--accent-red);
+    flex-shrink: 0;
 }
-
 .press-id {
     background: #21262d;
     color: #58a6ff;
     padding: 2px 8px;
     border-radius: 12px;
-    font-size: .75rem;
+    font-size: 0.72rem;
 }
 
+/* حاوية محتوى التقرير لدعم التفاف النص حول الصورة المصغرة */
+#reportsFeed .card::after,
+.report-body::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
+/* الصورة المصغّرة على اليمين والنص بجانبها ومن تحتها */
 .card img.report-img {
-    width: 100%;
-    max-height: 350px;
+    float: right;
+    width: 170px;
+    height: 125px;
     object-fit: cover;
     border-radius: 6px;
-    margin: 10px 0;
+    border: 1px solid var(--border);
+    margin: 4px 0 8px 14px; /* مسافة عن النص على اليسار ومن الأسفل */
 }
 
-.rss-item {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
+.card h3, .card h4 {
+    margin-bottom: 6px;
+    line-height: 1.45;
 }
 
-.rss-item a {
-    color: var(--text-main);
-    text-decoration: none;
-    font-weight: 600;
-    display: block;
+.card p {
+    font-size: 0.94rem;
+    color: #d0d7de;
+    text-align: justify;
+    word-wrap: break-word;
 }
 
-.rss-item a:hover {
-    color: var(--accent-red);
-}
+/* ================= الأخبار العالمية (RSS) ================= */
+.rss-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.rss-item:last-child { border-bottom: none; }
+.rss-item a { color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.92rem; display: block; }
+.rss-item a:hover { color: var(--accent-red); }
+.rss-source { font-size: 0.74rem; color: var(--accent-red); }
 
-.rss-source {
-    font-size: .75rem;
-    color: var(--accent-red);
-}
-
+/* ================= النوافذ المنبثقة ================= */
 .modal {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, .8);
-    z-index: 999;
+    background: rgba(0, 0, 0, 0.82);
+    z-index: 9999;
     justify-content: center;
     align-items: center;
-    padding: 15px;
+    padding: 12px;
 }
-
 .modal-content {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    padding: 25px;
+    padding: 20px;
     border-radius: 10px;
-    max-width: 500px;
+    max-width: 480px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
 }
-
-input,
-textarea {
+input, textarea {
     width: 100%;
     padding: 10px;
-    margin: 8px 0 15px;
+    margin: 6px 0 12px;
     background: var(--bg-dark);
     border: 1px solid var(--border);
     color: #fff;
     border-radius: 6px;
+    font-size: 0.9rem;
 }
-
 .disclaimer-box {
-    background: rgba(230, 57, 70, .1);
+    background: rgba(230, 57, 70, 0.1);
     border: 1px solid var(--accent-red);
-    padding: 12px;
+    padding: 10px;
     border-radius: 6px;
-    font-size: .85rem;
-    margin-bottom: 15px;
+    font-size: 0.82rem;
+    margin-bottom: 14px;
 }
-
 .btn {
     background: var(--accent-red);
     color: #fff;
     border: none;
-    padding: 10px 20px;
+    padding: 10px 16px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 700;
     width: 100%;
+    font-size: 0.92rem;
 }
+.btn:disabled { background: #555; cursor: not-allowed; }
+.goog-te-banner-frame, .skiptranslate, #google_translate_element { display: none !important; }
 
-.btn:disabled {
-    background: #555;
-    cursor: not-allowed;
-}
-
-.goog-te-banner-frame,
-.skiptranslate {
-    display: none !important;
-}
-
-#google_translate_element {
-    position: fixed;
-    top: -9999px;
-    left: -9999px;
-}
-
+/* ================= التجاوب مع الشاشات المتوسطة والتابلت ================= */
 @media (max-width: 960px) {
+    .container { grid-template-columns: 1fr; }
+    header { padding: 10px 14px; }
+    .logo { font-size: 1.5rem; }
+    .top-dates { font-size: 0.7rem; }
+}
+
+/* ================= التجاوب مع الهواتف (من 767px حتى 320px) ================= */
+@media (max-width: 767px) {
     header {
-        flex-wrap: wrap;
-        padding: 12px 4%;
-        gap: 10px;
-    }
-
-    .header-right {
-        display: contents;
-    }
-
-    .logo {
-        order: 1;
-    }
-
-    .nav-actions {
-        order: 2;
-    }
-
-    .top-dates {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        border-inline-start: none;
-        border-top: 1px solid rgba(255, 255, 255, .1);
-        padding-inline-start: 0;
-        padding-top: 8px;
-        margin-top: 4px;
-        font-size: .75rem;
-    }
-}
-
-@media (max-width: 900px) {
-    .container {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 600px) {
-    .logo {
-        font-size: 1.25rem;
-        gap: 6px;
-    }
-
-    .logo span {
-        font-size: 0.9rem;
-        padding: 2px 6px;
-    }
-
-    .nav-actions {
-        gap: 6px;
-    }
-
-    .nav-actions a {
-        font-size: 0.72rem;
-    }
-
-    .nav-actions button {
-        padding: 5px 10px;
-        font-size: 0.72rem;
-        border-radius: 4px;
-    }
-
-    .lang-icon-wrapper {
-        width: 28px;
-        height: 28px;
-    }
-
-    .lang-icon {
-        font-size: 14px;
-    }
-}
-/* الحاوية الرئيسية للجرس والقائمة */
-.notifications-wrapper {
-    position: relative;
-    display: inline-block;
-    direction: rtl;
-}
-
-/* زر أيقونة الجرس */
-.openHeaderNotifications {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff; /* غيّر اللون حسب لون شريط الترويسة في موقعك */
-    font-size: 20px;
-    text-decoration: none;
-    padding: 8px 12px;
-    transition: color 0.3s ease;
-}
-
-.openHeaderNotifications:hover {
-    color: #e63946;
-}
-
-/* شارة العداد الحمراء (مضبوطة بدقة فوق الجرس) */
-#notifBadge {
-    position: absolute !important;
-    top: 2px !important;
-    right: 4px !important;
-    background-color: #e63946 !important;
-    color: #ffffff !important;
-    border-radius: 50%;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px !important;
-    font-size: 11px !important;
-    font-weight: bold;
-    line-height: 18px;
-    text-align: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-/* القائمة المنسدلة للإشعارات */
-.notificationsHolder {
-    position: absolute;
-    top: 100%;
-    left: 0; /* تفتح باتجاه اليمين لتناسب الشريط العلوي */
-    width: 340px;
-    max-width: 90vw;
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-    z-index: 9999;
-    margin-top: 8px;
-    overflow: hidden;
-}
-
-/* القائمة الداخلية القابلة للتمرير */
-.innerNotificationsHolder {
-    max-height: 380px;
-    overflow-y: auto;
-}
-
-/* تنسيق شريط التمرير */
-.innerNotificationsHolder::-webkit-scrollbar {
-    width: 6px;
-}
-.innerNotificationsHolder::-webkit-scrollbar-thumb {
-    background-color: #cccccc;
-    border-radius: 3px;
-}
-
-/* كل عنصر خبر داخل القائمة */
-.eachNotificationHolder {
-    border-bottom: 1px solid #f0f0f0;
-    transition: background-color 0.2s ease;
-}
-
-.eachNotificationHolder:last-child {
-    border-bottom: none;
-}
-
-.eachNotificationHolder:hover {
-    background-color: #f9f9f9;
-}
-
-.eachNotificationHolder a.openInNewTab {
-    display: flex;
-    align-items: center;
-    padding: 10px 12px;
-    text-decoration: none;
-    color: #222222;
-    gap: 12px;
-}
-
-/* صورة الخبر المصغرة */
-.eachNotificationHolder .imageHolder {
-    flex-shrink: 0;
-    width: 68px;
-    height: 50px;
-    border-radius: 6px;
-    overflow: hidden;
-    background-color: #eeeeee;
-}
-
-.eachNotificationHolder .imageHolder img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* عنوان الخبر والوقت */
-.eachNotificationHolder .descriptionHolder {
-    flex-grow: 1;
-    overflow: hidden;
-}
-
-.eachNotificationHolder .innerDescriptionHolder h4 {
-    margin: 0 0 4px 0;
-    font-size: 13.5px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: #1a1a1a;
-    display: -webkit-box;
-    -webkit-line-clamp: 2; /* يختصر العنوان الطويل في سطرين */
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.eachNotificationHolder .innerDescriptionHolder .time {
-    font-size: 11.5px;
-    color: #777777;
-    display: block;
-}
-@media (max-width: 480px) {
-    header {
-        flex-wrap: wrap;
-        padding: 8px 10px;
+        position: relative;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
         gap: 8px;
     }
-
-    /* السماح لأزرار الهيدر بالالتفاف المنظم دون اختفاء أي عنصر */
-    .nav-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end;
+    .header-right {
+        flex-direction: column;
+        align-items: flex-start;
         width: 100%;
         gap: 6px;
     }
-/* =========================================
-   1. تنسيق زر مواقيت الصلاة الشفاف (الأساسي)
-   ========================================= */
-.prayer-dropdown-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+    .logo { font-size: 1.35rem; margin-left: auto; }
+    .logo span { font-size: 0.9rem; padding: 2px 6px; }
+
+    /* تثبيت اللغة والجرس في أقصى اليسار بمحاذاة الشعار */
+    .lang-icon-wrapper { position: absolute; top: 10px; left: 46px; width: 32px; height: 32px; }
+    .notifications-wrapper { position: absolute; top: 9px; left: 10px; }
+
+    .top-dates {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        border-inline-start: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 5px 0;
+        font-size: 0.68rem;
+    }
+
+    .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .nav-actions a.back-link,
+    .nav-actions .nav-btn,
+    .prayer-trigger-btn {
+        font-size: 0.75rem !important;
+        padding: 5px 8px !important;
+    }
+
+    .prayer-dropdown-content {
+        position: fixed;
+        top: 120px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 94vw;
+        max-width: 350px;
+    }
+    .notificationsHolder {
+        position: fixed;
+        top: 50px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+    }
+
+    /* ضبط الصورة المصغرة في التقرير للهواتف */
+    .card img.report-img {
+        width: 120px;
+        height: 95px;
+        margin: 2px 0 6px 10px;
+    }
 }
 
-.prayer-trigger-btn {
-  --btn-size: 12px;   /* تحكم بحجم الخط من هنا */
-  --icon-size: 14px;  /* تحكم بحجم المسجد من هنا */
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 4px 6px !important;
-  color: #ffffff !important;
-  cursor: pointer;
-  font-size: var(--btn-size) !important;
-  font-family: inherit;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  line-height: 1;
-  white-space: nowrap;
-  transition: opacity 0.2s ease;
+/* ================= ضبط خاص لأصغر شاشة (320px - 380px) ================= */
+@media (max-width: 380px) {
+    .logo { font-size: 1.15rem; gap: 5px; }
+    .logo span { font-size: 0.8rem; padding: 1px 5px; }
+    .top-dates { font-size: 0.62rem; gap: 3px; }
+    .nav-actions a.back-link,
+    .nav-actions .nav-btn,
+    .prayer-trigger-btn {
+        font-size: 0.68rem !important;
+        padding: 4px 6px !important;
+    }
+    .container { padding: 0 8px; margin: 12px auto; }
+    .video-section, .card { padding: 10px; }
+    .section-title { font-size: 1.05rem; }
+
+    /* صورة مصغرة متناسبة مع شاشة 320px مع بقاء النص بجانبها وتحتها */
+    .card img.report-img {
+        width: 95px;
+        height: 78px;
+        margin: 2px 0 4px 8px;
+    }
+    .card p { font-size: 0.86rem; }
 }
-
-.prayer-trigger-btn:hover {
-  opacity: 0.75;
-}
-
-.prayer-trigger-btn .mosque-icon {
-  font-size: var(--icon-size);
-  line-height: 1;
-}
-
-/* القائمة المنسدلة على الحاسوب */
-.prayer-dropdown-content {
-  display: none;
-  position: absolute;
-  top: calc(100% + 12px);
-  left: 0;
-  width: 360px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  border: 1px solid #eee;
-  z-index: 99999;
-  overflow: hidden;
-}
-
-.prayer-dropdown-content.show {
-  display: block;
-}
-
-#prayer-iframe {
-  width: 100%;
-  height: 360px;
-  border: none;
-  display: block;
-}
-
-/* =========================================
-   2. ترتيب الهيدر على الشاشات الصغيرة (الهواتف)
-   ========================================= */
-@media (max-width: 767px) {
-  header {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding: 10px 12px;
-  }
-
-  /* وضع الشعار في أقصى اليمين كما طلبت بالسهم */
-  .header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    width: 100%;
-  }
-
-  .header-right .logo {
-    margin-left: auto; /* يثبت الشعار على اليمين */
-  }
-
-  .top-dates {
-    width: 100%;
-    font-size: 11px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-    padding: 4px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  /* تثبيت اللغة والجرس في أقصى اليسار بجانب الشعار */
-  .lang-icon-wrapper {
-    position: absolute;
-    top: 12px;
-    left: 48px;
-  }
-
-  .notifications-wrapper {
-    position: absolute;
-    top: 10px;
-    left: 12px;
-  }
-
-  .openHeaderNotifications {
-    width: 38px;
-    height: 38px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* السطر السفلي: مواقيت الصلاة + العودة + زر الحساب جنباً إلى جنب */
-  .nav-actions {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    padding-top: 2px;
-  }
-
-  .nav-actions a.back-link,
-  .nav-actions .nav-btn,
-  .prayer-trigger-btn {
-    font-size: 11px !important;
-    padding: 5px 7px !important;
-    white-space: nowrap;
-  }
-
-  /* توسيط قائمة مواقيت الصلاة وقائمة الإشعارات على الهاتف */
-  .prayer-dropdown-content {
-    position: fixed;
-    top: 115px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 94vw;
-    max-width: 380px;
-  }
-
-  .notificationsHolder {
-    position: fixed;
-    top: 50px;
-    left: 10px;
-    right: 10px;
-    width: auto;
-    max-width: none;
-  }
-}
-/* =========================================
-   تنسيق زر مواقيت الصلاة الشفاف (لجميع الشاشات)
-   ========================================= */
-header .prayer-dropdown-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-header button.prayer-trigger-btn,
-header #prayer-dropdown-btn {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
-  padding: 4px 8px !important;
-  margin: 0 !important;
-  color: #ffffff !important;
-  cursor: pointer;
-  font-size: 13px !important;
-  font-family: inherit;
-  font-weight: 600;
-  display: inline-flex !important;
-  align-items: center;
-  gap: 5px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-header button.prayer-trigger-btn:hover {
-  opacity: 0.75;
-}
-
-/* =========================================
-   ضبط الهيدر على الشاشات المتوسطة والكبيرة (768px فأكثر)
-   ========================================= */
-@media (min-width: 768px) {
-  header {
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    flex-wrap: nowrap !important;
-    padding: 10px 20px !important;
-    gap: 12px;
-  }
-
-  .header-right {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 12px;
-    flex-shrink: 1;
-  }
-
-  .top-dates {
-    display: flex !important;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  .nav-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  /* ضبط القائمة المنسدلة على الشاشات الكبيرة */
-  .prayer-dropdown-content {
-    position: absolute !important;
-    top: calc(100% + 12px) !important;
-    left: 0 !important;
-    transform: none !important;
-    width: 360px !important;
-  }
-}
-
-/* تعديل بسيط لشاشة الآيباد 768px حتى لا يضيق السطر */
-@media (min-width: 768px) and (max-width: 991px) {
-  header {
-    padding: 8px 10px !important;
-    gap: 6px;
-  }
-  .top-dates {
-    font-size: 10px !important;
-    gap: 3px;
-  }
-  .nav-actions {
-    gap: 6px;
-  }
-  .nav-actions a,
-  .nav-actions .nav-btn,
-  header button.prayer-trigger-btn {
-    font-size: 11px !important;
-    padding: 4px 6px !important;
-  }
-}
-
-   
-    </style>
-</head>
-
+</style>
 <body>
 <header>
     <div class="header-right">
