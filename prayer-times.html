@@ -115,7 +115,7 @@
 <body>
   <section class="prayer-widget">
     <div class="prayer-controls">
-      <!-- زر التبديل بين المذاهب -->
+      <!-- التبديل بين السنة والشيعة -->
       <div class="madhab-toggle">
         <button type="button" class="toggle-btn active" data-method="sunni">توقيت السنة</button>
         <button type="button" class="toggle-btn" data-method="shia">توقيت الشيعة</button>
@@ -143,7 +143,7 @@
 
     <!-- شبكة المواقيت -->
     <div class="prayer-grid">
-      <div class="prayer-card" id="imsak-card"><span>الإمساك</span><time id="t-imsak">--:--</time></div>
+      <div class="prayer-card"><span>الإمساك</span><time id="t-imsak">--:--</time></div>
       <div class="prayer-card"><span>الفجر</span><time id="t-fajr">--:--</time></div>
       <div class="prayer-card"><span>الشروق</span><time id="t-sunrise">--:--</time></div>
       <div class="prayer-card"><span>الظهر</span><time id="t-dhuhr">--:--</time></div>
@@ -154,9 +154,104 @@
     </div>
   </section>
 
-  <!-- الرابط المباشر الصحيح لمكتبة Adhan.js -->
- <script src="https://jsdelivr.net"></script>
   <script>
+    // محرك حساب مواقيت الصلاة الفلكي المدمج (يعمل ذاتياً بدون أي مكتبة خارجية)
+    const PrayerEngine = (function () {
+      const dtr = (d) => (d * Math.PI) / 180.0;
+      const rtd = (r) => (r * 180.0) / Math.PI;
+      const sin = (d) => Math.sin(dtr(d));
+      const cos = (d) => Math.cos(dtr(d));
+      const tan = (d) => Math.tan(dtr(d));
+      const arcsin = (d) => rtd(Math.asin(d));
+      const arccos = (d) => rtd(Math.acos(d));
+      const arctan2 = (y, x) => rtd(Math.atan2(y, x));
+      const arccot = (x) => rtd(Math.atan(1 / x));
+      const fixAngle = (a) => a - 360.0 * Math.floor(a / 360.0);
+      const fixHour = (a) => a - 24.0 * Math.floor(a / 24.0);
+
+      function julian(year, month, day) {
+        if (month <= 2) { year -= 1; month += 12; }
+        const A = Math.floor(year / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+      }
+
+      function sunPosition(jd) {
+        const D = jd - 2451545.0;
+        const g = fixAngle(357.529 + 0.98560028 * D);
+        const q = fixAngle(280.459 + 0.98564736 * D);
+        const L = fixAngle(q + 1.915 * sin(g) + 0.020 * sin(2 * g));
+        const e = 23.439 - 0.00000036 * D;
+        const RA = arctan2(cos(e) * sin(L), cos(L)) / 15;
+        const eqt = q / 15 - fixHour(RA);
+        const decl = arcsin(sin(e) * sin(L));
+        return { declination: decl, equation: eqt };
+      }
+
+      function sunAngleTime(angle, time, lat, decl, ccw) {
+        const numerator = -sin(angle) - sin(decl) * sin(lat);
+        const denominator = cos(decl) * cos(lat);
+        const val = numerator / denominator;
+        if (val < -1 || val > 1) return NaN;
+        const t = (1 / 15) * arccos(val);
+        return time + (ccw ? -t : t);
+      }
+
+      function asrTime(factor, time, lat, decl) {
+        const angle = -arccot(factor + tan(Math.abs(lat - decl)));
+        return sunAngleTime(angle, time, lat, decl, false);
+      }
+
+      function formatHours(hours) {
+        if (isNaN(hours)) return "--:--";
+        hours = fixHour(hours + 0.5 / 60);
+        const h = Math.floor(hours);
+        const m = Math.floor((hours - h) * 60);
+        return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      }
+
+      function getTimeZoneOffset(date, timeZone) {
+        const str = date.toLocaleString("en-US", { timeZone, timeZoneName: "shortOffset" });
+        const match = str.match(/GMT([+-]\d+)(?::(\d+))?/);
+        if (!match) return 2;
+        return parseInt(match[1], 10) + (match[2] ? parseInt(match[2], 10) / 60 : 0);
+      }
+
+      return {
+        calculate(date, lat, lng, method) {
+          const tz = getTimeZoneOffset(date, "Asia/Beirut");
+          const jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+          const sp = sunPosition(jd + 0.5);
+          const dhuhr = fixHour(12 - sp.equation) + tz - lng / 15;
+
+          const fajrAngle = method === "shia" ? 16 : 18;
+          const ishaAngle = method === "shia" ? 14 : 17;
+
+          const fajr = sunAngleTime(fajrAngle, dhuhr, lat, sp.declination, true);
+          const sunrise = sunAngleTime(0.833, dhuhr, lat, sp.declination, true);
+          const asr = asrTime(1, dhuhr, lat, sp.declination);
+          const sunset = sunAngleTime(0.833, dhuhr, lat, sp.declination, false);
+          const maghrib = method === "shia" ? sunAngleTime(4, dhuhr, lat, sp.declination, false) : sunset;
+          const isha = sunAngleTime(ishaAngle, dhuhr, lat, sp.declination, false);
+          const imsak = fajr - 10 / 60;
+
+          const nightDiff = method === "shia" ? fixHour(fajr - sunset) : fixHour(sunrise - sunset);
+          const midnight = sunset + nightDiff / 2;
+
+          return {
+            imsak: formatHours(imsak),
+            fajr: formatHours(fajr),
+            sunrise: formatHours(sunrise),
+            dhuhr: formatHours(dhuhr),
+            asr: formatHours(asr),
+            maghrib: formatHours(maghrib),
+            isha: formatHours(isha),
+            midnight: formatHours(midnight)
+          };
+        }
+      };
+    })();
+
     document.addEventListener("DOMContentLoaded", function () {
       const cities = {
         beirut:   { name: "بيروت", lat: 33.8938, lng: 35.5018 },
@@ -181,43 +276,20 @@
       updateActiveButton();
 
       function renderPrayerTimes() {
-        const coords = customCoords
-          ? new adhan.Coordinates(customCoords.lat, customCoords.lng)
-          : new adhan.Coordinates(cities[currentCity].lat, cities[currentCity].lng);
-
+        const lat = customCoords ? customCoords.lat : cities[currentCity].lat;
+        const lng = customCoords ? customCoords.lng : cities[currentCity].lng;
         const date = new Date();
-        let params;
 
-        if (currentMethod === "shia") {
-          params = adhan.CalculationMethod.Tehran();
-          params.fajrAngle = 16;
-          params.maghribAngle = 4;
-          params.ishaAngle = 14;
-        } else {
-          params = adhan.CalculationMethod.MuslimWorldLeague();
-          params.madhab = adhan.Madhab.Shafi;
-        }
+        const times = PrayerEngine.calculate(date, lat, lng, currentMethod);
 
-        const prayerTimes = new adhan.PrayerTimes(coords, date, params);
-        const sunnahTimes = new adhan.SunnahTimes(prayerTimes);
-        const imsakTime = new Date(prayerTimes.fajr.getTime() - 10 * 60000);
-
-        const formatTime = (timeObj) => {
-          return timeObj.toLocaleTimeString("en-GB", {
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "Asia/Beirut"
-          });
-        };
-
-        document.getElementById("t-imsak").textContent = formatTime(imsakTime);
-        document.getElementById("t-fajr").textContent = formatTime(prayerTimes.fajr);
-        document.getElementById("t-sunrise").textContent = formatTime(prayerTimes.sunrise);
-        document.getElementById("t-dhuhr").textContent = formatTime(prayerTimes.dhuhr);
-        document.getElementById("t-asr").textContent = formatTime(prayerTimes.asr);
-        document.getElementById("t-maghrib").textContent = formatTime(prayerTimes.maghrib);
-        document.getElementById("t-isha").textContent = formatTime(prayerTimes.isha);
-        document.getElementById("t-midnight").textContent = formatTime(sunnahTimes.middleOfTheNight);
+        document.getElementById("t-imsak").textContent = times.imsak;
+        document.getElementById("t-fajr").textContent = times.fajr;
+        document.getElementById("t-sunrise").textContent = times.sunrise;
+        document.getElementById("t-dhuhr").textContent = times.dhuhr;
+        document.getElementById("t-asr").textContent = times.asr;
+        document.getElementById("t-maghrib").textContent = times.maghrib;
+        document.getElementById("t-isha").textContent = times.isha;
+        document.getElementById("t-midnight").textContent = times.midnight;
 
         const gregorian = date.toLocaleDateString("ar-LB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
         const hijri = date.toLocaleDateString("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" });
