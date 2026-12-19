@@ -684,60 +684,36 @@ textarea {
         width: 100%;
         gap: 6px;
     }
-
-    /* تصغير حجم الأزرار والروابط قليلاً لتتسع في سطر واحد أو سطرين مرتبين */
-    .nav-actions a,
-    .nav-actions .nav-btn {
-        font-size: 12px;
-        padding: 5px 8px;
-        white-space: nowrap;
-    }
-
-    /* ضبط حجم زر الجرس ليبقى ظاهراً ومرتباً */
-    .openHeaderNotifications {
-        width: 32px;
-        height: 32px;
-        flex-shrink: 0;
-    }
-
-    .openHeaderNotifications svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    /* ضبط عرض القائمة المنسدلة لتتناسب مع شاشة 320px دون خروج عن الحواف */
-    .notificationsHolder {
-        position: fixed;
-        top: 95px; /* عدّل هذا الرقم حسب ارتفاع الهيدر عندك */
-        left: 10px;
-        right: 10px;
-        width: auto;
-        max-width: none;
-    }
-}
+/* =========================================
+   1. تنسيق زر مواقيت الصلاة الشفاف (الأساسي)
+   ========================================= */
 .prayer-dropdown-wrapper {
   position: relative;
-  display: inline-block;
-  direction: rtl;
+  display: inline-flex;
+  align-items: center;
 }
 
-prayer-trigger-btn {
-  --btn-size: 8px;   /* حجم نص "مواقيت الصلاة" */
-  --icon-size: 15px;  /* حجم أيقونة المسجد */
-  background: transparent;
-  border: none;
-  padding: 4px 6px;
-  color:transparent;  
+.prayer-trigger-btn {
+  --btn-size: 12px;   /* تحكم بحجم الخط من هنا */
+  --icon-size: 14px;  /* تحكم بحجم المسجد من هنا */
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 6px !important;
+  color: #ffffff !important;
   cursor: pointer;
-  font-size: var(--btn-size);
+  font-size: var(--btn-size) !important;
   font-family: inherit;
   font-weight: 600;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
   line-height: 1;
+  white-space: nowrap;
   transition: opacity 0.2s ease;
 }
+
 .prayer-trigger-btn:hover {
   opacity: 0.75;
 }
@@ -746,61 +722,8 @@ prayer-trigger-btn {
   font-size: var(--icon-size);
   line-height: 1;
 }
-.prayer-dropdown-content {
-  display: none;
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0; /* غيّرها إلى right: 0 إذا كان الزر في أقصى اليمين */
-  width: 380px;
-  max-width: 92vw;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-  border: 1px solid #eee;
-  z-index: 9999;
-  overflow: hidden;
-}
 
-.prayer-dropdown-content.show {
-  display: block;
-}
-
-#prayer-iframe {
-  width: 100%;
-  height: 430px; /* اضبط الارتفاع حسب حجم البطاقات */
-  border: none;
-  display: block;
-}
-/* تنسيق الزر الشفاف */
-.prayer-dropdown-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.prayer-trigger-btn {
-  --btn-size: 13px;
-  --icon-size: 15px;
-  background: transparent;
-  border: none;
-  padding: 4px 6px;
-  color: inherit;
-  cursor: pointer;
-  font-size: var(--btn-size);
-  font-family: inherit;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.prayer-trigger-btn .mosque-icon {
-  font-size: var(--icon-size);
-  line-height: 1;
-}
-
-/* القائمة المنسدلة على الشاشات الكبيرة */
+/* القائمة المنسدلة على الحاسوب */
 .prayer-dropdown-content {
   display: none;
   position: absolute;
@@ -809,7 +732,7 @@ prayer-trigger-btn {
   width: 360px;
   background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   border: 1px solid #eee;
   z-index: 99999;
   overflow: hidden;
@@ -827,10 +750,11 @@ prayer-trigger-btn {
 }
 
 /* =========================================
-   تنسيق الشاشات الصغيرة (الهواتف والأجهزة اللوحية)
+   2. ترتيب الهيدر على الشاشات الصغيرة (الهواتف)
    ========================================= */
 @media (max-width: 768px) {
   header {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -838,52 +762,92 @@ prayer-trigger-btn {
     padding: 10px 12px;
   }
 
+  /* وضع الشعار في أقصى اليمين كما طلبت بالسهم */
   .header-right {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 4px;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .header-right .logo {
+    margin-left: auto; /* يثبت الشعار على اليمين */
   }
 
   .top-dates {
+    width: 100%;
     font-size: 11px;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-  }
-
-  .nav-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding-top: 6px;
-    border-top: 1px solid rgba(128, 128, 128, 0.15);
+    gap: 4px;
+    padding: 4px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  /* تصغير الأزرار والروابط قليلاً لتتسع في سطر واحد مريح */
-  .nav-actions a,
+  /* تثبيت اللغة والجرس في أقصى اليسار بجانب الشعار */
+  .lang-icon-wrapper {
+    position: absolute;
+    top: 12px;
+    left: 48px;
+  }
+
+  .notifications-wrapper {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+  }
+
+  .openHeaderNotifications {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* السطر السفلي: مواقيت الصلاة + العودة + زر الحساب جنباً إلى جنب */
+  .nav-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding-top: 2px;
+  }
+
+  .nav-actions a.back-link,
   .nav-actions .nav-btn,
   .prayer-trigger-btn {
-    font-size: 12px;
-    padding: 5px 8px;
+    font-size: 11px !important;
+    padding: 5px 7px !important;
+    white-space: nowrap;
   }
 
-  /* توسيط القائمة المنسدلة على شاشة الهاتف لمنع خروجها من اليمين أو اليسار */
+  /* توسيط قائمة مواقيت الصلاة وقائمة الإشعارات على الهاتف */
   .prayer-dropdown-content {
     position: fixed;
-    top: 105px; /* المسافة من أعلى الشاشة أسفل الهيدر */
+    top: 115px;
     left: 50%;
     transform: translateX(-50%);
     width: 94vw;
     max-width: 380px;
   }
+
+  .notificationsHolder {
+    position: fixed;
+    top: 50px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+  }
 }
 
-
+   
     </style>
 </head>
 
