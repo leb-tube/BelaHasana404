@@ -1107,96 +1107,94 @@ textarea {
   })();
 
  
-const notifList = document.getElementById('notifList');
-const notifBadge = document.getElementById('notifBadge');
-const bellBtn = document.getElementById('bellBtn');
-const dropdown = document.getElementById('notificationsDropdown');
+// تأكد أن هذا الكود موجود بعد تعريف db في ملفك
+document.addEventListener("DOMContentLoaded", () => {
+    const notifList = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+    const bellBtn = document.getElementById('bellBtn');
+    const dropdown = document.getElementById('notificationsDropdown');
 
-let unreadCount = 0;
-let isInitialLoad = true;
+    if (!bellBtn || !dropdown) return;
 
-// صوت تنبيه خفيف عند وصول خبر جديد
-const alertSound = new Audio('https://mixkit.co');
+    let unreadCount = 0;
+    let isInitialLoad = true;
 
-// الاستماع اللحظي لمجموعة news_reports مرتبة حسب الأحدث
-db.collection("news_reports")
-  .orderBy("createdAt", "desc")
-  .limit(10)
-  .onSnapshot((snapshot) => {
-      snapshot.docChanges().forEach((change) => {
-          // نلتقط فقط التقارير المضافة حديثاً
-          if (change.type === "added") {
-              const news = change.doc.data();
-              const docId = change.doc.id;
+    const alertSound = new Audio('https://mixkit.co');
 
-              // تنسيق وقت النشر من createdAt
-              let timeText = "الآن";
-              if (news.createdAt && news.createdAt.toDate) {
-                  timeText = news.createdAt.toDate().toLocaleTimeString('ar-LB', {
-                      hour: '2-digit',
-                      minute: '2-digit'
-                  });
-              }
+    // الاستماع اللحظي لمجموعة news_reports
+    db.collection("news_reports")
+      .orderBy("createdAt", "desc")
+      .limit(10)
+      .onSnapshot((snapshot) => {
+          snapshot.docChanges().forEach((change) => {
+              if (change.type === "added") {
+                  const news = change.doc.data();
+                  const docId = change.doc.id;
 
-              // شارة صغيرة إذا كان الخبر عاجلاً
-              const breakingTag = news.isBreaking 
-                  ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>' 
-                  : '';
+                  let timeText = "الآن";
+                  if (news.createdAt && news.createdAt.toDate) {
+                      timeText = news.createdAt.toDate().toLocaleTimeString('ar-LB', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                      });
+                  }
 
-              const itemHTML = `
-                  <div class="eachNotificationHolder" id="notif-${docId}">
-                      <a class="openInNewTab" href="#report-${docId}">
-                          <div class="imageHolder">
-                              <img src="${news.image || 'https://placeholder.com'}" alt="صورة الخبر" />
-                          </div>
-                          <div class="descriptionHolder">
-                              <div class="innerDescriptionHolder">
-                                  <h4>${breakingTag}${news.title || 'تقرير صحافي جديد'}</h4>
-                                  <span class="time">${news.authorName ? news.authorName + ' • ' : ''}${timeText}</span>
+                  const breakingTag = news.isBreaking 
+                      ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>' 
+                      : '';
+
+                  const itemHTML = `
+                      <div class="eachNotificationHolder" id="notif-${docId}">
+                          <a class="openInNewTab" href="#report-${docId}">
+                              <div class="imageHolder">
+                                  <img src="${news.image || 'https://placeholder.com'}" alt="صورة الخبر" />
                               </div>
-                          </div>
-                      </a>
-                  </div>
-              `;
+                              <div class="descriptionHolder">
+                                  <div class="innerDescriptionHolder">
+                                      <h4>${breakingTag}${news.title || 'تقرير صحافي جديد'}</h4>
+                                      <span class="time">${news.authorName ? news.authorName + ' • ' : ''}${timeText}</span>
+                                  </div>
+                              </div>
+                          </a>
+                      </div>
+                  `;
 
-              // عند التحميل الأول نرتبها من الأحدث للأقدم، وعند وصول خبر جديد نضعه في الأعلى
-              if (isInitialLoad) {
-                  notifList.insertAdjacentHTML('beforeend', itemHTML);
-              } else {
-                  notifList.insertAdjacentHTML('afterbegin', itemHTML);
-                  unreadCount++;
-                  notifBadge.textContent = unreadCount;
-                  notifBadge.style.display = 'inline-block';
-                  alertSound.play().catch(() => {});
+                  if (isInitialLoad) {
+                      notifList.insertAdjacentHTML('beforeend', itemHTML);
+                  } else {
+                      notifList.insertAdjacentHTML('afterbegin', itemHTML);
+                      unreadCount++;
+                      notifBadge.textContent = unreadCount;
+                      notifBadge.style.display = 'inline-block';
+                      alertSound.play().catch(() => {});
+                  }
               }
-          }
+          });
+          isInitialLoad = false;
+      }, (error) => {
+          console.error("خطأ في جلب الإشعارات:", error);
       });
 
-      // إنهاء مرحلة التحميل الأولي بعد جلب الدفعة الأولى
-      isInitialLoad = false;
-  }, (error) => {
-      console.error("خطأ في جلب الإشعارات:", error);
-  });
+    // فتح وإغلاق القائمة عند النقر على الجرس
+    bellBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isHidden = dropdown.style.display === 'none' || dropdown.style.display === '';
+        dropdown.style.display = isHidden ? 'block' : 'none';
+        
+        if (isHidden) {
+            unreadCount = 0;
+            notifBadge.style.display = 'none';
+        }
+    });
 
-// فتح وإغلاق القائمة وتصفير العداد عند النقر على الجرس
-bellBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    const isHidden = dropdown.style.display === 'none';
-    dropdown.style.display = isHidden ? 'block' : 'none';
-    
-    if (isHidden) {
-        unreadCount = 0;
-        notifBadge.style.display = 'none';
-    }
+    // إغلاق القائمة عند النقر خارجها
+    document.addEventListener('click', (e) => {
+        if (!bellBtn.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
 });
-
-// إغلاق القائمة عند النقر خارجها
-document.addEventListener('click', (e) => {
-    if (!bellBtn.contains(e.target) && !dropdown.contains(e.target)) {
-        dropdown.style.display = 'none';
-    }
-});
-
 
 </script>
 </body>
