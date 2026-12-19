@@ -665,7 +665,53 @@ textarea {
     color: #777777;
     display: block;
 }
+@media (max-width: 480px) {
+    header {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 8px;
+    }
 
+    /* السماح لأزرار الهيدر بالالتفاف المنظم دون اختفاء أي عنصر */
+    .nav-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        width: 100%;
+        gap: 6px;
+    }
+
+    /* تصغير حجم الأزرار والروابط قليلاً لتتسع في سطر واحد أو سطرين مرتبين */
+    .nav-actions a,
+    .nav-actions .nav-btn {
+        font-size: 12px;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    /* ضبط حجم زر الجرس ليبقى ظاهراً ومرتباً */
+    .openHeaderNotifications {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+    }
+
+    .openHeaderNotifications svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* ضبط عرض القائمة المنسدلة لتتناسب مع شاشة 320px دون خروج عن الحواف */
+    .notificationsHolder {
+        position: fixed;
+        top: 95px; /* عدّل هذا الرقم حسب ارتفاع الهيدر عندك */
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+    }
+}
 
 
     </style>
