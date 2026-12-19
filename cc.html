@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>بلا حصانة 404 | منصة إخبارية حرة</title>
+    <meta property="og:url" content="https://leb-tube.github.io/BelaHasana404/belahasana">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LEB-Book">
+    <meta property="og:locale" content="ar_AR">
+    <meta property="og:title" content="بلا حصانة 404 | منصة إخبارية حرة">
+    <meta property="og:description" content="منصة إخبارية مستقلة تنشر التقارير الصحافية والفيديوهات وأخبار RSS العالمية.">
+    <meta property="og:image" content="https://github.com/leb-tube/BelaHasana404/blob/main/bella.png?raw=true">
+    <meta property="og:image:secure_url" content="https://leb-tube.github.io/BelaHasana404/bella.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="بلا حصانة 404 | منصة إخبارية حرة">
+    <meta name="twitter:description" content="منصة إخبارية مستقلة تنشر التقارير الصحافية والفيديوهات وأخبار RSS العالمية.">
+    <meta name="twitter:image" content="https://leb-tube.github.io/BelaHasana404/bella.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+      :root {
+    --bg-dark: #0d1117;
+    --bg-card: #161b22;
+    --accent-red: #e63946;
+    --text-main: #f0f6fc;
+    --text-muted: #8b949e;
+    --border: #30363d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Cairo, sans-serif;
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    background: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    top: 0px !important;
+    position: static !important;
+}
+
+header {
+    direction: rtl;
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--accent-red);
+    padding: 15px max(5%, calc((100% - 1280px) / 2));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 15px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #fff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.logo span {
+    background: var(--accent-red);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 1.2rem;
+}
+
+.top-dates {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .65rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border-inline-start: 1px solid rgba(255, 255, 255, .15);
+    padding-inline-start: 8px;
+}
+
+.top-dates .sep {
+    opacity: .35;
+    margin-inline: 1px;
+}
+
+#gregorian-date,
+#live-time {
+    direction: ltr;
+    display: inline-block;
+}
+
+#live-time {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.location-name {
+    color: var(--accent-red);
+    font-weight: 700;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+    gap: 10px;
+}
+
+.nav-actions a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.nav-actions button {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: 0.9rem;
+}
+
+.lang-icon-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+}
+
+.lang-icon-wrapper:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.lang-icon {
+    font-size: 18px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+#custom-lang-select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+#custom-lang-select option {
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 14px;
+    direction: rtl;
+}
+
+.breaking-bar {
+    background: var(--accent-red);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    height: 40px;
+}
+
+.breaking-title {
+    background: #9b1c26;
+    padding: 0 20px;
+    font-weight: 900;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+}
+
+.ticker {
+    display: inline-block;
+    white-space: nowrap;
+    animation: ticker 60s linear infinite;
+    padding-right: 100%;
+}
+
+@keyframes ticker {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.container,
+main {
+    max-width: 1280px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+.section-title {
+    border-right: 4px solid var(--accent-red);
+    padding-right: 10px;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.video-section {
+    background: var(--bg-card);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 25px;
+}
+
+.main-player {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.main-player iframe,
+.main-player video {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.video-playlist {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.video-playlist > * {
+    flex: 0 0 auto;
+}
+
+.video-item {
+    min-width: 180px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.video-item:hover {
+    border-color: var(--accent-red);
+}
+
+.video-item h4 {
+    font-size: .85rem;
+    margin-top: 5px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.journalist-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.journalist-badge img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent-red);
+}
+
+.press-id {
+    background: #21262d;
+    color: #58a6ff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: .75rem;
+}
+
+.card img.report-img {
+    width: 100%;
+    max-height: 350px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+.rss-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.rss-item a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 600;
+    display: block;
+}
+
+.rss-item a:hover {
+    color: var(--accent-red);
+}
+
+.rss-source {
+    font-size: .75rem;
+    color: var(--accent-red);
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .8);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    color: #fff;
+    border-radius: 6px;
+}
+
+.disclaimer-box {
+    background: rgba(230, 57, 70, .1);
+    border: 1px solid var(--accent-red);
+    padding: 12px;
+    border-radius: 6px;
+    font-size: .85rem;
+    margin-bottom: 15px;
+}
+
+.btn {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    width: 100%;
+}
+
+.btn:disabled {
+    background: #555;
+    cursor: not-allowed;
+}
+
+.goog-te-banner-frame,
+.skiptranslate {
+    display: none !important;
+}
+
+#google_translate_element {
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+}
+
+@media (max-width: 960px) {
+    header {
+        flex-wrap: wrap;
+        padding: 12px 4%;
+        gap: 10px;
+    }
+
+    .header-right {
+        display: contents;
+    }
+
+    .logo {
+        order: 1;
+    }
+
+    .nav-actions {
+        order: 2;
+    }
+
+    .top-dates {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        border-inline-start: none;
+        border-top: 1px solid rgba(255, 255, 255, .1);
+        padding-inline-start: 0;
+        padding-top: 8px;
+        margin-top: 4px;
+        font-size: .75rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .logo {
+        font-size: 1.25rem;
+        gap: 6px;
+    }
+
+    .logo span {
+        font-size: 0.9rem;
+        padding: 2px 6px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .nav-actions a {
+        font-size: 0.72rem;
+    }
+
+    .nav-actions button {
+        padding: 5px 10px;
+        font-size: 0.72rem;
+        border-radius: 4px;
+    }
+
+    .lang-icon-wrapper {
+        width: 28px;
+        height: 28px;
+    }
+
+    .lang-icon {
+        font-size: 14px;
+    }
+}
+/* الحاوية الرئيسية للجرس والقائمة */
+.notifications-wrapper {
+    position: relative;
+    display: inline-block;
+    direction: rtl;
+}
+
+/* زر أيقونة الجرس */
+.openHeaderNotifications {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff; /* غيّر اللون حسب لون شريط الترويسة في موقعك */
+    font-size: 20px;
+    text-decoration: none;
+    padding: 8px 12px;
+    transition: color 0.3s ease;
+}
+
+.openHeaderNotifications:hover {
+    color: #e63946;
+}
+
+/* شارة العداد الحمراء (مضبوطة بدقة فوق الجرس) */
+#notifBadge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 4px !important;
+    background-color: #e63946 !important;
+    color: #ffffff !important;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* القائمة المنسدلة للإشعارات */
+.notificationsHolder {
+    position: absolute;
+    top: 100%;
+    left: 0; /* تفتح باتجاه اليمين لتناسب الشريط العلوي */
+    width: 340px;
+    max-width: 90vw;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    z-index: 9999;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+/* القائمة الداخلية القابلة للتمرير */
+.innerNotificationsHolder {
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+/* تنسيق شريط التمرير */
+.innerNotificationsHolder::-webkit-scrollbar {
+    width: 6px;
+}
+.innerNotificationsHolder::-webkit-scrollbar-thumb {
+    background-color: #cccccc;
+    border-radius: 3px;
+}
+
+/* كل عنصر خبر داخل القائمة */
+.eachNotificationHolder {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background-color 0.2s ease;
+}
+
+.eachNotificationHolder:last-child {
+    border-bottom: none;
+}
+
+.eachNotificationHolder:hover {
+    background-color: #f9f9f9;
+}
+
+.eachNotificationHolder a.openInNewTab {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #222222;
+    gap: 12px;
+}
+
+/* صورة الخبر المصغرة */
+.eachNotificationHolder .imageHolder {
+    flex-shrink: 0;
+    width: 68px;
+    height: 50px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #eeeeee;
+}
+
+.eachNotificationHolder .imageHolder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* عنوان الخبر والوقت */
+.eachNotificationHolder .descriptionHolder {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.eachNotificationHolder .innerDescriptionHolder h4 {
+    margin: 0 0 4px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1a1a1a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* يختصر العنوان الطويل في سطرين */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.eachNotificationHolder .innerDescriptionHolder .time {
+    font-size: 11.5px;
+    color: #777777;
+    display: block;
+}
+
+
+
+    </style>
+</head>
+
+<body>
+   <header>
+    <div class="header-right">
+        <a href="#" class="logo"><span class="notranslate">بلا حصانة 404</span></a>
+        <div class="top-dates">
+            <span id="day-name">الأحد</span>
+            <span class="sep">|</span>
+            <span id="gregorian-date">13/12/2026</span>
+            <span class="sep">|</span>
+            <span id="hijri-date">3 رجب 1448</span>
+            <span class="sep">|</span>
+            <span id="live-time">07:19:00</span>
+            <span class="sep">|</span>
+            <span class="location-name">لبنان</span>
+        </div>
+    </div>
+
+    <div class="nav-actions">
+        <div class="lang-icon-wrapper notranslate">
+            <span class="lang-icon">🌐</span>
+            <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+
+        <a href="https://leb-tube.github.io/Leb-Book/">العودة إلى LEB-Book</a>
+        <button id="openRegModalBtn" class="nav-btn" onclick='openModal("regModal")'>انضم كصحافي</button>
+
+        <!-- جرس الإشعارات داخل nav-actions وبأيقونة SVG مضمونة الظهور -->
+        <div class="notifications-wrapper">
+            <a href="#" class="openHeaderNotifications" id="bellBtn" title="الإشعارات">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span id="notifBadge" style="display:none;">0</span>
+            </a>
+            <div class="notificationsHolder" id="notificationsDropdown" style="display:none;">
+                <div class="innerNotificationsHolder" id="notifList" data-simplebar data-simplebar-auto-hide="false">
+                    <!-- ستظهر الأخبار الجديدة هنا تلقائياً -->
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+    <div class="breaking-bar">
+        <div class="breaking-title">عاجل 404</div>
+        <div class="ticker-wrap">
+            <div class="ticker" id="breakingTicker">جاري تحميل آخر الأخبار العاجلة...</div>
+        </div>
+    </div>
+    <div class="container">
+        <main>
+            <section class="video-section">
+                <h2 class="section-title">البث والتقارير المصورة</h2>
+                <div class="main-player" id="mainVideoPlayer">
+                    <p style="text-align:center;padding-top:20%;color:#888">جاري تحميل الفيديو...</p>
+                </div>
+                <h3 id="currentVideoTitle" style="margin-bottom:10px"></h3>
+                <div class="video-playlist" id="videoPlaylist"></div>
+            </section>
+            <section id="publishSection" class="card" style="display:none;border-color:#2ea043">
+                <h3 class="section-title" style="border-color:#2ea043">نشر تقرير صحافي جديد</h3><input type="text" id="reportTitle" placeholder="عنوان التقرير الصحافي..."> <input type="url" id="reportImage" placeholder="رابط صورة التقرير (اختياري)..."> <textarea id="reportContent" rows="4" placeholder="نص التقرير والتفاصيل..."></textarea> <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.9rem"><input type="checkbox" id="reportIsBreaking" style="width:auto;margin:0"> إرسال كخبر عاجل في الشريط العلوي</label> <button class="btn" style="background:#2ea043" onclick="publishReport()">نشر التقرير على مسؤوليتي</button>
+            </section>
+            <section>
+                <h2 class="section-title">تقارير مراسلي بلا حصانة 404</h2>
+                <div id="reportsFeed">جاري تحميل التقارير...</div>
+            </section>
+        </main>
+        <aside>
+            <div class="card">
+                <h2 class="section-title">أخبار عالمية (RSS)</h2>
+                <div id="rssFeed">جاري جلب الأخبار العالمية...</div>
+            </div>
+        </aside>
+    </div>
+    <div class="modal" id="regModal">
+        <div class="modal-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+                <h3>تسجيل عضوية صحافي</h3><span style="cursor:pointer;font-size:1.5rem" onclick='closeModal("regModal")'>&times;</span>
+            </div>
+            <div id="authNotice" style="margin-bottom:15px;color:#58a6ff;font-size:.9rem"></div>
+            <form id="journalistForm" onsubmit="registerJournalist(event)"><label>الاسم الكامل (كما يظهر في البطاقة):</label> <input type="text" id="jName" required> <label>رقم البطاقة الصحافية / النقابة:</label> <input type="text" id="jPressId" required placeholder="مثال: PRESS-9842"> <label>رابط صورتك الشخصية (أو رابط صورة البطاقة للتحقق):</label> <input type="url" id="jPhoto" required placeholder="https://...">
+                <div class="disclaimer-box"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="legalAgree" required style="width:auto;margin-top:5px" onchange='document.getElementById("submitRegBtn").disabled=!this.checked'> <span><strong>إخلاء مسؤولية وتعهد قانوني:</strong> أقر بصفتي صحافياً مسجلاً أن كل ما أنشره من أخبار أو تقارير أو وسائط يقع على عاتقي الشخصي والقانوني الكامل، ولا تتحمل منصة "بلا حصانة 404" أو إدارة "LEB-Book" أي مسؤولية جزائية أو مدنية في حال مخالفة القوانين أو نشر أخبار كاذبة.</span></label></div><button type="submit" id="submitRegBtn" class="btn" disabled="disabled">إرسال طلب الاعتماد</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+            authDomain: "belahasana404.firebaseapp.com",
+            projectId: "belahasana404",
+            storageBucket: "belahasana404.firebasestorage.app",
+            messagingSenderId: "94753126610",
+            appId: "1:94753126610:web:01464959716de83989950b",
+            measurementId: "G-VKB3R3QDH2"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth(),
+            db = firebase.firestore();
+        db.settings({
+            experimentalForceLongPolling: !0,
+            merge: !0
+        });
+        let currentJournalist = null;
+
+        function esc(e) {
+            return String(e ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+        }
+
+        function safeLink(e) {
+            try {
+                const t = new URL(e);
+                return "http:" === t.protocol || "https:" === t.protocol ? e : "#"
+            } catch {
+                return "#"
+            }
+        }
+
+        function isValidHttpUrl(e) {
+            try {
+                const t = new URL(e);
+                return "http:" === t.protocol || "https:" === t.protocol
+            } catch {
+                return !1
+            }
+        }
+        async function fetchWithTimeout(e, t = 8e3) {
+            const n = new AbortController,
+                r = setTimeout(() => n.abort(), t);
+            try {
+                return await fetch(e, {
+                    signal: n.signal
+                })
+            } finally {
+                clearTimeout(r)
+            }
+        }
+
+        function loginGoogle() {
+            const e = new firebase.auth.GoogleAuthProvider;
+            auth.signInWithPopup(e).catch(e => alert("تعذر تسجيل الدخول: " + e.message))
+        }
+        async function registerJournalist(e) {
+            e.preventDefault();
+            const t = auth.currentUser;
+            if (!t) return alert("يرجى تسجيل الدخول أولاً");
+            const n = document.getElementById("jName").value.trim(),
+                r = document.getElementById("jPressId").value.trim(),
+                o = document.getElementById("jPhoto").value.trim();
+            if (!n || !r || !o) return alert("أكمل جميع الحقول");
+            if (!isValidHttpUrl(o)) return alert("رابط الصورة غير صالح");
+            try {
+                await db.collection("journalists").doc(t.uid).set({
+                    uid: t.uid,
+                    email: t.email,
+                    name: n,
+                    pressId: r,
+                    photo: o,
+                    status: "pending",
+                    agreedToTerms: !0,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }), alert("تم إرسال طلبك بنجاح! سيتم تفعيل حسابك بعد مراجعة الرقم الصحافي من قبل الإدارة."), closeModal("regModal")
+            } catch (e) {
+                console.error("registerJournalist:", e), alert("تعذر إرسال الطلب: " + e.message)
+            }
+        }
+        async function publishReport() {
+            if (!currentJournalist || "active" !== currentJournalist.status) return alert("غير مصرح لك بالنشر.");
+            const e = document.getElementById("reportTitle").value.trim(),
+                t = document.getElementById("reportContent").value.trim(),
+                n = document.getElementById("reportImage").value.trim();
+            if (!e || !t) return alert("يرجى إدخال العنوان والمحتوى");
+            if (n && !isValidHttpUrl(n)) return alert("رابط الصورة غير صالح");
+            try {
+                await db.collection("news_reports").add({
+                    title: e,
+                    image: n,
+                    content: t,
+                    isBreaking: document.getElementById("reportIsBreaking").checked,
+                    authorUid: auth.currentUser.uid,
+                    authorName: currentJournalist.name,
+                    authorPhoto: currentJournalist.photo,
+                    pressId: currentJournalist.pressId,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }), document.getElementById("reportTitle").value = "", document.getElementById("reportContent").value = "", document.getElementById("reportImage").value = "", document.getElementById("reportIsBreaking").checked = !1, alert("تم نشر التقرير بنجاح")
+            } catch (e) {
+                console.error("publishReport:", e), alert("تعذر النشر: " + e.message)
+            }
+        }
+
+        function playVideo(e, t) {
+            const n = document.getElementById("mainVideoPlayer");
+            document.getElementById("currentVideoTitle").textContent = t || "";
+            const r = safeLink(e);
+            if ("#" === r) return void(n.innerHTML = '<p style="text-align:center; padding-top:20%; color:#888;">رابط فيديو غير صالح</p>');
+            const o = r.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            o && o[1] ? n.innerHTML = `<iframe src="https://www.youtube.com/embed/${o[1]}?rel=0" allowfullscreen allow="autoplay; encrypted-media"></iframe>` : n.innerHTML = `<video src="${esc(r)}" controls playsinline></video>`
+        }
+        async function fetchSourceItems(e) {
+            try {
+                const t = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(e)}`,
+                    n = await fetchWithTimeout(t, 1e4);
+                if (n.ok) {
+                    const t = await n.json();
+                    if ("ok" === t.status && Array.isArray(t.items) && t.items.length > 0) return t.items.slice(0, 5).map(e => ({
+                        title: e.title || "بدون عنوان",
+                        link: safeLink(e.link)
+                    }));
+                    console.warn("rss2json error:", t.message || t.status, "for", e)
+                } else console.warn("rss2json HTTP", n.status, "for", e)
+            } catch (t) {
+                console.warn("rss2json failed:", t.message, "for", e)
+            }
+            try {
+                const t = `https://corsproxy.io/?url=${encodeURIComponent(e)}`,
+                    n = await fetchWithTimeout(t, 1e4);
+                if (!n.ok) throw new Error(`Proxy HTTP ${n.status}`);
+                const r = await n.text(),
+                    o = (new DOMParser).parseFromString(r, "application/xml");
+                if (o.querySelector("parsererror")) throw new Error("XML parse error");
+                const a = Array.from(o.querySelectorAll("item, entry")).slice(0, 5);
+                if (0 === a.length) throw new Error("لم يتم العثور على أخبار في الرابط");
+                return a.map(e => {
+                    const t = e.querySelector("title")?.textContent?.trim() || "بدون عنوان",
+                        n = e.querySelector('link[rel="alternate"]') || e.querySelector("link");
+                    return {
+                        title: t,
+                        link: safeLink(n?.getAttribute("href") || n?.textContent?.trim() || "#")
+                    }
+                })
+            } catch (t) {
+                throw console.warn("corsproxy failed:", t.message, "for", e), t
+            }
+        }
+        async function loadRSSFeeds() {
+            const e = document.getElementById("rssFeed");
+            let t;
+            e.innerHTML = '<p style="color:var(--text-muted);">جاري جلب الأخبار العالمية...</p>';
+            try {
+                t = await db.collection("rss_sources").where("isActive", "==", !0).get()
+            } catch (t) {
+                return console.error("rss_sources fetch:", t), void(e.innerHTML = '<p style="color:var(--text-muted);">تعذر تحميل المصادر: ' + esc(t.message) + "</p>")
+            }
+            if (t.empty) return void(e.innerHTML = '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً. أضف مصدراً من لوحة الإدارة.</p>');
+            const n = await Promise.allSettled(t.docs.map(async e => {
+                const t = e.data(),
+                    n = t.url?.trim();
+                if (!n) throw new Error("Missing URL");
+                return {
+                    source: t,
+                    items: await fetchSourceItems(n)
+                }
+            }));
+            let r = "",
+                o = 0;
+            n.forEach(e => {
+                if ("fulfilled" !== e.status) return void o++;
+                const {
+                    source: t,
+                    items: n
+                } = e.value;
+                n.forEach(e => {
+                    r += `\n            <div class="rss-item">\n              <span class="rss-source">${esc(t.name)}</span>\n              <a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>\n            </div>`
+                })
+            }), e.innerHTML = r || `<p style="color:var(--text-muted);">تعذر تحميل الأخبار من ${o} مصدر. تحقق من صحة روابط RSS في لوحة الإدارة، أو من اتصالك بالإنترنت.</p>`
+        }
+
+        function openModal(e) {
+            document.getElementById(e).style.display = "flex"
+        }
+
+        function closeModal(e) {
+            document.getElementById(e).style.display = "none"
+        }
+        auth.onAuthStateChanged(async e => {
+            const t = document.getElementById("authNotice");
+            if (e) {
+                t.textContent = `مسجل كـ: ${e.email}`;
+                try {
+                    const t = await db.collection("journalists").doc(e.uid).get();
+                    if (t.exists) {
+                        const e = t.data();
+                        "active" === e.status ? (currentJournalist = e, document.getElementById("publishSection").style.display = "block", document.getElementById("openRegModalBtn").textContent = `مرحباً، ${e.name} (مفعل)`) : "pending" === e.status ? document.getElementById("openRegModalBtn").textContent = "طلبك قيد المراجعة" : "disabled" === e.status && (document.getElementById("openRegModalBtn").textContent = "تم إيقاف صلاحية النشر", document.getElementById("openRegModalBtn").style.background = "#555")
+                    }
+                } catch (e) {
+                    console.error("auth check:", e)
+                }
+            } else t.innerHTML = 'يجب تسجيل الدخول بحساب جوجل أولاً لتقديم طلب صحافي: <button type="button" onclick="loginGoogle()" style="padding:4px 10px; margin-top:5px;">تسجيل الدخول عبر Google</button>'
+        }), db.collection("news_reports").orderBy("createdAt", "desc").limit(20).onSnapshot(e => {
+            const t = document.getElementById("reportsFeed"),
+                n = document.getElementById("breakingTicker"),
+                r = [];
+            t.innerHTML = e.docs.map(e => {
+                const t = e.data();
+                t.isBreaking && r.push(`🔴 ${t.title} (${t.authorName})`);
+                const n = safeLink(t.authorPhoto || ""),
+                    o = safeLink(t.image || "");
+                return `\n            <article class="card">\n              <div class="journalist-badge">\n                ${"#"!==n?`<img src="${esc(n)}" alt="صورة الصحافي">`:""}\n                <div>\n                  <strong>${esc(t.authorName)}</strong>\n                  <span class="press-id">بطاقة رقم: ${esc(t.pressId)}</span>\n                </div>\n              </div>\n              <h3 style="margin-bottom:8px;">${esc(t.title)}</h3>\n              ${"#"!==o?`<img src="${esc(o)}" class="report-img" alt="صورة الخبر">`:""}\n              <p style="color:#c9d1d9; white-space:pre-line;">${esc(t.content)}</p>\n              <small style="color:var(--text-muted); display:block; margin-top:10px;">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>\n            </article>`
+            }).join(""), n.textContent = r.length ? r.join("   ***   ") : "لا توجد أخبار عاجلة حالياً"
+        }, e => console.error("news_reports listener:", e)), db.collection("news_videos").orderBy("createdAt", "desc").onSnapshot(e => {
+            const t = document.getElementById("videoPlaylist");
+            t.innerHTML = "";
+            let n = !0;
+            e.forEach(e => {
+                const r = e.data();
+                n && (playVideo(r.videoUrl, r.title), n = !1);
+                const o = document.createElement("div");
+                o.className = "video-item", o.innerHTML = `\n            <div style="background:#000; height:90px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:var(--accent-red); font-weight:bold;">▶ تشغيل</div>\n            <h4>${esc(r.title)}</h4>`, o.onclick = () => playVideo(r.videoUrl, r.title), t.appendChild(o)
+            })
+        }, e => console.error("news_videos listener:", e)), document.addEventListener("DOMContentLoaded", loadRSSFeeds);
+        let timeOffset = 0;
+        async function syncBeirutTime() {
+            try {
+                const e = await fetch("https://timeapi.io"),
+                    t = await e.json(),
+                    n = new Date(t.dateTime).getTime();
+                timeOffset = n - Date.now()
+            } catch (e) {
+                console.log("تعذر الاتصال بخادم الوقت، سيتم استخدام توقيت المتصفح")
+            }
+        }
+
+        function updateHeaderDateTime() {
+            const e = new Date(Date.now() + timeOffset);
+            document.getElementById("day-name").textContent = new Intl.DateTimeFormat("ar-LB", {
+                weekday: "long"
+            }).format(e);
+            const t = String(e.getDate()).padStart(2, "0"),
+                n = String(e.getMonth() + 1).padStart(2, "0"),
+                r = e.getFullYear();
+            document.getElementById("gregorian-date").textContent = `${t}/${n}/${r}`, document.getElementById("hijri-date").textContent = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }).format(e).replace("هـ", "").trim();
+            const o = e.toLocaleTimeString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: !0
+            }).replace("AM", "ص").replace("PM", "م");
+            document.getElementById("live-time").textContent = o
+        }
+        syncBeirutTime().then(updateHeaderDateTime), updateHeaderDateTime(), setInterval(updateHeaderDateTime, 1e3)
+    </script>
+     <div id="google_translate_element"></div>
+    <script>
+  const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
+  let googleSelectElement = null;
+
+  // 1. دالة قراءة اللغة الحالية من كوكي Google Translate
+  function getSavedLanguage() {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=\/ar\/([^;]+)/);
+    return match ? match[1] : 'ar';
+  }
+
+  // 2. تطبيق الاتجاه فوراً عند تحميل الصفحة بناءً على اللغة المحفوظة
+  const initialLang = getSavedLanguage();
+  document.documentElement.dir = rtlLangs.includes(initialLang) ? 'rtl' : 'ltr';
+
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ar',
+      autoDisplay: false
+    }, 'google_translate_element');
+
+    const checkInterval = setInterval(() => {
+      const select = document.querySelector('select.goog-te-combo');
+      if (select && select.options.length > 1) {
+        clearInterval(checkInterval);
+        googleSelectElement = select;
+        populateCustomSelect(select);
+      }
+    }, 200);
+  }
+
+  function populateCustomSelect(googleSelect) {
+    const customSelect = document.getElementById('custom-lang-select');
+    if (!customSelect) return;
+
+    Array.from(googleSelect.options).forEach(opt => {
+      if (opt.value && opt.value !== 'ar') {
+        const newOption = document.createElement('option');
+        newOption.value = opt.value;
+        newOption.textContent = opt.textContent;
+        customSelect.appendChild(newOption);
+      }
+    });
+
+    // 3. مزامنة القائمة المنسدلة لتعرض اللغة المترجمة حالياً بعد التحديث
+    const currentLang = getSavedLanguage();
+    customSelect.value = currentLang;
+    document.documentElement.dir = rtlLangs.includes(currentLang) ? 'rtl' : 'ltr';
+  }
+
+  function changeLanguage(lang) {
+    document.documentElement.dir = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
+
+    if (lang === 'ar') {
+      // 4. مسح كوكي الترجمة بجميع صيغ النطاقات لضمان العودة النظيفة للعربية
+      const host = location.hostname;
+      const rootDomain = host.split('.').slice(-2).join('.');
+      const cookiesToClear = [
+        "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${rootDomain};`
+      ];
+      cookiesToClear.forEach(c => document.cookie = c);
+
+      location.reload();
+      return;
+    }
+
+    if (googleSelectElement) {
+      googleSelectElement.value = lang;
+      googleSelectElement.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // تحميل سكربت جوجل بالرابط الكامل
+  (function() {
+    const s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    s.async = true;
+    document.body.appendChild(s);
+  })();
+
+// استيراد دوال Realtime Database (بافتراض استخدام Firebase v9+ Modular)
+import { getDatabase, ref, query, limitToLast, onChildAdded } from "https://gstatic.com";
+
+const db = getDatabase();
+// غيّر 'reports' إلى اسم المسار الذي تُحفظ فيه التقارير بقاعدة بياناتك
+const newsRef = query(ref(db, 'reports'), limitToLast(10)); 
+
+const notifList = document.getElementById('notifList');
+const notifBadge = document.getElementById('notifBadge');
+const bellBtn = document.getElementById('bellBtn');
+const dropdown = document.getElementById('notificationsDropdown');
+
+let unreadCount = 0;
+let isInitialLoad = true;
+
+// صوت تنبيه خفيف عند وصول خبر جديد
+const alertSound = new Audio('https://mixkit.co');
+
+// الاستماع اللحظي لأي خبر جديد يُضاف
+onChildAdded(newsRef, (snapshot) => {
+    const news = snapshot.val();
+    if (!news) return;
+
+    // إنشاء عنصر الإشعار بنفس تصميمك
+    const itemHTML = `
+        <div class="eachNotificationHolder">
+            <a class="openInNewTab" href="#report-${snapshot.key}">
+                <div class="imageHolder">
+                    <img width="1191" height="647" src="${news.image || 'default-news.jpg'}" alt="صورة الخبر" />
+                </div>
+                <div class="descriptionHolder">
+                    <div class="innerDescriptionHolder">
+                        <h4>${news.title || 'خبر عاجل جديد'}</h4>
+                        <span class="time">${news.time || 'الآن'}</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    `;
+
+    // إضافة الخبر الجديد في أعلى القائمة
+    notifList.insertAdjacentHTML('afterbegin', itemHTML);
+
+    // زيادة العداد وتشغيل الصوت فقط للأخبار التي تُنشر بعد فتح الزائر للموقع
+    if (!isInitialLoad) {
+        unreadCount++;
+        notifBadge.textContent = unreadCount;
+        notifBadge.style.display = 'inline-block';
+        alertSound.play().catch(() => {}); // تجاهل الخطأ إذا منع المتصفح الصوت التلقائي
+    }
+});
+
+// بعد مرور ثانيتين من تحميل الصفحة، نعتبر أن البيانات القديمة قد جُلبت
+setTimeout(() => { isInitialLoad = false; }, 2000);
+
+// فتح وإغلاق قائمة الإشعارات وتصفير العداد عند النقر على الجرس
+bellBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const isHidden = dropdown.style.display === 'none';
+    dropdown.style.display = isHidden ? 'block' : 'none';
+    
+    if (isHidden) {
+        unreadCount = 0;
+        notifBadge.style.display = 'none';
+    }
+});
+
+</script>
+</body>
+
+
+</html>
