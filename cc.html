@@ -1172,6 +1172,11 @@ bellBtn.addEventListener('click', (e) => {
         notifBadge.style.display = 'none';
     }
 });
+document.addEventListener('click', (e) => {
+    if (!bellBtn.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = 'none';
+    }
+});
 
 </script>
 </body>
