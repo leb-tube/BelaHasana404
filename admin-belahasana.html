@@ -428,79 +428,92 @@
     }
 
     // ===== تعديل التقرير الصحفي =====
-    async function adminEditReport(id) {
+ // 1. دالة القراءة: تعرض العنوان، الصورة، والمحتوى النصي (content) داخل نافذتك الحالية
+async function adminViewReport(docId) {
+  try {
+    const docSnap = await db.collection("news_reports").doc(docId).get();
+    if (!docSnap.exists) return alert("التقرير غير موجود.");
+    
+    const rep = docSnap.data();
+    const imageUrl = rep.imageUrl || rep.image || rep.img || rep.photoUrl || "";
+
+    showAdminModal(`
+      <h3 style="margin-top:0; border-bottom:1px solid #eee; padding-bottom:10px;">
+        ${esc(rep.title || "بدون عنوان")}
+      </h3>
+      
+      ${imageUrl ? `
+        <img src="${esc(imageUrl)}" alt="صورة التقرير" style="max-width:100%; max-height:280px; object-fit:contain; border-radius:8px; margin-bottom:15px; display:block;">
+      ` : ""}
+      
+      <div style="max-height:55vh; overflow-y:auto; white-space:pre-wrap; line-height:1.8; color:#222; font-size:15px; padding-left:5px;">
+        ${esc(rep.content || "لا يوجد محتوى نصي لهذا التقرير.")}
+      </div>
+      
+      <div style="margin-top:20px; text-align:left;">
+        <button type="button" onclick="closeAdminModal()" class="btn-disable">إغلاق</button>
+      </div>
+    `);
+  } catch (err) {
+    console.error("adminViewReport error:", err);
+    alert("حدث خطأ أثناء تحميل التقرير.");
+  }
+}
+
+// 2. دالة التعديل: تتيح تعديل المحتوى (content) ورابط الصورة وحفظهما في Firestore
+async function adminEditReport(docId) {
+  try {
+    const docSnap = await db.collection("news_reports").doc(docId).get();
+    if (!docSnap.exists) return alert("التقرير غير موجود.");
+    
+    const rep = docSnap.data();
+    const imageFieldKey = ["imageUrl", "image", "img", "photoUrl"].find(k => k in rep) || "imageUrl";
+    const currentImageUrl = rep[imageFieldKey] || "";
+
+    showAdminModal(`
+      <h3 style="margin-top:0; border-bottom:1px solid #eee; padding-bottom:10px;">
+        تعديل التقرير
+      </h3>
+      
+      <label style="display:block; margin-bottom:6px; font-weight:bold;">رابط الصورة:</label>
+      <input type="text" id="editReportImageInput" value="${esc(currentImageUrl)}" placeholder="https://..." style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:6px; direction:ltr; box-sizing:border-box;">
+      
+      <label style="display:block; margin-bottom:6px; font-weight:bold;">محتوى التقرير:</label>
+      <textarea id="editReportContentInput" rows="8" style="width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; line-height:1.6;">${esc(rep.content || "")}</textarea>
+      
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" onclick="closeAdminModal()" class="btn-disable">إلغاء</button>
+        <button type="button" id="saveReportEditBtn" class="btn-enable">حفظ التعديلات</button>
+      </div>
+    `);
+
+    document.getElementById("saveReportEditBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveReportEditBtn");
+      const newContent = document.getElementById("editReportContentInput").value.trim();
+      const newImageUrl = document.getElementById("editReportImageInput").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
       try {
-        const doc = await db.collection("news_reports").doc(id).get();
-        if (!doc.exists) return alert("التقرير غير موجود!");
-        const rep = doc.data();
-
-        const contentField = rep.content !== undefined ? "content" :
-                             rep.body !== undefined ? "body" :
-                             rep.text !== undefined ? "text" : "content";
-        const currentText = rep[contentField] || "";
-
-        showAdminModal(`
-          <h3 style="margin-top:0;">تعديل التقرير الصحفي</h3>
-          <label style="display:block; margin-bottom:6px; font-weight:bold;">عنوان التقرير:</label>
-          <input id="editRepTitle" type="text" value="${esc(rep.title || "")}" style="width:100%; padding:8px; margin-bottom:12px; box-sizing:border-box;">
-          
-          <label style="display:block; margin-bottom:6px; font-weight:bold;">محتوى التقرير:</label>
-          <textarea id="editRepContent" rows="10" style="width:100%; padding:8px; margin-bottom:15px; box-sizing:border-box; line-height:1.6;">${esc(currentText)}</textarea>
-          
-          <div style="display:flex; gap:10px; justify-content:flex-end;">
-            <button onclick="closeAdminModal()" style="padding:8px 16px; cursor:pointer;">إلغاء</button>
-            <button id="saveRepBtn" style="padding:8px 16px; background:#1877f2; color:#fff; border:none; border-radius:5px; cursor:pointer;">حفظ التعديلات</button>
-          </div>
-        `);
-
-        document.getElementById("saveRepBtn").onclick = async function () {
-          const newTitle = document.getElementById("editRepTitle").value.trim();
-          const newContent = document.getElementById("editRepContent").value.trim();
-          if (!newTitle || !newContent) return alert("لا يمكن ترك العنوان أو المحتوى فارغاً");
-
-          this.disabled = true;
-          this.textContent = "جاري الحفظ...";
-
-          try {
-            await db.collection("news_reports").doc(id).update({
-              title: newTitle,
-              [contentField]: newContent,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-              editedByAdmin: true
-            });
-            closeAdminModal();
-          } catch (err) {
-            console.error("saveRepBtn:", err);
-            alert("تعذر حفظ التعديل: " + err.message);
-            this.disabled = false;
-            this.textContent = "حفظ التعديلات";
-          }
-        };
-      } catch (e) {
-        console.error("adminEditReport:", e);
-        alert("تعذر فتح التقرير للتعديل: " + e.message);
+        await db.collection("news_reports").doc(docId).update({
+          content: newContent,
+          [imageFieldKey]: newImageUrl
+        });
+        closeAdminModal();
+      } catch (err) {
+        console.error("adminEditReport update error:", err);
+        alert("تعذر حفظ التعديلات.");
+        btn.disabled = false;
+        btn.textContent = "حفظ التعديلات";
       }
-    }
-
-    // ===== دوال مساعدة للنافذة المنبثقة (Modal) =====
-    function showAdminModal(innerHtml) {
-      closeAdminModal();
-      const overlay = document.createElement("div");
-      overlay.id = "adminReportModal";
-      overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;";
-      overlay.innerHTML = `<div style="background:#fff; width:100%; max-width:650px; border-radius:12px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.25); direction:rtl;">${innerHtml}</div>`;
-      overlay.addEventListener("click", (e) => { if (e.target === overlay) closeAdminModal(); });
-      document.body.appendChild(overlay);
-    }
-
-    function closeAdminModal() {
-      const existing = document.getElementById("adminReportModal");
-      if (existing) existing.remove();
-    }
-
-    window.addEventListener("beforeunload", () => {
-      adminUnsubs.forEach(u => { try { u(); } catch {} });
     });
+  } catch (err) {
+    console.error("adminEditReport error:", err);
+    alert("حدث خطأ أثناء فتح نافذة التعديل.");
+  }
+}
+
   </script>
 </body>
 </html>
