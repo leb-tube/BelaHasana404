@@ -1591,6 +1591,20 @@ async function fetchSourceItems(e) {
                             t.contains(n.target) || n.target === e || t.classList.remove("show");
                         }));
                 }));
+            function getBeirutTime() {
+    const now = new Date();
+    return new Intl.DateTimeFormat('ar-LB', {
+        timeZone: 'Asia/Beirut',
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    }).format(now);
+}
+
         </script>
     </body>
 </html>
