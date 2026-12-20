@@ -1400,17 +1400,20 @@ async function fetchSourceItems(e) {
                         (e) => console.error("news_videos listener:", e),
                     ),
                 document.addEventListener("DOMContentLoaded", loadRSSFeeds));
-            let timeOffset = 0;
-            async function syncBeirutTime() {
-                try {
-                    const e = await fetch("https://timeapi.io"),
-                        t = await e.json(),
-                        n = new Date(t.dateTime).getTime();
-                    timeOffset = n - Date.now();
-                } catch (e) {
-                    console.log("تعذر الاتصال بخادم الوقت، سيتم استخدام توقيت المتصفح");
-                }
-            }
+          let timeOffset = 0;
+
+async function syncBeirutTime() {
+    try {
+        const res = await fetch("https://timeapi.io");
+        if (!res.ok) throw new Error("HTTP error");
+        const data = await res.json();
+        const serverTime = new Date(data.dateTime).getTime();
+        timeOffset = serverTime - Date.now();
+    } catch (e) {
+        // في حال انقطاع الإنترنت أو تعطل الخدمة يبقى timeOffset = 0 ويعتمد على توقيت الجهاز بصمت
+        timeOffset = 0;
+    }
+}
 
             function updateHeaderDateTime() {
                 const e = new Date(Date.now() + timeOffset);
@@ -1591,19 +1594,7 @@ async function fetchSourceItems(e) {
                             t.contains(n.target) || n.target === e || t.classList.remove("show");
                         }));
                 }));
-            function getBeirutTime() {
-    const now = new Date();
-    return new Intl.DateTimeFormat('ar-LB', {
-        timeZone: 'Asia/Beirut',
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    }).format(now);
-}
+           
 
         </script>
     </body>
