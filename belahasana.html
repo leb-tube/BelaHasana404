@@ -36,7 +36,7 @@
             rel="stylesheet"
         />
         
-        <script src="https://jsdelivr.net"></script>
+       <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
     </head>
     <style>
@@ -1164,7 +1164,11 @@
                 }
             }
 
- let currentHls = null;
+let currentHls = null;
+
+// 🔹 ضع رابط الـ Worker الخاص بك هنا (سنراه لاحقاً)
+// اتركه فارغاً إذا لم يكن لديك بروكسي بعد
+const PROXY_BASE = ""; // مثال: "https://your-worker.workers.dev/proxy"
 
 function playVideo(e, t) {
     const n = document.getElementById("mainVideoPlayer");
@@ -1181,60 +1185,81 @@ function playVideo(e, t) {
         return;
     }
 
-    // 1. روابط يوتيوب
+    // 1. روابط يوتيوب (تم تصحيحها)
     const o = r.match(
         /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
     );
     if (o && o[1]) {
-        n.innerHTML = `<iframe src="https://youtube.com{o[1]}?rel=0&autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+        n.innerHTML = `<iframe src="https://www.youtube.com/embed/${o[1]}?rel=0&autoplay=1"
+            allowfullscreen allow="autoplay; encrypted-media"
+            style="width:100%;height:100%;border:0;"></iframe>`;
         return;
     }
 
     // 2. روابط البث المباشر (.m3u8)
     if (r.includes(".m3u8")) {
-        n.innerHTML = `<video id="hlsVideoPlayer" controls playsinline autoplay muted referrerpolicy="no-referrer" style="width:100%; height:100%;"></video>`;
+        // 🔹 إذا كان لدينا بروكسي، مرّر الرابط عبره
+        let streamUrl = r;
+        if (PROXY_BASE) {
+            try {
+                const u = new URL(r);
+                streamUrl = PROXY_BASE + u.pathname + u.search;
+            } catch (_) {
+                streamUrl = PROXY_BASE + "/" + r;
+            }
+        }
+
+        n.innerHTML = `<video id="hlsVideoPlayer" controls playsinline autoplay muted
+            referrerpolicy="no-referrer"
+            style="width:100%;height:100%;background:#000;"></video>`;
         const videoEl = document.getElementById("hlsVideoPlayer");
 
+        // ✅ تحقق فعلي من وجود Hls
         if (typeof Hls !== "undefined" && Hls.isSupported()) {
-            let triedProxy = false;
+            currentHls = new Hls({
+                startLevel: -1,
+                capLevelToPlayerSize: true,
+                maxBufferLength: 30,
+                maxMaxBufferLength: 60,
+                xhrSetup: (xhr) => { xhr.withCredentials = false; }
+            });
 
-            const startHls = (streamUrl) => {
-                if (currentHls) currentHls.destroy();
-                currentHls = new Hls({
-                    startLevel: -1,
-                    capLevelToPlayerSize: true,
-                    maxBufferLength: 30,
-                    maxMaxBufferLength: 60,
-                    xhrSetup: function (xhr) {
-                        xhr.withCredentials = false;
-                    }
-                });
+            currentHls.loadSource(streamUrl);
+            currentHls.attachMedia(videoEl);
 
-                currentHls.loadSource(streamUrl);
-                currentHls.attachMedia(videoEl);
+            currentHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                videoEl.play().catch(() => {});
+            });
 
-                currentHls.on(Hls.Events.MANIFEST_PARSED, function () {
-                    videoEl.play().catch(() => {});
-                });
+            currentHls.on(Hls.Events.ERROR, (event, data) => {
+                if (!data.fatal) return;
 
-                currentHls.on(Hls.Events.ERROR, function (event, data) {
-                    if (data.fatal) {
-                        // إذا حظر الخادم الاتصال المباشر (CORS)، نجرب تلقائياً عبر البروكسي
-                        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !triedProxy) {
-                            triedProxy = true;
-                            startHls("https://corsproxy.io" + encodeURIComponent(r));
-                        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                            currentHls.recoverMediaError();
-                        } else {
-                            n.innerHTML = '<p style="text-align:center; padding-top:20%; color:#c00;">البث المباشر متوقف حالياً من المصدر</p>';
-                        }
-                    }
-                });
-            };
+                if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                    currentHls.recoverMediaError();
+                    return;
+                }
 
-            startHls(r);
-        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-            videoEl.src = r;
+                // ❌ لا نحاول عبر corsproxy.io (يحظر HLS)
+                // إذا كان لديك PROXY_BASE، فهو مستخدم أصلاً
+                if (PROXY_BASE) {
+                    n.innerHTML = '<p style="text-align:center;padding-top:20%;color:#c00;">تعذّر الاتصال بالبث عبر البروكسي</p>';
+                } else {
+                    n.innerHTML = '<p style="text-align:center;padding-top:20%;color:#c00;">' +
+                        'البث محجوب بسبب CORS. يلزم إعداد بروكسي (PROXY_BASE).</p>';
+                }
+            });
+        }
+        // متصفح Safari الأصلي
+        else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+            videoEl.src = streamUrl;
+            videoEl.addEventListener("error", () => {
+                n.innerHTML = '<p style="text-align:center;padding-top:20%;color:#c00;">تعذّر تشغيل البث المباشر</p>';
+            });
+        }
+        // لا مكتبة hls.js ولا دعم أصلي
+        else {
+            n.innerHTML = '<p style="text-align:center;padding-top:20%;color:#c00;">' +
+                'المتصفح لا يدعم البث المباشر. تأكد من تحميل مكتبة hls.js.</p>';
         }
         return;
     }
@@ -1245,7 +1270,8 @@ function playVideo(e, t) {
     }
 
     // 4. الفيديو المباشر العادي
-    n.innerHTML = `<video src="${esc(r)}" controls playsinline preload="metadata" style="width:100%; height:100%;"></video>`;
+    n.innerHTML = `<video src="${esc(r)}" controls playsinline preload="metadata"
+        style="width:100%;height:100%;background:#000;"></video>`;
 }
 async function fetchSourceItems(e) {
     try {
