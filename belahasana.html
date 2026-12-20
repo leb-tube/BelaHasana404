@@ -415,10 +415,39 @@
             background: #000;
             border-radius: 6px;
             overflow: hidden;
-            margin-bottom: 12px;
+            
             position: relative;
         }
+/* ===== غلاف المشغّل (يحمل الشعار الثابت) ===== */
+.main-player-shell {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+}
 
+/* ===== شعار القناة (Watermark) ===== */
+.channel-watermark {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: clamp(40px, 6vw, 64px);
+    height: clamp(40px, 6vw, 64px);
+    pointer-events: none;      /* لا يعترض نقرات المستخدم */
+    z-index: 10;                /* فوق الفيديو/iframe */
+    opacity: 0.9;
+    transition: opacity 0.25s ease;
+}
+
+.channel-watermark svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+}
+
+.main-player-shell:hover .channel-watermark {
+    opacity: 1;
+}
         .main-player iframe,
         .main-player video {
             width: 100%;
@@ -463,17 +492,17 @@
             object-fit: contain;
         }
         .split-label {
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            background: rgba(0, 0, 0, 0.78);
-            color: #fff;
-            padding: 3px 9px;
-            border-radius: 4px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            pointer-events: none;
-            z-index: 5;
+              position: absolute;
+    top: 6px;
+    left: 6px;   /* ⬅️ كان: right: 6px */
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 5;
         }
         .badge-split {
             background: #1f6feb;
@@ -967,11 +996,16 @@
             <main>
                 <section class="video-section">
                     <h2 class="section-title">البث والتقارير المصورة</h2>
-                    <div class="main-player" id="mainVideoPlayer">
-                        <p style="text-align: center; padding-top: 20%; color: #888">
-                            جاري تحميل الفيديو...
-                        </p>
-                    </div>
+                    <div class="main-player-shell">
+    <div class="main-player" id="mainVideoPlayer">
+        <p style="text-align: center; padding-top: 20%; color: #888">
+            جاري تحميل الفيديو...
+        </p>
+    </div>
+    <div class="channel-watermark" aria-hidden="true">
+        <svg viewBox="0 0 200 200"><use href="#shield"></use></svg>
+    </div>
+</div>
                     <h3 id="currentVideoTitle" style="margin-bottom: 10px"></h3>
                     <div class="video-playlist" id="videoPlaylist"></div>
                 </section>
