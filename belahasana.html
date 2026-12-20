@@ -895,23 +895,28 @@
     <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="shield" viewBox="0 0 200 200">
-      <path d="M100 14 C72 32 44 38 22 38 L22 112 C22 150 52 176 100 192 C148 176 178 150 178 112 L178 38 C156 38 128 32 100 14 Z" fill="#f3efe8"></path>
-      <polyline points="100,14 92,46 104,72 95,100 107,126 97,154 104,178 100,192" fill="none" stroke="#ff4a2b" stroke-width="7"></polyline>
-      <polyline points="100,14 92,46 104,72 95,100 107,126 97,154 104,178 100,192" fill="none" stroke="#0e0d0c" stroke-width="2.5"></polyline>
-      <g fill="#ff4a2b">
-        <rect x="78" y="62" width="5" height="5"></rect>
-        <rect x="62" y="98" width="5" height="5"></rect>
-        <rect x="118" y="78" width="5" height="5"></rect>
-        <rect x="122" y="118" width="5" height="5"></rect>
-        <rect x="112" y="170" width="5" height="5"></rect>
-        <rect x="84" y="186" width="4" height="4"></rect>
-        <rect x="134" y="50" width="4" height="4"></rect>
-        <polygon points="58,160 72,150 68,156 56,166"></polygon>
-        <polygon points="128,134 146,122 140,128"></polygon>
-        <polygon points="110,184 116,198 108,194"></polygon>
-        <polygon points="130,58 146,44 140,54"></polygon>
-      </g>
+    <symbol id="logoShieldBolt" viewBox="0 0 100 100">
+        <!-- الدرع الأبيض -->
+        <path d="M50 6
+                 C38 14 26 17 14 17
+                 L14 52
+                 C14 74 30 88 50 96
+                 C70 88 86 74 86 52
+                 L86 17
+                 C74 17 62 14 50 6 Z"
+              fill="#f3efe8"/>
+        <!-- البرق الأحمر يخترق الدرع -->
+        <polygon points="52,18 42,46 52,46 46,82 62,44 52,44 58,18"
+                 fill="#e63946"/>
+        <!-- حد داخلي رفيع -->
+        <path d="M50 6
+                 C38 14 26 17 14 17
+                 L14 52
+                 C14 74 30 88 50 96
+                 C70 88 86 74 86 52
+                 L86 17
+                 C74 17 62 14 50 6 Z"
+              fill="none" stroke="#0d1117" stroke-width="2"/>
     </symbol>
   </svg>
 
@@ -996,15 +1001,19 @@
             <main>
                 <section class="video-section">
                     <h2 class="section-title">البث والتقارير المصورة</h2>
-                    <div class="main-player-shell">
+                   <div class="main-player-shell">
     <div class="main-player" id="mainVideoPlayer">
         <p style="text-align: center; padding-top: 20%; color: #888">
             جاري تحميل الفيديو...
         </p>
     </div>
     <div class="channel-watermark" aria-hidden="true">
-        <svg viewBox="0 0 200 200"><use href="#shield"></use></svg>
+        <svg viewBox="0 0 100 100"><use href="#logoShieldBolt"></use></svg>
     </div>
+</div>
+    <div class="channel-watermark" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><use href="#logoShieldBolt"></use></svg>
+</div>
 </div>
                     <h3 id="currentVideoTitle" style="margin-bottom: 10px"></h3>
                     <div class="video-playlist" id="videoPlaylist"></div>
