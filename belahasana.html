@@ -1840,8 +1840,8 @@ height: clamp(24px, 3vw, 42px);
                                 t.classList.remove("show");
                         }));
                 }));
-            let scheduledRules = [];
-let savedOriginalPlayerHTML = ""; // لحفظ البث الأصلي قبل مقاطعته بالأذان
+         let scheduledRules = [];
+let savedOriginalPlayerHTML = "";
 let isAdhanPlaying = false;
 
 // 1. جلب جداول الأذان الفعالة من Firestore
@@ -1852,6 +1852,35 @@ db.collection("scheduled_adhans")
       checkAdhanSchedules();
   });
 
+// دالة مساعدة للحصول على المواقيت سواء من الصفحة أو من المحرك مباشرة
+function getCurrentPrayerTimes() {
+    const domDhuhr = document.getElementById("t-dhuhr")?.textContent?.trim();
+    if (domDhuhr && domDhuhr !== "--:--" && domDhuhr.includes(":")) {
+        return {
+            fajr: document.getElementById("t-fajr")?.textContent?.trim(),
+            dhuhr: domDhuhr,
+            asr: document.getElementById("t-asr")?.textContent?.trim(),
+            maghrib: document.getElementById("t-maghrib")?.textContent?.trim(),
+            isha: document.getElementById("t-isha")?.textContent?.trim()
+        };
+    }
+
+    // خطة بديلة: الحساب المباشر من PrayerEngine إذا كانت هذه الصفحة لا تعرض جدول المواقيت
+    if (typeof PrayerEngine !== "undefined") {
+        const cities = {
+            beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
+            baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
+            tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
+            tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
+        };
+        const savedCity = localStorage.getItem("prayer_city") || "beirut";
+        const savedMethod = localStorage.getItem("prayer_method") || "sunni";
+        const coords = cities[savedCity] || cities.beirut;
+        return PrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
+    }
+    return {};
+}
+
 // 2. دالة المراقبة والتبديل التلقائي داخل mainVideoPlayer
 function checkAdhanSchedules() {
     if (!scheduledRules.length) return;
@@ -1861,17 +1890,8 @@ function checkAdhanSchedules() {
 
     const now = new Date();
     const currentSecondsTotal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+    const calculatedTimes = getCurrentPrayerTimes();
 
-    // قراءة الأوقات المحسوبة حالياً في الصفحة
-    const calculatedTimes = {
-        fajr: document.getElementById("t-fajr")?.textContent?.trim(),
-        dhuhr: document.getElementById("t-dhuhr")?.textContent?.trim(),
-        asr: document.getElementById("t-asr")?.textContent?.trim(),
-        maghrib: document.getElementById("t-maghrib")?.textContent?.trim(),
-        isha: document.getElementById("t-isha")?.textContent?.trim()
-    };
-
-    // البحث عن أي أذان حان وقته الآن
     let activeAdhan = null;
 
     for (const rule of scheduledRules) {
@@ -1891,9 +1911,7 @@ function checkAdhanSchedules() {
     }
 
     if (activeAdhan) {
-        // إذا حان وقت الأذان ولم يكن يعمل بعد
         if (mainPlayer.dataset.adhanId !== activeAdhan.id) {
-            // حفظ البث الإخباري الحالي قبل استبداله (إذا لم يكن محفوظاً)
             if (!isAdhanPlaying) {
                 savedOriginalPlayerHTML = mainPlayer.innerHTML;
             }
@@ -1901,13 +1919,19 @@ function checkAdhanSchedules() {
             isAdhanPlaying = true;
             mainPlayer.dataset.adhanId = activeAdhan.id;
 
-            // تشغيل فيديو الأذان داخل نفس الإطار الرئيسي
-            mainPlayer.innerHTML = `
-                <div style="position:relative; width:100%; height:100%; background:#000;">
-                    <div style="position:absolute; top:10px; right:10px; left:10px; z-index:10; background:rgba(0,0,0,0.7); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
-                        <span>🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
-                        <button onclick="restoreOriginalStream()" style="background:#ef4444; color:#fff; border:none; padding:3px 8px; border-radius:4px; cursor:pointer; font-size:12px;">تخطي الأذان ✖</button>
-                    </div>
+            // اختيار المشغل المناسب تلقائياً (iframe لرابط embed أو video لرابط mp4)
+            let mediaElementHTML = "";
+            if (activeAdhan.videoUrl.includes("cloudinary.com")) {
+                const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
+                mediaElementHTML = `
+                    <iframe 
+                        src="${activeAdhan.videoUrl}${sep}autoplay=true" 
+                        allow="autoplay; fullscreen; encrypted-media" 
+                        allowfullscreen 
+                        style="width:100%; height:100%; min-height:360px; border:none; display:block;"
+                    ></iframe>`;
+            } else {
+                mediaElementHTML = `
                     <video 
                         src="${activeAdhan.videoUrl}" 
                         autoplay 
@@ -1915,17 +1939,25 @@ function checkAdhanSchedules() {
                         playsinline 
                         style="width:100%; height:100%; object-fit:contain; display:block;"
                         onended="restoreOriginalStream()"
-                    ></video>
+                    ></video>`;
+            }
+
+            mainPlayer.innerHTML = `
+                <div style="position:relative; width:100%; height:100%; background:#000;">
+                    <div style="position:absolute; top:10px; right:10px; left:10px; z-index:10; background:rgba(0,0,0,0.75); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
+                        <span>🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
+                        <button onclick="restoreOriginalStream()" style="background:#ef4444; color:#fff; border:none; padding:3px 8px; border-radius:4px; cursor:pointer; font-size:12px;">تخطي الأذان ✖</button>
+                    </div>
+                    ${mediaElementHTML}
                 </div>
             `;
         }
     } else if (isAdhanPlaying) {
-        // انتهى وقت الأذان: العودة للبث الأصلي
         restoreOriginalStream();
     }
 }
 
-// 3. دالة استعادة البث الأصلي بعد انتهاء الأذان أو عند الضغط على "تخطي"
+// 3. دالة استعادة البث الأصلي
 function restoreOriginalStream() {
     const mainPlayer = document.getElementById("mainVideoPlayer");
     if (!mainPlayer || !isAdhanPlaying) return;
