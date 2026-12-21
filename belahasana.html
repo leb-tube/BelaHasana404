@@ -1975,6 +1975,24 @@ function getCurrentPrayerTimes() {
 
     return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
+function getDetectedLocationName() {
+    const cityNamesAr = {
+        beirut: "بيروت", zahle: "زحلة والبقاع", baalbek: "بعلبك",
+        hermel: "الهرمل", tripoli: "طرابلس", saida: "صيدا",
+        tyre: "صور", nabatieh: "النبطية"
+    };
+
+    const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
+    if (savedGps && savedGps.lat) return "موقعك الجغرافي (GPS)";
+
+    const savedCityKey = localStorage.getItem("prayer_city");
+    if (savedCityKey && cityNamesAr[savedCityKey]) return cityNamesAr[savedCityKey];
+
+    const autoIp = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
+    if (autoIp && autoIp.city) return autoIp.city;
+
+    return "بيروت";
+}
 
 
 function checkAdhanSchedules() {
@@ -2024,36 +2042,42 @@ function checkAdhanSchedules() {
 
             // اختيار المشغل المناسب (iframe لـ Cloudinary Embed أو video لـ MP4)
             let mediaElementHTML = "";
-            if (activeAdhan.videoUrl.includes("cloudinary.com")) {
-                const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
-                mediaElementHTML = `
-                    <iframe 
-                        src="${activeAdhan.videoUrl}${sep}autoplay=true" 
-                        allow="autoplay; fullscreen; encrypted-media" 
-                        allowfullscreen 
-                        style="width:100%; height:100%; min-height:360px; border:none; display:block;"
-                    ></iframe>`;
-            } else {
-                mediaElementHTML = `
-                    <video 
-                        src="${activeAdhan.videoUrl}" 
-                        autoplay 
-                        controls 
-                        playsinline 
-                        style="width:100%; height:100%; object-fit:contain; display:block;"
-                        onended="restoreOriginalStream()"
-                    ></video>`;
-            }
+            const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
+    mediaElementHTML = `
+        <iframe 
+            src="${activeAdhan.videoUrl}${sep}autoplay=true" 
+            allow="autoplay; fullscreen; encrypted-media" 
+            allowfullscreen 
+            style="width:100%; height:100%; border:none; display:block;"
+        ></iframe>`;
+} else {
+    mediaElementHTML = `
+        <video 
+            src="${activeAdhan.videoUrl}" 
+            autoplay 
+            playsinline 
+            style="width:100%; height:100%; object-fit:contain; display:block;"
+            onended="restoreOriginalStream()"
+        ></video>`;
+}
 
-            mainPlayer.innerHTML = `
-                <div style="position:relative; width:100%; height:100%; background:#000;">
-                    <div style="position:absolute; top:10px; right:10px; left:10px; z-index:10; background:rgba(0,0,0,0.75); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
-                        <span>🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
-                        <button onclick="restoreOriginalStream()" style="background:#ef4444; color:#fff; border:none; padding:3px 8px; border-radius:4px; cursor:pointer; font-size:12px;">تخطي الأذان ✖</button>
-                    </div>
-                    ${mediaElementHTML}
-                </div>
-            `;
+    const locationName = getDetectedLocationName();
+const methodLabel = (localStorage.getItem("prayer_method") === "shia") ? "توقيت الشيعة" : "توقيت السنة";
+
+mainPlayer.innerHTML = `
+    <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; overflow:hidden; display:flex; flex-direction:column;">
+        <!-- مشغل الفيديو -->
+        <div style="flex:1; width:100%; height:100%; position:relative;">
+            ${mediaElementHTML}
+        </div>
+        
+        <!-- الشريط السفلي (يظهر أثناء الأذان فقط ويختفي تلقائياً بعده) -->
+        <div style="background:linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color:#f8fafc; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
+            <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
+            <span style="color:#cbd5e1;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
+        </div>
+    </div>
+`;
         }
     } else if (window.isAdhanPlaying) {
         restoreOriginalStream();
