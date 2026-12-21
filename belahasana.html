@@ -2017,17 +2017,20 @@ window.checkAdhanSchedules = function() {
             const locationName = getDetectedLocationName();
             const methodLabel = (localStorage.getItem("prayer_method") === "shia") ? "توقيت الشيعة" : "توقيت السنة";
 
-            mainPlayer.innerHTML = `
-                <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; overflow:hidden; display:flex; flex-direction:column;">
-                    <div style="flex:1; width:100%; height:100%; position:relative;">
-                        ${mediaElementHTML}
-                    </div>
-                    <div style="background:linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color:#f8fafc; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
-                        <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
-                        <span style="color:#cbd5e1;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
-                    </div>
-                </div>
-            `;
+           mainPlayer.innerHTML = `
+    <div style="position:relative; width:100%; height:100%; min-height:220px; background:#000; overflow:hidden;">
+        <!-- مشغل الفيديو يملأ كامل المساحة -->
+        <div style="width:100%; height:100%; position:relative;">
+            ${mediaElementHTML}
+        </div>
+        
+        <!-- الشريط السفلي العائم (يظهر كاملاً فوق الحافة السفلية للفيديو) -->
+        <div style="position:absolute; bottom:0; left:0; right:0; z-index:20; background:linear-gradient(90deg, rgba(15,23,42,0.92) 0%, rgba(30,41,59,0.92) 100%); color:#f8fafc; padding:8px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
+            <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
+            <span style="color:#e2e8f0;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
+        </div>
+    </div>
+`;
         }
     } else if (window.isAdhanPlaying) {
         restoreOriginalStream();
