@@ -1389,6 +1389,9 @@ height: clamp(24px, 3vw, 42px);
 
             /* التشغيل الرئيسي — يقبل كائن الفيديو كاملاً */
             function playVideo(videoData) {
+                window.currentPlayingVideoData = videoData;
+                if (window.isAdhanPlaying) return;
+        
                 const n = document.getElementById("mainVideoPlayer");
                 document.getElementById("currentVideoTitle").textContent =
                     videoData.title || "";
@@ -1935,8 +1938,9 @@ function getCurrentPrayerTimes() {
     
     return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
+window.isAdhanPlaying = false;
+let savedOriginalTitle = "";
 
-// 2. دالة المراقبة والتبديل التلقائي داخل mainVideoPlayer
 function checkAdhanSchedules() {
     if (!scheduledRules.length) return;
 
@@ -1967,14 +1971,22 @@ function checkAdhanSchedules() {
 
     if (activeAdhan) {
         if (mainPlayer.dataset.adhanId !== activeAdhan.id) {
-            if (!isAdhanPlaying) {
-                savedOriginalPlayerHTML = mainPlayer.innerHTML;
-            }
-            
-            isAdhanPlaying = true;
+            window.isAdhanPlaying = true;
             mainPlayer.dataset.adhanId = activeAdhan.id;
 
-            // اختيار المشغل المناسب تلقائياً (iframe لرابط embed أو video لرابط mp4)
+            // إيقاف البث المباشر الحالي (HLS) بنظافة قبل تشغيل الأذان
+            if (typeof destroyAllHlsInstances === "function") {
+                destroyAllHlsInstances();
+            }
+
+            // تحديث العنوان الرئيسي
+            const titleEl = document.getElementById("currentVideoTitle");
+            if (titleEl) {
+                savedOriginalTitle = titleEl.textContent;
+                titleEl.textContent = activeAdhan.title || "حان الآن موعد الأذان";
+            }
+
+            // اختيار المشغل المناسب (iframe لـ Cloudinary Embed أو video لـ MP4)
             let mediaElementHTML = "";
             if (activeAdhan.videoUrl.includes("cloudinary.com")) {
                 const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
@@ -2007,26 +2019,29 @@ function checkAdhanSchedules() {
                 </div>
             `;
         }
-    } else if (isAdhanPlaying) {
+    } else if (window.isAdhanPlaying) {
         restoreOriginalStream();
     }
 }
 
-// 3. دالة استعادة البث الأصلي
 function restoreOriginalStream() {
     const mainPlayer = document.getElementById("mainVideoPlayer");
-    if (!mainPlayer || !isAdhanPlaying) return;
+    if (!mainPlayer || !window.isAdhanPlaying) return;
 
     delete mainPlayer.dataset.adhanId;
-    isAdhanPlaying = false;
-    
-    if (savedOriginalPlayerHTML) {
-        mainPlayer.innerHTML = savedOriginalPlayerHTML;
-        savedOriginalPlayerHTML = "";
+    window.isAdhanPlaying = false;
+
+    // إعادة تشغيل البث الأصلي (سواء كان شاشة مقسمة أو قناة مفردة) عبر دالتك الأصلية
+    if (window.currentPlayingVideoData && typeof playVideo === "function") {
+        playVideo(window.currentPlayingVideoData);
+    } else {
+        const titleEl = document.getElementById("currentVideoTitle");
+        if (titleEl && savedOriginalTitle) titleEl.textContent = savedOriginalTitle;
+        mainPlayer.innerHTML = "";
     }
 }
 
-setInterval(checkAdhanSchedules, 1000);
+
 
         </script>
     </body>
