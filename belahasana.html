@@ -1841,6 +1841,21 @@ height: clamp(24px, 3vw, 42px);
                         }));
                 }));
             // 1. محرك حساب المواقيت المصغر لصفحة البث الرئيسية
+ 
+         let scheduledRules = [];
+let savedOriginalPlayerHTML = "";
+let isAdhanPlaying = false;
+
+// 1. جلب جداول الأذان الفعالة من Firestore
+db.collection("scheduled_adhans")
+  .where("isActive", "==", true)
+  .onSnapshot((snapshot) => {
+      scheduledRules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      checkAdhanSchedules();
+  });
+
+// دالة مساعدة للحصول على المواقيت سواء من الصفحة أو من المحرك مباشرة
+ // 1. محرك حساب المواقيت المدمج في صفحة البث
 const QuickPrayerEngine = {
     calculate(date, lat, lng, method) {
         const dtr = d => d * Math.PI / 180, rtd = r => r * 180 / Math.PI;
@@ -1874,19 +1889,7 @@ const QuickPrayerEngine = {
     }
 };
 
-         let scheduledRules = [];
-let savedOriginalPlayerHTML = "";
-let isAdhanPlaying = false;
-
-// 1. جلب جداول الأذان الفعالة من Firestore
-db.collection("scheduled_adhans")
-  .where("isActive", "==", true)
-  .onSnapshot((snapshot) => {
-      scheduledRules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      checkAdhanSchedules();
-  });
-
-// دالة مساعدة للحصول على المواقيت سواء من الصفحة أو من المحرك مباشرة
+// 2. دالة جلب المواقيت المحدثة
 function getCurrentPrayerTimes() {
     const domDhuhr = document.getElementById("t-dhuhr")?.textContent?.trim();
     if (domDhuhr && domDhuhr !== "--:--" && domDhuhr.includes(":")) {
@@ -1899,20 +1902,17 @@ function getCurrentPrayerTimes() {
         };
     }
 
-    // خطة بديلة: الحساب المباشر من PrayerEngine إذا كانت هذه الصفحة لا تعرض جدول المواقيت
-    if (typeof PrayerEngine !== "undefined") {
-        const cities = {
-            beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
-            baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
-            tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
-            tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
-        };
-        const savedCity = localStorage.getItem("prayer_city") || "beirut";
-        const savedMethod = localStorage.getItem("prayer_method") || "sunni";
-        const coords = cities[savedCity] || cities.beirut;
-        return PrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
-    }
-    return {};
+    const cities = {
+        beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
+        baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
+        tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
+        tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
+    };
+    const savedCity = localStorage.getItem("prayer_city") || "beirut";
+    const savedMethod = localStorage.getItem("prayer_method") || "sunni";
+    const coords = cities[savedCity] || cities.beirut;
+    
+    return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
 
 // 2. دالة المراقبة والتبديل التلقائي داخل mainVideoPlayer
