@@ -616,31 +616,31 @@
         alert("تعذر فتح التقرير للتعديل: " + e.message);
       }
     }
-    async function buildUnifiedAdhanSchedule() {
-  
-    const unifiedAdhanUrl = "https://player.cloudinary.com/embed/?cloud_name=xjw59rex&public_id=azan-last2";
-
-    const prayers = [
-        { title: "أذان الفجر", prayerKey: "fajr", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
-        { title: "أذان الظهر", prayerKey: "dhuhr", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
-        { title: "أذان العصر", prayerKey: "asr", customTime: "", targetSlot: "slot-2", durationMinutes: 2, offsetSeconds: 0 },
-        { title: "أذان المغرب", prayerKey: "maghrib", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
-        { title: "أذان العشاء", prayerKey: "isha", customTime: "", targetSlot: "slot-2", durationMinutes: 2, offsetSeconds: 0 }
-    ];
-
+   async function updateAllAdhanUrls() {
+    const newUrl = "https://player.cloudinary.com/embed/?cloud_name=xjw59rex&public_id=azan-last2";
+    
     try {
-        for (const item of prayers) {
-            await db.collection("scheduled_adhans").add({
-                ...item,
-                videoUrl: unifiedAdhanUrl,
-                isActive: true
-            });
+        const snapshot = await db.collection("scheduled_adhans").get();
+        if (snapshot.empty) {
+            return alert("لا توجد سجلات لتحديثها!");
         }
-        alert("✅ تم إنشاء جدول الصلوات (مدة دقيقتين) في قاعدة البيانات بنجاح!");
+
+        const batch = db.batch();
+        snapshot.docs.forEach((doc) => {
+            batch.update(doc.ref, { 
+                videoUrl: newUrl,
+                durationMinutes: 2
+            });
+        });
+
+        await batch.commit();
+        alert(`✅ تم تحديث رابط الفيديو في جميع السجلات (${snapshot.size} صلوات) بنجاح!`);
     } catch (error) {
-        console.error("خطأ في الحفظ:", error);
+        console.error("خطأ في التحديث:", error);
+        alert("تعذر التحديث: " + error.message);
     }
 }
+
 
   </script>
 </body>
