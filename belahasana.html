@@ -1857,6 +1857,7 @@ db.collection("scheduled_adhans")
       checkAdhanSchedules();
   });
 
+// 1. محرك حساب المواقيت العالمي (يتكيف مع المنطقة الزمنية لأي دولة تلقائياً)
 const QuickPrayerEngine = {
     calculate(date, lat, lng, method) {
         const dtr = d => (d * Math.PI) / 180.0, rtd = r => (r * 180.0) / Math.PI;
@@ -1881,9 +1882,11 @@ const QuickPrayerEngine = {
         const eqt = q / 15 - fixHour(RA);
         const decl = arcsin(sin(e) * sin(L));
 
-        const str = date.toLocaleString("en-US", { timeZone: "Asia/Beirut", timeZoneName: "shortOffset" });
+        // التقاط المنطقة الزمنية لجهاز الزائر تلقائياً (أوروبا، أمريكا، الخليج، لبنان...)
+        const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Beirut";
+        const str = date.toLocaleString("en-US", { timeZone: userTimeZone, timeZoneName: "shortOffset" });
         const match = str.match(/GMT([+-]\d+)(?::(\d+))?/);
-        const tz = !match ? 2 : parseInt(match[1], 10) + (match[2] ? parseInt(match[2], 10) / 60 : 0);
+        const tz = !match ? (-date.getTimezoneOffset() / 60) : parseInt(match[1], 10) + (match[2] ? parseInt(match[2], 10) / 60 : 0);
 
         const dhuhr = fixHour(12 - eqt) + tz - lng / 15;
         const sunAngleTime = (angle, ccw) => {
@@ -1913,7 +1916,30 @@ const QuickPrayerEngine = {
     }
 };
 
-// 2. دالة جلب المواقيت المحدثة
+// 2. جلب إحداثيات الزائر تلقائياً في الخلفية عبر IP (بدون إزعاج بطلب إذن)
+let autoDetectedCoords = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
+
+async function detectVisitorLocationByIP() {
+    // إذا كانت الإحداثيات محفوظة مسبقاً في هذه الجلسة لا نكرر الطلب
+    if (sessionStorage.getItem("ip_checked")) return;
+    sessionStorage.setItem("ip_checked", "true");
+
+    try {
+        const res = await fetch("https://ipapi.co");
+        if (res.ok) {
+            const data = await res.json();
+            if (data.latitude && data.longitude) {
+                autoDetectedCoords = { lat: data.latitude, lng: data.longitude, city: data.city };
+                localStorage.setItem("auto_ip_coords", JSON.stringify(autoDetectedCoords));
+            }
+        }
+    } catch (e) {
+        // في حال تعذر جلب الموقع عبر IP، سيعمل بالمدينة الافتراضية بسلاسة
+    }
+}
+detectVisitorLocationByIP();
+
+// 3. دالة جلب المواقيت الذكية (تدمج بين GPS، المدينة المختارة، والموقع التلقائي عبر IP)
 function getCurrentPrayerTimes() {
     const domDhuhr = document.getElementById("t-dhuhr")?.textContent?.trim();
     if (domDhuhr && domDhuhr !== "--:--" && domDhuhr.includes(":")) {
@@ -1932,14 +1958,24 @@ function getCurrentPrayerTimes() {
         tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
         tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
     };
-    const savedCity = localStorage.getItem("prayer_city") || "beirut";
+
+    const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
+    const savedCityKey = localStorage.getItem("prayer_city");
     const savedMethod = localStorage.getItem("prayer_method") || "sunni";
-    const coords = cities[savedCity] || cities.beirut;
-    
+
+    // تحديد الإحداثيات حسب الأولوية: 1. GPS -> 2. مدينة مختارة -> 3. موقع تلقائي IP -> 4. بيروت افتراضياً
+    let coords = cities.beirut;
+    if (savedGps && savedGps.lat) {
+        coords = savedGps;
+    } else if (savedCityKey && cities[savedCityKey]) {
+        coords = cities[savedCityKey];
+    } else if (autoDetectedCoords && autoDetectedCoords.lat) {
+        coords = autoDetectedCoords;
+    }
+
     return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
-window.isAdhanPlaying = false;
-let savedOriginalTitle = "";
+
 
 function checkAdhanSchedules() {
     if (!scheduledRules.length) return;
