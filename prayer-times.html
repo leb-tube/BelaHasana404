@@ -300,6 +300,7 @@
         customCoords = null;
         detectBtn.textContent = "📍 موقعي";
         currentCity = this.value;
+        localStorage.setItem("prayer_city");
        localStorage.removeItem("prayer_custom_coords");
         renderPrayerTimes();
       });
