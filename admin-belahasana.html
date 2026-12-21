@@ -616,6 +616,32 @@
         alert("تعذر فتح التقرير للتعديل: " + e.message);
       }
     }
+    async function buildUnifiedAdhanSchedule() {
+  
+    const unifiedAdhanUrl = "https://youtu.be/ENMRnb-ZgWg";
+
+    const prayers = [
+        { title: "أذان الفجر", prayerKey: "fajr", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
+        { title: "أذان الظهر", prayerKey: "dhuhr", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
+        { title: "أذان العصر", prayerKey: "asr", customTime: "", targetSlot: "slot-2", durationMinutes: 2, offsetSeconds: 0 },
+        { title: "أذان المغرب", prayerKey: "maghrib", customTime: "", targetSlot: "slot-1", durationMinutes: 2, offsetSeconds: 0 },
+        { title: "أذان العشاء", prayerKey: "isha", customTime: "", targetSlot: "slot-2", durationMinutes: 2, offsetSeconds: 0 }
+    ];
+
+    try {
+        for (const item of prayers) {
+            await db.collection("scheduled_adhans").add({
+                ...item,
+                videoUrl: unifiedAdhanUrl,
+                isActive: true
+            });
+        }
+        alert("✅ تم إنشاء جدول الصلوات (مدة دقيقتين) في قاعدة البيانات بنجاح!");
+    } catch (error) {
+        console.error("خطأ في الحفظ:", error);
+    }
+}
+
   </script>
 </body>
 </html>
