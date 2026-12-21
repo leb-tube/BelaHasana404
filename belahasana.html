@@ -1843,21 +1843,40 @@ height: clamp(24px, 3vw, 42px);
                                 t.classList.remove("show");
                         }));
                 }));
-            // 1. محرك حساب المواقيت المصغر لصفحة البث الرئيسية
- 
-         let scheduledRules = [];
-let savedOriginalPlayerHTML = "";
-let isAdhanPlaying = false;
+        //****************قسم الاذان *********//
+            // ========================================================
+// نظام الأذان التلفزيوني التلقائي (عالمي + متجاوب + شريط سفلي)
+// ========================================================
+window.scheduledRules = [];
+window.isAdhanPlaying = false;
+let savedOriginalTitle = "";
 
 // 1. جلب جداول الأذان الفعالة من Firestore
 db.collection("scheduled_adhans")
   .where("isActive", "==", true)
   .onSnapshot((snapshot) => {
-      scheduledRules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      window.scheduledRules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       checkAdhanSchedules();
   });
 
-// 1. محرك حساب المواقيت العالمي (يتكيف مع المنطقة الزمنية لأي دولة تلقائياً)
+// 2. التقاط موقع الزائر تلقائياً عبر IP (في الخلفية دون إزعاج)
+let autoDetectedCoords = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
+(async function detectVisitorLocationByIP() {
+    if (sessionStorage.getItem("ip_checked")) return;
+    sessionStorage.setItem("ip_checked", "true");
+    try {
+        const res = await fetch("https://ipapi.co");
+        if (res.ok) {
+            const data = await res.json();
+            if (data.latitude && data.longitude) {
+                autoDetectedCoords = { lat: data.latitude, lng: data.longitude, city: data.city };
+                localStorage.setItem("auto_ip_coords", JSON.stringify(autoDetectedCoords));
+            }
+        }
+    } catch (e) {}
+})();
+
+// 3. محرك حساب المواقيت العالمي (يتكيف مع المنطقة الزمنية لأي دولة)
 const QuickPrayerEngine = {
     calculate(date, lat, lng, method) {
         const dtr = d => (d * Math.PI) / 180.0, rtd = r => (r * 180.0) / Math.PI;
@@ -1882,7 +1901,6 @@ const QuickPrayerEngine = {
         const eqt = q / 15 - fixHour(RA);
         const decl = arcsin(sin(e) * sin(L));
 
-        // التقاط المنطقة الزمنية لجهاز الزائر تلقائياً (أوروبا، أمريكا، الخليج، لبنان...)
         const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Beirut";
         const str = date.toLocaleString("en-US", { timeZone: userTimeZone, timeZoneName: "shortOffset" });
         const match = str.match(/GMT([+-]\d+)(?::(\d+))?/);
@@ -1916,88 +1934,42 @@ const QuickPrayerEngine = {
     }
 };
 
-// 2. جلب إحداثيات الزائر تلقائياً في الخلفية عبر IP (بدون إزعاج بطلب إذن)
-let autoDetectedCoords = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
-
-async function detectVisitorLocationByIP() {
-    // إذا كانت الإحداثيات محفوظة مسبقاً في هذه الجلسة لا نكرر الطلب
-    if (sessionStorage.getItem("ip_checked")) return;
-    sessionStorage.setItem("ip_checked", "true");
-
-    try {
-        const res = await fetch("https://ipapi.co");
-        if (res.ok) {
-            const data = await res.json();
-            if (data.latitude && data.longitude) {
-                autoDetectedCoords = { lat: data.latitude, lng: data.longitude, city: data.city };
-                localStorage.setItem("auto_ip_coords", JSON.stringify(autoDetectedCoords));
-            }
-        }
-    } catch (e) {
-        // في حال تعذر جلب الموقع عبر IP، سيعمل بالمدينة الافتراضية بسلاسة
-    }
-}
-detectVisitorLocationByIP();
-
-// 3. دالة جلب المواقيت الذكية (تدمج بين GPS، المدينة المختارة، والموقع التلقائي عبر IP)
+// 4. جلب المواقيت واسم المنطقة للعرض في الشريط السفلي
 function getCurrentPrayerTimes() {
-    const domDhuhr = document.getElementById("t-dhuhr")?.textContent?.trim();
-    if (domDhuhr && domDhuhr !== "--:--" && domDhuhr.includes(":")) {
-        return {
-            fajr: document.getElementById("t-fajr")?.textContent?.trim(),
-            dhuhr: domDhuhr,
-            asr: document.getElementById("t-asr")?.textContent?.trim(),
-            maghrib: document.getElementById("t-maghrib")?.textContent?.trim(),
-            isha: document.getElementById("t-isha")?.textContent?.trim()
-        };
-    }
-
     const cities = {
         beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
         baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
         tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
         tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
     };
-
     const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
     const savedCityKey = localStorage.getItem("prayer_city");
     const savedMethod = localStorage.getItem("prayer_method") || "sunni";
 
-    // تحديد الإحداثيات حسب الأولوية: 1. GPS -> 2. مدينة مختارة -> 3. موقع تلقائي IP -> 4. بيروت افتراضياً
     let coords = cities.beirut;
-    if (savedGps && savedGps.lat) {
-        coords = savedGps;
-    } else if (savedCityKey && cities[savedCityKey]) {
-        coords = cities[savedCityKey];
-    } else if (autoDetectedCoords && autoDetectedCoords.lat) {
-        coords = autoDetectedCoords;
-    }
+    if (savedGps && savedGps.lat) coords = savedGps;
+    else if (savedCityKey && cities[savedCityKey]) coords = cities[savedCityKey];
+    else if (autoDetectedCoords && autoDetectedCoords.lat) coords = autoDetectedCoords;
 
     return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
+
 function getDetectedLocationName() {
     const cityNamesAr = {
-        beirut: "بيروت", zahle: "زحلة والبقاع", baalbek: "بعلبك",
-        hermel: "الهرمل", tripoli: "طرابلس", saida: "صيدا",
-        tyre: "صور", nabatieh: "النبطية"
+        beirut: "بيروت", zahle: "زحلة والبقاع", baalbek: "بعلبك", hermel: "الهرمل",
+        tripoli: "طرابلس", saida: "صيدا", tyre: "صور", nabatieh: "النبطية"
     };
-
     const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
     if (savedGps && savedGps.lat) return "موقعك الجغرافي (GPS)";
-
     const savedCityKey = localStorage.getItem("prayer_city");
     if (savedCityKey && cityNamesAr[savedCityKey]) return cityNamesAr[savedCityKey];
-
-    const autoIp = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
-    if (autoIp && autoIp.city) return autoIp.city;
-
+    if (autoDetectedCoords && autoDetectedCoords.city) return autoDetectedCoords.city;
     return "بيروت";
 }
 
-
-function checkAdhanSchedules() {
-    if (!scheduledRules.length) return;
-
+// 5. دالة المراقبة والتشغيل التلفزيوني
+window.checkAdhanSchedules = function() {
+    if (!window.scheduledRules.length) return;
     const mainPlayer = document.getElementById("mainVideoPlayer");
     if (!mainPlayer) return;
 
@@ -2006,14 +1978,12 @@ function checkAdhanSchedules() {
     const calculatedTimes = getCurrentPrayerTimes();
 
     let activeAdhan = null;
-
-    for (const rule of scheduledRules) {
+    for (const rule of window.scheduledRules) {
         const startTimeStr = rule.customTime || calculatedTimes[rule.prayerKey];
         if (!startTimeStr || startTimeStr === "--:--" || !startTimeStr.includes(":")) continue;
 
         const [h, m] = startTimeStr.split(":").map(Number);
         const extraSeconds = Number(rule.offsetSeconds) || 0;
-        
         const startSecondsTotal = (h * 3600) + (m * 60) + extraSeconds;
         const endSecondsTotal = startSecondsTotal + ((Number(rule.durationMinutes) || 2) * 60);
 
@@ -2028,70 +1998,49 @@ function checkAdhanSchedules() {
             window.isAdhanPlaying = true;
             mainPlayer.dataset.adhanId = activeAdhan.id;
 
-            // إيقاف البث المباشر الحالي (HLS) بنظافة قبل تشغيل الأذان
-            if (typeof destroyAllHlsInstances === "function") {
-                destroyAllHlsInstances();
-            }
+            if (typeof destroyAllHlsInstances === "function") destroyAllHlsInstances();
 
-            // تحديث العنوان الرئيسي
             const titleEl = document.getElementById("currentVideoTitle");
             if (titleEl) {
                 savedOriginalTitle = titleEl.textContent;
                 titleEl.textContent = activeAdhan.title || "حان الآن موعد الأذان";
             }
 
-            // اختيار المشغل المناسب (iframe لـ Cloudinary Embed أو video لـ MP4)
             let mediaElementHTML = "";
-            const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
-    mediaElementHTML = `
-        <iframe 
-            src="${activeAdhan.videoUrl}${sep}autoplay=true" 
-            allow="autoplay; fullscreen; encrypted-media" 
-            allowfullscreen 
-            style="width:100%; height:100%; border:none; display:block;"
-        ></iframe>`;
-} else {
-    mediaElementHTML = `
-        <video 
-            src="${activeAdhan.videoUrl}" 
-            autoplay 
-            playsinline 
-            style="width:100%; height:100%; object-fit:contain; display:block;"
-            onended="restoreOriginalStream()"
-        ></video>`;
-}
+            if (activeAdhan.videoUrl.includes("player.cloudinary.com")) {
+                const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
+                mediaElementHTML = `<iframe src="${activeAdhan.videoUrl}${sep}autoplay=true" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%; height:100%; border:none; display:block;"></iframe>`;
+            } else {
+                mediaElementHTML = `<video src="${activeAdhan.videoUrl}" autoplay playsinline style="width:100%; height:100%; object-fit:contain; display:block;" onended="restoreOriginalStream()"></video>`;
+            }
 
-    const locationName = getDetectedLocationName();
-const methodLabel = (localStorage.getItem("prayer_method") === "shia") ? "توقيت الشيعة" : "توقيت السنة";
+            const locationName = getDetectedLocationName();
+            const methodLabel = (localStorage.getItem("prayer_method") === "shia") ? "توقيت الشيعة" : "توقيت السنة";
 
-mainPlayer.innerHTML = `
-    <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; overflow:hidden; display:flex; flex-direction:column;">
-        <!-- مشغل الفيديو -->
-        <div style="flex:1; width:100%; height:100%; position:relative;">
-            ${mediaElementHTML}
-        </div>
-        
-        <!-- الشريط السفلي (يظهر أثناء الأذان فقط ويختفي تلقائياً بعده) -->
-        <div style="background:linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color:#f8fafc; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
-            <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
-            <span style="color:#cbd5e1;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
-        </div>
-    </div>
-`;
+            mainPlayer.innerHTML = `
+                <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; overflow:hidden; display:flex; flex-direction:column;">
+                    <div style="flex:1; width:100%; height:100%; position:relative;">
+                        ${mediaElementHTML}
+                    </div>
+                    <div style="background:linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color:#f8fafc; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
+                        <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
+                        <span style="color:#cbd5e1;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
+                    </div>
+                </div>
+            `;
         }
     } else if (window.isAdhanPlaying) {
         restoreOriginalStream();
     }
-}
+};
 
-function restoreOriginalStream() {
+window.restoreOriginalStream = function() {
     const mainPlayer = document.getElementById("mainVideoPlayer");
     if (!mainPlayer || !window.isAdhanPlaying) return;
 
     delete mainPlayer.dataset.adhanId;
     window.isAdhanPlaying = false;
 
-    // إعادة تشغيل البث الأصلي (سواء كان شاشة مقسمة أو قناة مفردة) عبر دالتك الأصلية
     if (window.currentPlayingVideoData && typeof playVideo === "function") {
         playVideo(window.currentPlayingVideoData);
     } else {
@@ -2099,8 +2048,9 @@ function restoreOriginalStream() {
         if (titleEl && savedOriginalTitle) titleEl.textContent = savedOriginalTitle;
         mainPlayer.innerHTML = "";
     }
-}
+};
 
+setInterval(window.checkAdhanSchedules, 1000);
 
 
         </script>
