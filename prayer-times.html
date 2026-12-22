@@ -275,44 +275,53 @@
       citySelect.value = currentCity;
       updateActiveButton();
 
-      function renderPrayerTimes() {
-        const lat = customCoords ? customCoords.lat : cities[currentCity].lat;
-        const lng = customCoords ? customCoords.lng : cities[currentCity].lng;
-        const date = new Date();
+function renderPrayerTimes() {
+  const lat = customCoords ? customCoords.lat : cities[currentCity].lat;
+  const lng = customCoords ? customCoords.lng : cities[currentCity].lng;
+  const date = new Date();
 
-        const times = PrayerEngine.calculate(date, lat, lng, currentMethod);
+  const times = PrayerEngine.calculate(date, lat, lng, currentMethod);
 
-        document.getElementById("t-imsak").textContent = times.imsak;
-        document.getElementById("t-fajr").textContent = times.fajr;
-        document.getElementById("t-sunrise").textContent = times.sunrise;
-        document.getElementById("t-dhuhr").textContent = times.dhuhr;
-        document.getElementById("t-asr").textContent = times.asr;
-        document.getElementById("t-maghrib").textContent = times.maghrib;
-        document.getElementById("t-isha").textContent = times.isha;
-        document.getElementById("t-midnight").textContent = times.midnight;
+  document.getElementById("t-imsak").textContent = times.imsak;
+  document.getElementById("t-fajr").textContent = times.fajr;
+  document.getElementById("t-sunrise").textContent = times.sunrise;
+  document.getElementById("t-dhuhr").textContent = times.dhuhr;
+  document.getElementById("t-asr").textContent = times.asr;
+  document.getElementById("t-maghrib").textContent = times.maghrib;
+  document.getElementById("t-isha").textContent = times.isha;
+  document.getElementById("t-midnight").textContent = times.midnight;
 
-        const gregorian = date.toLocaleDateString("ar-LB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-        const hijri = date.toLocaleDateString("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" });
-        document.getElementById("prayer-date").textContent = `${gregorian}  |  ${hijri}`;
-      }
+  const gregorian = date.toLocaleDateString("ar-LB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const hijri = date.toLocaleDateString("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" });
+  document.getElementById("prayer-date").textContent = `${gregorian}  |  ${hijri}`;
 
-      citySelect.addEventListener("change", function () {
-        customCoords = null;
-        detectBtn.textContent = "📍 موقعي";
-        currentCity = this.value;
-        localStorage.setItem("prayer_city");
-       localStorage.removeItem("prayer_custom_coords");
-        renderPrayerTimes();
-      });
+  // يجب أن يكون هذا السطر هنا بداخل الدالة ليقرأ date و times بنجاح
+  localStorage.setItem("synced_prayer_times", JSON.stringify({
+    date: date.toDateString(),
+    city: customCoords ? "GPS" : currentCity,
+    method: currentMethod,
+    times: times
+  }));
+}
 
-      toggleBtns.forEach((btn) => {
-        btn.addEventListener("click", function () {
-          currentMethod = this.dataset.method;
-          localStorage.setItem("prayer_method", currentMethod);
-          updateActiveButton();
-          renderPrayerTimes();
-        });
-      });
+citySelect.addEventListener("change", function () {
+  customCoords = null;
+  detectBtn.textContent = "📍 موقعي";
+  currentCity = this.value;
+  localStorage.setItem("prayer_city", currentCity); // تم تصحيح المعامل الثاني هنا
+  localStorage.removeItem("prayer_custom_coords");
+  renderPrayerTimes();
+});
+
+toggleBtns.forEach((btn) => {
+  btn.addEventListener("click", function () {
+    currentMethod = this.dataset.method;
+    localStorage.setItem("prayer_method", currentMethod);
+    updateActiveButton();
+    renderPrayerTimes();
+  });
+});
+
 
       function updateActiveButton() {
         toggleBtns.forEach((b) => {
