@@ -1908,7 +1908,7 @@ const QuickPrayerEngine = {
         const match = str.match(/GMT([+-]\d+)(?::(\d+))?/);
         const tz = !match ? (-date.getTimezoneOffset() / 60) : parseInt(match[1], 10) + (match[2] ? parseInt(match[2], 10) / 60 : 0);
 
-        const dhuhr = fixHour(12 - eqt) + tz - lng / 15;
+        const dhuhr = fixHour(12 - eqt + tz - lng / 15);
         const sunAngleTime = (angle, ccw) => {
             const val = (-sin(angle) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat));
             if (val < -1 || val > 1) return NaN;
