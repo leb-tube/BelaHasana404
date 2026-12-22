@@ -1890,6 +1890,8 @@ const QuickPrayerEngine = {
         if (month <= 2) { year -= 1; month += 12; }
         const A = Math.floor(year / 100);
         const B = 2 - A + Math.floor(A / 4);
+        
+        // السطر الحاسم لضبط التوقيت بدقة متناهية:
         const jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5 - lng / (15 * 24);
 
         const D = (jd + 0.5) - 2451545.0;
@@ -1933,7 +1935,6 @@ const QuickPrayerEngine = {
         };
     }
 };
-
 // 4. جلب المواقيت واسم المنطقة للعرض في الشريط السفلي
 function getCurrentPrayerTimes() {
     const cities = {
