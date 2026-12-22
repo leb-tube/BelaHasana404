@@ -1900,7 +1900,7 @@ const QuickPrayerEngine = {
         const L = fixAngle(q + 1.915 * sin(g) + 0.020 * sin(2 * g));
         const e = 23.439 - 0.00000036 * D;
         const RA = arctan2(cos(e) * sin(L), cos(L)) / 15;
-        const eqt = q / 15 - fixHour(RA);
+       const eqt = fixHour(q / 15 - fixHour(RA) + 12) - 12;
         const decl = arcsin(sin(e) * sin(L));
 
         const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Beirut";
