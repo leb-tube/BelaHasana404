@@ -1940,6 +1940,13 @@ const QuickPrayerEngine = {
 
 // 4. جلب المواقيت واسم المنطقة للعرض في الشريط السفلي
 function getCurrentPrayerTimes() {
+    // 1. الأولوية الأولى: الأوقات المحسوبة والمحفوظة من صفحة المواقيت لهذا اليوم
+    const synced = JSON.parse(localStorage.getItem("synced_prayer_times") || "null");
+    if (synced && synced.date === new Date().toDateString() && synced.times) {
+        return synced.times;
+    }
+
+    // 2. الأولوية الثانية: الحساب الفلكي التلقائي للزائر حسب GPS أو المدينة أو IP
     const cities = {
         beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
         baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
@@ -1957,6 +1964,7 @@ function getCurrentPrayerTimes() {
 
     return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
 }
+
 
 function getDetectedLocationName() {
     const cityNamesAr = {
