@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+      <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>بلا حصانة 404 | منصة إخبارية حرة</title>
+
+<!-- Open Graph / Facebook / WhatsApp -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="بلا حصانة 404" />
+<meta property="og:locale" content="ar_AR" />
+<meta property="og:url" content="https://leb-tube.github.io/BelaHasana404/belahasana/" />
+<meta property="og:title" content="بلا حصانة 404 | منصة إخبارية حرة" />
+<meta property="og:description" content="منصة إخبارية مستقلة تنشر التقارير الصحافية والفيديوهات وأخبار RSS العالمية." />
+<meta property="og:image" content="https://raw.githubusercontent.com/leb-tube/BelaHasana404/refs/heads/main/bellaa.png?v=2" />
+<meta property="og:image:secure_url" content="https://raw.githubusercontent.com/leb-tube/BelaHasana404/refs/heads/main/bellaa.png?v=2" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="شعار منصة بلا حصانة 404 - منصة إخبارية حرة" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://leb-tube.github.io/BelaHasana404/belahasana/" />
+<meta name="twitter:title" content="بلا حصانة 404 | منصة إخبارية حرة" />
+<meta name="twitter:description" content="منصة إخبارية مستقلة تنشر التقارير الصحافية والفيديوهات وأخبار RSS العالمية." />
+<meta name="twitter:image" content="https://raw.githubusercontent.com/leb-tube/BelaHasana404/refs/heads/main/bellaa.png?v=2" />
+<meta name="twitter:image:alt" content="شعار منصة بلا حصانة 404 - منصة إخبارية حرة" />
+
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap"
+            rel="stylesheet"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    </head>
+  
+    <style>
+        :root {
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --accent-red: #e63946;
+            --accent-green: #2ea043;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Cairo, sans-serif;
+        }
+
+        body,
+        html {
+            width: 100%;
+            overflow-x: hidden;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.65;
+            direction: rtl;
+            position: static !important;
+            top: 0 !important;
+        }
+
+        header {
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--accent-red);
+            padding: 12px max(4%, calc((100% - 1280px) / 2));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            background: var(--accent-red);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 1.1rem;
+        }
+
+        .top-dates {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            border-inline-start: 1px solid rgba(255, 255, 255, 0.15);
+            padding-inline-start: 10px;
+        }
+
+        .top-dates .sep {
+            opacity: 0.35;
+        }
+
+        #gregorian-date,
+        #live-time {
+            direction: ltr;
+            display: inline-block;
+        }
+
+        #live-time {
+            color: #fff;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .location-name {
+            color: var(--accent-red);
+            font-weight: 700;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-actions a.back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .nav-actions a.back-link:hover {
+            color: #fff;
+        }
+
+        .nav-actions .nav-btn {
+            background: var(--accent-red);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .nav-actions .nav-btn:hover {
+            opacity: 0.9;
+        }
+
+        .prayer-dropdown-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .prayer-trigger-btn {
+            background: 0 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 6px;
+            padding: 6px 10px !important;
+            color: #fff !important;
+            cursor: pointer;
+            font-size: 0.82rem !important;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+
+        .prayer-trigger-btn:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .prayer-dropdown-content {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: 340px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .prayer-dropdown-content.show {
+            display: block;
+        }
+
+        #prayer-iframe {
+            width: 100%;
+            height: 350px;
+            border: none;
+            display: block;
+        }
+
+        .lang-icon-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        #custom-lang-select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .notifications-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .openHeaderNotifications {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            padding: 6px;
+            transition: 0.2s;
+        }
+
+        .openHeaderNotifications:hover {
+            color: var(--accent-red);
+        }
+
+        #notifBadge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-red);
+            color: #fff;
+            border-radius: 50%;
+            min-width: 17px;
+            height: 17px;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 17px;
+            text-align: center;
+        }
+
+        .notificationsHolder {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            width: 320px;
+            max-width: 92vw;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .innerNotificationsHolder {
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .eachNotificationHolder {
+            border-bottom: 1px solid #eee;
+        }
+
+        .eachNotificationHolder a.openInNewTab {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            text-decoration: none;
+            color: #222;
+            gap: 10px;
+        }
+
+        .eachNotificationHolder .imageHolder {
+            width: 64px;
+            height: 48px;
+            border-radius: 5px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .eachNotificationHolder .imageHolder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .eachNotificationHolder h4 {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            margin-bottom: 3px;
+        }
+
+        .eachNotificationHolder .time {
+            font-size: 0.7rem;
+            color: #777;
+        }
+
+        .breaking-bar {
+            background: var(--accent-red);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            height: 38px;
+            overflow: hidden;
+        }
+
+        .breaking-title {
+            background: #9b1c26;
+            padding: 0 16px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 55s linear infinite;
+            padding-right: 100%;
+            font-size: 0.9rem;
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .container {
+            max-width: 1140px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 15px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 22px;
+        }
+
+        aside,
+        main {
+            min-width: 0;
+        }
+
+        .section-title {
+            border-right: 4px solid var(--accent-red);
+            padding-right: 10px;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .card,
+        .video-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .main-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+            
+            position: relative;
+        }
+/* ===== غلاف المشغّل (يحمل الشعار الثابت) ===== */
+.main-player-shell {
+    position: relative;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+/* ===== شعار القناة (Watermark) ===== */
+.channel-watermark {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+   width: clamp(24px, 3vw, 42px);
+height: clamp(24px, 3vw, 42px);
+    pointer-events: none;      /* لا يعترض نقرات المستخدم */
+    z-index: 10;                /* فوق الفيديو/iframe */
+    opacity: 0.9;
+    transition: opacity 0.25s ease;
+}
+
+.channel-watermark svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+}
+
+.main-player-shell:hover .channel-watermark {
+    opacity: 1;
+}
+        .main-player iframe,
+        .main-player video {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* ===== الشاشة المقسمة ===== */
+        .split-screen {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            gap: 3px;
+            background: #000;
+        }
+        .split-screen.grid-2 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr;
+        }
+        .split-screen.grid-4 {
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+        }
+        .split-cell {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            background: #000;
+            overflow: hidden;
+        }
+        .split-media {
+            width: 100%;
+            height: 100%;
+        }
+        .split-media video,
+        .split-media iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            object-fit: contain;
+        }
+        .split-label {
+              position: absolute;
+    top: 6px;
+    left: 6px;   /* ⬅️ كان: right: 6px */
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 5;
+        }
+        .badge-split {
+            background: #1f6feb;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: 4px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .video-playlist {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .video-item {
+            flex: 0 0 175px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .video-item:hover {
+            border-color: var(--accent-red);
+        }
+
+        .video-item h4 {
+            font-size: 0.82rem;
+            margin-top: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        #publishSection {
+            background: linear-gradient(145deg, #161b22, #121d17);
+            border: 1px solid var(--accent-green) !important;
+            box-shadow: 0 4px 20px rgba(46, 160, 67, 0.08);
+        }
+
+        #publishSection input[type="text"],
+        #publishSection input[type="url"],
+        #publishSection textarea {
+            background: #0b0f14;
+            border: 1px solid #2b3a31;
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s;
+        }
+
+        #publishSection input:focus,
+        #publishSection textarea:focus {
+            outline: 0;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(46, 160, 67, 0.15);
+        }
+
+        .journalist-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .journalist-badge img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-red);
+            flex-shrink: 0;
+        }
+
+        .press-id {
+            background: #21262d;
+            color: #58a6ff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+        }
+
+        #reportsFeed .card::after,
+        .report-body::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        .card img.report-img {
+            float: right;
+            width: 170px;
+            height: 125px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            margin: 4px 0 8px 14px;
+        }
+
+        .card h3,
+        .card h4 {
+            margin-bottom: 6px;
+            line-height: 1.45;
+        }
+
+        .card p {
+            font-size: 0.94rem;
+            color: #d0d7de;
+            text-align: justify;
+            word-wrap: break-word;
+        }
+
+        .rss-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rss-item:last-child {
+            border-bottom: none;
+        }
+
+        .rss-item a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            display: block;
+        }
+
+        .rss-item a:hover {
+            color: var(--accent-red);
+        }
+
+        .rss-source {
+            font-size: 0.74rem;
+            color: var(--accent-red);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 12px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .disclaimer-box {
+            background: rgba(230, 57, 70, 0.1);
+            border: 1px solid var(--accent-red);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            margin-bottom: 14px;
+        }
+
+        .btn {
+            background: var(--accent-red);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            font-size: 0.92rem;
+        }
+
+        .btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        #google_translate_element,
+        .goog-te-banner-frame,
+        .skiptranslate {
+            display: none !important;
+        }
+
+        @media (max-width: 960px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 10px 14px;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .top-dates {
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 767px) {
+            header {
+                position: relative;
+                flex-direction: column;
+                align-items: stretch;
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .header-right {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+                gap: 6px;
+            }
+
+            .logo {
+                font-size: 1.35rem;
+                margin-left: auto;
+            }
+
+            .logo span {
+                font-size: 0.9rem;
+                padding: 2px 6px;
+            }
+
+            .lang-icon-wrapper {
+                position: absolute;
+                top: 10px;
+                left: 46px;
+                width: 32px;
+                height: 32px;
+            }
+
+            .notifications-wrapper {
+                position: absolute;
+                top: 9px;
+                left: 10px;
+            }
+
+            .top-dates {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                border-inline-start: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding: 5px 0;
+                font-size: 0.68rem;
+            }
+
+            .nav-actions {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .nav-actions .nav-btn,
+            .nav-actions a.back-link,
+            .prayer-trigger-btn {
+                font-size: 0.75rem !important;
+                padding: 5px 8px !important;
+            }
+
+            .prayer-dropdown-content {
+                position: fixed;
+                top: 120px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 94vw;
+                max-width: 350px;
+            }
+
+            .notificationsHolder {
+                position: fixed;
+                top: 50px;
+                left: 8px;
+                right: 8px;
+                width: auto;
+            }
+
+            .card img.report-img {
+                width: 120px;
+                height: 95px;
+                margin: 2px 0 6px 10px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .logo {
+                font-size: 1.15rem;
+                gap: 5px;
+            }
+
+            .logo span {
+                font-size: 0.8rem;
+                padding: 1px 5px;
+            }
+
+            .top-dates {
+                font-size: 0.62rem;
+                gap: 3px;
+            }
+
+            .nav-actions .nav-btn,
+            .nav-actions a.back-link,
+            .prayer-trigger-btn {
+                font-size: 0.68rem !important;
+                padding: 4px 6px !important;
+            }
+
+            .container {
+                padding: 0 8px;
+                margin: 12px auto;
+            }
+
+            .card,
+            .video-section {
+                padding: 10px;
+            }
+
+            .section-title {
+                font-size: 1.05rem;
+            }
+
+            .card img.report-img {
+                width: 95px;
+                height: 78px;
+                margin: 2px 0 4px 8px;
+            }
+
+            .card p {
+                font-size: 0.86rem;
+            }
+        }
+     
+    </style>
+       <style>
+  :root { --ink:#0e0d0c; --paper:#f3efe8; --alarm:#ff4a2b; --mute:#8d877d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+ 
+ 
+  .brand { display:flex; align-items:center; gap:12px; color:var(--paper); text-decoration:none; font-weight:900; font-size:20px; }
+  .brand svg { width:34px; height:34px; display:block; }
+  nav a { color:var(--mute); text-decoration:none; margin-inline-start:28px; }
+  nav a:hover { color:var(--paper); }
+
+  .logo { display:flex; flex-direction:column; align-items:center; font-weight:900; }
+  .mark { position:relative; width:clamp(260px,38vw,460px); aspect-ratio:1; }
+  .mark svg { width:100%; height:100%; display:block; }
+  .name {
+    position:absolute; left:0; right:0; top:50%; transform:translateY(-50%);
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    color:var(--ink); font-size:clamp(30px,4.2vw,54px); line-height:1;
+  }
+
+ 
+</style>
+    <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logoShieldBolt" viewBox="0 0 100 100">
+        <path d="M50 6
+                 C38 14 26 17 14 17
+                 L14 52
+                 C14 74 30 88 50 96
+                 C70 88 86 74 86 52
+                 L86 17
+                 C74 17 62 14 50 6 Z"
+              fill="#f3efe8"/>
+        <polygon points="52,18 42,46 52,46 46,82 62,44 52,44 58,18"
+                 fill="#e63946"/>
+        <path d="M50 6
+                 C38 14 26 17 14 17
+                 L14 52
+                 C14 74 30 88 50 96
+                 C70 88 86 74 86 52
+                 L86 17
+                 C74 17 62 14 50 6 Z"
+              fill="none" stroke="#0d1117" stroke-width="2"/>
+    </symbol>
+</svg>
+
+        <header>
+            <div class="header-right">
+<a class="brand" href="#">
+    <svg viewBox="0 0 100 100"><use href="#logoShieldBolt"></use></svg>
+    <span>بلا حصانة-404</span>
+</a>                <div class="top-dates">
+                    <span id="day-name">الأحد</span> <span class="sep">|</span>
+                    <span id="gregorian-date">13/12/2026</span> <span class="sep">|</span>
+                    <span id="hijri-date">3 رجب 1448</span> <span class="sep">|</span>
+                    <span id="live-time">07:19:00</span> <span class="sep">|</span>
+                    <span class="location-name">لبنان</span>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <div class="prayer-dropdown-wrapper">
+                    <button type="button" id="prayer-dropdown-btn" class="prayer-trigger-btn">
+                        <span class="mosque-icon">🕌</span>
+                        <span class="prayer-btn-text">الصلاة</span>
+                    </button>
+                    <div id="prayer-dropdown-menu" class="prayer-dropdown-content">
+                        <iframe
+                            id="prayer-iframe"
+                            data-src="https://leb-tube.github.io/BelaHasana404/prayer-times.html"
+                            frameborder="0"
+                        ></iframe>
+                    </div>
+                </div>
+                <div class="lang-icon-wrapper notranslate">
+                    <span class="lang-icon">🌐</span>
+                    <select
+                        id="custom-lang-select"
+                        onchange="changeLanguage(this.value)"
+                        title="تغيير اللغة"
+                    >
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+                <a href="https://leb-tube.github.io/Leb-Book/" class="back-link">LEB-BOOK</a>
+                <button id="openRegModalBtn" class="nav-btn" onclick="openModal('regModal')">
+                    انضم كصحافي
+                </button>
+                <div class="notifications-wrapper">
+                    <a href="#" class="openHeaderNotifications" id="bellBtn" title="الإشعارات"
+                        ><svg
+                            width="22"
+                            height="22"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span id="notifBadge" style="display: none">0</span></a
+                    >
+                    <div
+                        class="notificationsHolder"
+                        id="notificationsDropdown"
+                        style="display: none"
+                    >
+                        <div
+                            class="innerNotificationsHolder"
+                            id="notifList"
+                            data-simplebar
+                            data-simplebar-auto-hide="false"
+                        ></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <div class="breaking-bar">
+            <div class="breaking-title">عاجل 404</div>
+            <div class="ticker-wrap">
+                <div class="ticker" id="breakingTicker">جاري تحميل آخر الأخبار العاجلة...</div>
+            </div>
+        </div>
+        <div class="container">
+            <main>
+                <section class="video-section">
+                    <h2 class="section-title">البث والتقارير المصورة</h2>
+                   <div class="main-player-shell">
+    <div class="main-player" id="mainVideoPlayer">
+        <p style="text-align: center; padding-top: 20%; color: #888">
+            جاري تحميل الفيديو...
+        </p>
+    </div>
+    <div class="channel-watermark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><use href="#logoShieldBolt"></use></svg>
+    </div>
+ 
+    <div class="channel-watermark" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><use href="#logoShieldBolt"></use></svg>
+</div>
+</div>
+                    <h3 id="currentVideoTitle" style="margin-bottom: 10px"></h3>
+                    <div class="video-playlist" id="videoPlaylist"></div>
+                </section>
+                <section
+                    id="publishSection"
+                    class="card"
+                    style="display: none; border-color: #2ea043"
+                >
+                    <h3 class="section-title" style="border-color: #2ea043">
+                        نشر تقرير صحافي جديد
+                    </h3>
+                    <input type="text" id="reportTitle" placeholder="عنوان التقرير الصحافي..." />
+                    <input
+                        type="url"
+                        id="reportImage"
+                        placeholder="رابط صورة التقرير (اختياري)..."
+                    />
+                    <textarea
+                        id="reportContent"
+                        rows="4"
+                        placeholder="نص التقرير والتفاصيل..."
+                    ></textarea>
+                    <label
+                        style="
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+                            margin-bottom: 10px;
+                            font-size: 0.9rem;
+                        "
+                        ><input
+                            type="checkbox"
+                            id="reportIsBreaking"
+                            style="width: auto; margin: 0"
+                        />
+                        إرسال كخبر عاجل في الشريط العلوي</label
+                    >
+                    <button class="btn" style="background: #2ea043" onclick="publishReport()">
+                        نشر التقرير على مسؤوليتي
+                    </button>
+                </section>
+                <section>
+                    <h2 class="section-title">تقارير مراسلي بلا حصانة 404</h2>
+                    <div id="reportsFeed">جاري تحميل التقارير...</div>
+                </section>
+            </main>
+            <aside>
+                <div class="card">
+                    <h2 class="section-title">أخبار عالمية (RSS)</h2>
+                    <div id="rssFeed">جاري جلب الأخبار العالمية...</div>
+                </div>
+            </aside>
+        </div>
+        <div class="modal" id="regModal">
+            <div class="modal-content">
+                <div
+                    style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 15px;
+                    "
+                >
+                    <h3>تسجيل عضوية صحافي</h3>
+                    <span
+                        style="cursor: pointer; font-size: 1.5rem"
+                        onclick="closeModal('regModal')"
+                        >&times;</span
+                    >
+                </div>
+                <div
+                    id="authNotice"
+                    style="margin-bottom: 15px; color: #58a6ff; font-size: 0.9rem"
+                ></div>
+                <form id="journalistForm" onsubmit="registerJournalist(event)">
+                    <label>الاسم الكامل (كما يظهر في البطاقة):</label>
+                    <input type="text" id="jName" required />
+                    <label>رقم البطاقة الصحافية / النقابة:</label>
+                    <input type="text" id="jPressId" required placeholder="مثال: PRESS-9842" />
+                    <label>رابط صورتك الشخصية (أو رابط صورة البطاقة للتحقق):</label>
+                    <input type="url" id="jPhoto" required placeholder="https://..." />
+                    <div class="disclaimer-box">
+                        <label
+                            style="
+                                display: flex;
+                                gap: 10px;
+                                align-items: flex-start;
+                                cursor: pointer;
+                            "
+                            ><input
+                                type="checkbox"
+                                id="legalAgree"
+                                required
+                                style="width: auto; margin-top: 5px"
+                                onchange="
+                                    document.getElementById('submitRegBtn').disabled = !this.checked
+                                "
+                            />
+                            <span
+                                ><strong>إخلاء مسؤولية وتعهد قانوني:</strong> أقر بصفتي صحافياً مسجلاً
+                                أن كل ما أنشره من أخبار أو تقارير أو وسائط يقع على عاتقي الشخصي
+                                والقانوني الكامل، ولا تتحمل منصة "بلا حصانة 404" أو إدارة "LEB-Book"
+                                أي مسؤولية جزائية أو مدنية في حال مخالفة القوانين أو نشر أخبار
+                                كاذبة.</span
+                            ></label
+                        >
+                    </div>
+                    <button type="submit" id="submitRegBtn" class="btn" disabled="disabled">
+                        إرسال طلب الاعتماد
+                    </button>
+                </form>
+            </div>
+        </div>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+        <script>
+            const firebaseConfig = {
+                apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+                authDomain: "belahasana404.firebaseapp.com",
+                projectId: "belahasana404",
+                storageBucket: "belahasana404.firebasestorage.app",
+                messagingSenderId: "94753126610",
+                appId: "1:94753126610:web:01464959716de83989950b",
+                measurementId: "G-VKB3R3QDH2",
+            };
+            firebase.initializeApp(firebaseConfig);
+            const auth = firebase.auth(),
+                db = firebase.firestore();
+            db.settings({
+                experimentalForceLongPolling: !0,
+                merge: !0,
+            });
+            let currentJournalist = null;
+
+            function esc(e) {
+                return String(e ?? "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function safeLink(e) {
+                try {
+                    const t = new URL(e);
+                    return "http:" === t.protocol || "https:" === t.protocol ? e : "#";
+                } catch {
+                    return "#";
+                }
+            }
+
+            function isValidHttpUrl(e) {
+                try {
+                    const t = new URL(e);
+                    return "http:" === t.protocol || "https:" === t.protocol;
+                } catch {
+                    return !1;
+                }
+            }
+            async function fetchWithTimeout(e, t = 8e3) {
+                const n = new AbortController(),
+                    r = setTimeout(() => n.abort(), t);
+                try {
+                    return await fetch(e, {
+                        signal: n.signal,
+                    });
+                } finally {
+                    clearTimeout(r);
+                }
+            }
+
+            function loginGoogle() {
+                const e = new firebase.auth.GoogleAuthProvider();
+                auth.signInWithPopup(e).catch((e) => alert("تعذر تسجيل الدخول: " + e.message));
+            }
+            async function registerJournalist(e) {
+                e.preventDefault();
+                const t = auth.currentUser;
+                if (!t) return alert("يرجى تسجيل الدخول أولاً");
+                const n = document.getElementById("jName").value.trim(),
+                    r = document.getElementById("jPressId").value.trim(),
+                    o = document.getElementById("jPhoto").value.trim();
+                if (!n || !r || !o) return alert("أكمل جميع الحقول");
+                if (!isValidHttpUrl(o)) return alert("رابط الصورة غير صالح");
+                try {
+                    (await db.collection("journalists").doc(t.uid).set({
+                        uid: t.uid,
+                        email: t.email,
+                        name: n,
+                        pressId: r,
+                        photo: o,
+                        status: "pending",
+                        agreedToTerms: !0,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    }),
+                        alert(
+                            "تم إرسال طلبك بنجاح! سيتم تفعيل حسابك بعد مراجعة الرقم الصحافي من قبل الإدارة.",
+                        ),
+                        closeModal("regModal"));
+                } catch (e) {
+                    (console.error("registerJournalist:", e),
+                        alert("تعذر إرسال الطلب: " + e.message));
+                }
+            }
+            async function publishReport() {
+                if (!currentJournalist || "active" !== currentJournalist.status)
+                    return alert("غير مصرح لك بالنشر.");
+                const e = document.getElementById("reportTitle").value.trim(),
+                    t = document.getElementById("reportContent").value.trim(),
+                    n = document.getElementById("reportImage").value.trim();
+                if (!e || !t) return alert("يرجى إدخال العنوان والمحتوى");
+                if (n && !isValidHttpUrl(n)) return alert("رابط الصورة غير صالح");
+                try {
+                    (await db.collection("news_reports").add({
+                        title: e,
+                        image: n,
+                        content: t,
+                        isBreaking: document.getElementById("reportIsBreaking").checked,
+                        authorUid: auth.currentUser.uid,
+                        authorName: currentJournalist.name,
+                        authorPhoto: currentJournalist.photo,
+                        pressId: currentJournalist.pressId,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    }),
+                        (document.getElementById("reportTitle").value = ""),
+                        (document.getElementById("reportContent").value = ""),
+                        (document.getElementById("reportImage").value = ""),
+                        (document.getElementById("reportIsBreaking").checked = !1),
+                        alert("تم نشر التقرير بنجاح"));
+                } catch (e) {
+                    (console.error("publishReport:", e), alert("تعذر النشر: " + e.message));
+                }
+            }
+
+            /* ============================================================
+               إدارة مشغّلات الفيديو والبث المباشر (HLS + تقسيم الشاشة)
+               ============================================================ */
+
+            // ✅ مصفوفة تدمير شاملة بدل currentHls المفرد
+            const activeHlsInstances = [];
+            let currentGeneration = 0;
+
+            function destroyAllHlsInstances() {
+                while (activeHlsInstances.length > 0) {
+                    const hls = activeHlsInstances.pop();
+                    try {
+                        hls.destroy();
+                    } catch (err) {
+                        console.warn("[HLS] destroy failed:", err);
+                    }
+                }
+            }
+
+            // 🔹 ضع رابط البروكسي هنا إن وُجد (وإلا اتركه فارغاً)
+            const PROXY_BASE = "";
+
+            /* إنشاء مشغّل واحد (YouTube / HLS / MP4) داخل عنصر */
+            function createStreamPlayer(container, streamUrl, options = {}) {
+                const {
+                    muted = false,
+                    autoplay = true,
+                    generation = currentGeneration,
+                } = options;
+
+                const r = safeLink(streamUrl);
+                if (r === "#") {
+                    container.innerHTML =
+                        '<p style="text-align:center; padding-top:20%; color:#888;">رابط غير صالح</p>';
+                    return;
+                }
+
+                // 1) يوتيوب
+                const yt = r.match(
+                    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+                );
+                if (yt && yt[1]) {
+                    const muteParam = muted ? "&mute=1" : "";
+                    container.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0&autoplay=${
+                        autoplay ? 1 : 0
+                    }${muteParam}"
+                        allowfullscreen allow="autoplay; encrypted-media"
+                        style="width:100%;height:100%;border:0;"></iframe>`;
+                    return;
+                }
+
+                // 2) بث HLS (.m3u8)
+                if (r.includes(".m3u8")) {
+                    let streamUrlFinal = r;
+                    if (PROXY_BASE) {
+                        try {
+                            const u = new URL(r);
+                            streamUrlFinal = PROXY_BASE + u.pathname + u.search;
+                        } catch (_) {
+                            streamUrlFinal = PROXY_BASE + "/" + r;
+                        }
+                    }
+
+                    const videoId =
+                        "hlsVideo_" + Math.random().toString(36).slice(2);
+                    container.innerHTML = `<video id="${videoId}" controls playsinline ${
+                        autoplay ? "autoplay" : ""
+                    } ${muted ? "muted" : ""}
+                        referrerpolicy="no-referrer"
+                        style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
+                    const videoEl = document.getElementById(videoId);
+
+                    if (typeof Hls !== "undefined" && Hls.isSupported()) {
+                        const hls = new Hls({
+                            startLevel: -1,
+                            capLevelToPlayerSize: true,
+                            maxBufferLength: 30,
+                            maxMaxBufferLength: 60,
+                            xhrSetup: (xhr) => {
+                                xhr.withCredentials = false;
+                            },
+                        });
+                        activeHlsInstances.push(hls);
+                        hls.loadSource(streamUrlFinal);
+                        hls.attachMedia(videoEl);
+                        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                            if (generation !== currentGeneration) return;
+                            videoEl.play().catch(() => {});
+                        });
+                        hls.on(Hls.Events.ERROR, (event, data) => {
+                            if (generation !== currentGeneration) return;
+                            if (!data.fatal) return;
+                            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                                try {
+                                    hls.recoverMediaError();
+                                } catch (e) {}
+                                return;
+                            }
+                            container.innerHTML =
+                                '<p style="text-align:center;padding-top:20%;color:#c00;">' +
+                                (PROXY_BASE
+                                    ? "تعذّر الاتصال بالبث عبر البروكسي"
+                                    : "البث محجوب بسبب CORS. يلزم إعداد بروكسي.") +
+                                "</p>";
+                        });
+                    } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+                        videoEl.src = streamUrlFinal;
+                        videoEl.addEventListener("error", () => {
+                            container.innerHTML =
+                                '<p style="text-align:center;padding-top:20%;color:#c00;">تعذّر تشغيل البث المباشر</p>';
+                        });
+                    } else {
+                        container.innerHTML =
+                            '<p style="text-align:center;padding-top:20%;color:#c00;">المتصفح لا يدعم البث المباشر</p>';
+                    }
+                    return;
+                }
+
+                // 3) روابط Cloudinary المحسّنة
+                let finalUrl = r;
+                if (
+                    r.includes("cloudinary.com") &&
+                    r.includes("/upload/") &&
+                    !r.includes("q_auto")
+                ) {
+                    finalUrl = r.replace("/upload/", "/upload/q_auto,f_auto,w_1280/");
+                }
+
+                // 4) فيديو عادي
+                container.innerHTML = `<video src="${esc(finalUrl)}" controls playsinline ${
+                    autoplay ? "autoplay" : ""
+                } ${muted ? "muted" : ""} preload="metadata"
+                    style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
+            }
+
+            /* التشغيل الرئيسي — يقبل كائن الفيديو كاملاً */
+            function playVideo(videoData) {
+                window.currentPlayingVideoData = videoData;
+                if (window.isAdhanPlaying) return;
+        
+                const n = document.getElementById("mainVideoPlayer");
+                document.getElementById("currentVideoTitle").textContent =
+                    videoData.title || "";
+
+                // 1) نظّف كل المشغّلات السابقة فوراً
+                destroyAllHlsInstances();
+                const myGen = ++currentGeneration;
+
+                // 2) وضع الشاشة المقسمة (2-4 قنوات)
+                if (
+                    videoData.isSplit &&
+                    Array.isArray(videoData.streams) &&
+                    videoData.streams.length >= 2
+                ) {
+                    const streams = videoData.streams.slice(0, 4);
+                    const gridClass = streams.length === 2 ? "grid-2" : "grid-4";
+
+                    n.innerHTML = `<div class="split-screen ${gridClass}">${streams
+                        .map(
+                            (s, i) => `
+                        <div class="split-cell" data-stream-index="${i}">
+                            <div class="split-media"></div>
+                            <div class="split-label">${esc(
+                                s.title || "قناة " + (i + 1),
+                            )}</div>
+                        </div>`,
+                        )
+                        .join("")}</div>`;
+
+                    streams.forEach((s, i) => {
+                        const cell = n.querySelector(
+                            `.split-cell[data-stream-index="${i}"] .split-media`,
+                        );
+                        if (!cell) return;
+                        createStreamPlayer(cell, s.url, {
+                            muted: i > 0, // القناة الرئيسية فقط بالصوت
+                            autoplay: true,
+                            generation: myGen,
+                        });
+                    });
+                    return;
+                }
+
+                // 3) وضع الفيديو الواحد (السلوك القديم)
+                createStreamPlayer(n, videoData.videoUrl, {
+                    muted: false,
+                    autoplay: true,
+                    generation: myGen,
+                });
+            }
+
+            async function fetchSourceItems(e) {
+                try {
+                    const t = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(e)}`,
+                        n = await fetchWithTimeout(t, 1e4);
+                    if (n.ok) {
+                        const t = await n.json();
+                        if ("ok" === t.status && Array.isArray(t.items) && t.items.length > 0)
+                            return t.items.slice(0, 5).map((e) => ({
+                                title: e.title || "بدون عنوان",
+                                link: safeLink(e.link),
+                            }));
+                        console.warn("rss2json error:", t.message || t.status, "for", e);
+                    } else console.warn("rss2json HTTP", n.status, "for", e);
+                } catch (t) {
+                    console.warn("rss2json failed:", t.message, "for", e);
+                }
+                try {
+                    const t = `https://corsproxy.io/?url=${encodeURIComponent(e)}`,
+                        n = await fetchWithTimeout(t, 1e4);
+                    if (!n.ok) throw new Error(`Proxy HTTP ${n.status}`);
+                    const r = await n.text(),
+                        o = new DOMParser().parseFromString(r, "application/xml");
+                    if (o.querySelector("parsererror")) throw new Error("XML parse error");
+                    const a = Array.from(o.querySelectorAll("item, entry")).slice(0, 5);
+                    if (0 === a.length) throw new Error("لم يتم العثور على أخبار في الرابط");
+                    return a.map((e) => {
+                        const t =
+                                e.querySelector("title")?.textContent?.trim() ||
+                                "بدون عنوان",
+                            n =
+                                e.querySelector('link[rel="alternate"]') ||
+                                e.querySelector("link");
+                        return {
+                            title: t,
+                            link: safeLink(
+                                n?.getAttribute("href") || n?.textContent?.trim() || "#",
+                            ),
+                        };
+                    });
+                } catch (t) {
+                    throw (
+                        console.warn("corsproxy failed:", t.message, "for", e), t
+                    );
+                }
+            }
+
+            async function loadRSSFeeds() {
+                const e = document.getElementById("rssFeed");
+                let t;
+                e.innerHTML =
+                    '<p style="color:var(--text-muted);">جاري جلب الأخبار العالمية...</p>';
+                try {
+                    t = await db.collection("rss_sources").where("isActive", "==", !0).get();
+                } catch (t) {
+                    return (
+                        console.error("rss_sources fetch:", t),
+                        void (e.innerHTML =
+                            '<p style="color:var(--text-muted);">تعذر تحميل المصادر: ' +
+                            esc(t.message) +
+                            "</p>")
+                    );
+                }
+                if (t.empty)
+                    return void (e.innerHTML =
+                        '<p style="color:var(--text-muted);">لا توجد مصادر RSS مفعلة حالياً. أضف مصدراً من لوحة الإدارة.</p>');
+                const n = await Promise.allSettled(
+                    t.docs.map(async (e) => {
+                        const t = e.data(),
+                            n = t.url?.trim();
+                        if (!n) throw new Error("Missing URL");
+                        return {
+                            source: t,
+                            items: await fetchSourceItems(n),
+                        };
+                    }),
+                );
+                let r = "",
+                    o = 0;
+                (n.forEach((e) => {
+                    if ("fulfilled" !== e.status) return void o++;
+                    const { source: t, items: n } = e.value;
+                    n.forEach((e) => {
+                        r += `            <div class="rss-item">              <span class="rss-source">${esc(t.name)}</span>              <a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>            </div>`;
+                    });
+                }),
+                    (e.innerHTML =
+                        r ||
+                        `<p style="color:var(--text-muted);">تعذر تحميل الأخبار من ${o} مصدر. تحقق من صحة روابط RSS في لوحة الإدارة، أو من اتصالك بالإنترنت.</p>`));
+            }
+
+         function openModal(e) {
+    document.getElementById(e).style.display = "flex";
+}
+
+function closeModal(e) {
+    document.getElementById(e).style.display = "none";
+}
+
+function getVideoThumbnail(r) {
+    if (r.thumbnail) return safeLink(r.thumbnail);
+
+    const url = (r.isSplit && Array.isArray(r.streams) && r.streams[0])
+        ? (r.streams[0].url || r.streams[0].src || r.streams[0])
+        : (r.url || r.videoUrl || r.link || r.src || r.streamUrl || "");
+
+    if (!url || typeof url !== "string") return "";
+
+    // 1. استخراج صورة مصغرة لروابط يوتيوب (الرابط الصحيح من سيرفر صور يوتيوب)
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch && ytMatch[1]) {
+        return `https://ytimg.com{ytMatch[1]}/mqdefault.jpg`;
+    }
+
+    // 2. استخراج صورة مصغرة لروابط Cloudinary
+    if (url.includes("cloudinary.com") && url.includes("/video/upload/")) {
+        return url
+            .replace("/video/upload/", "/video/upload/so_1,w_400,c_fill/")
+            .replace(/\.(mp4|webm|mov|m3u8)(\?.*)?$/i, ".jpg");
+    }
+
+    return "";
+}
+
+
+(auth.onAuthStateChanged(async (e) => {
+    const t = document.getElementById("authNotice");
+    if (e) {
+        t.textContent = `مسجل كـ: ${e.email}`;
+        try {
+            const t = await db.collection("journalists").doc(e.uid).get();
+            if (t.exists) {
+                const e = t.data();
+                "active" === e.status
+                    ? ((currentJournalist = e),
+                      (document.getElementById("publishSection").style.display =
+                          "block"),
+                      (document.getElementById("openRegModalBtn").textContent =
+                          `مرحباً، ${e.name} (مفعل)`))
+                    : "pending" === e.status
+                      ? (document.getElementById("openRegModalBtn").textContent =
+                            "طلبك قيد المراجعة")
+                      : "disabled" === e.status &&
+                        ((document.getElementById("openRegModalBtn").textContent =
+                            "تم إيقاف صلاحية النشر"),
+                        (document.getElementById("openRegModalBtn").style.background =
+                            "#555"));
+            }
+        } catch (e) {
+            console.error("auth check:", e);
+        }
+    } else
+        t.innerHTML =
+            'يجب تسجيل الدخول بحساب جوجل أولاً لتقديم طلب صحافي: <button type="button" onclick="loginGoogle()" style="padding:4px 10px; margin-top:5px;">تسجيل الدخول عبر Google</button>';
+}),
+    db
+        .collection("news_reports")
+        .orderBy("createdAt", "desc")
+        .limit(20)
+        .onSnapshot(
+            (e) => {
+                const t = document.getElementById("reportsFeed"),
+                    n = document.getElementById("breakingTicker"),
+                    r = [];
+                ((t.innerHTML = e.docs
+                    .map((e) => {
+                        const t = e.data();
+                        t.isBreaking && r.push(`🔴 ${t.title} (${t.authorName})`);
+                        const n = safeLink(t.authorPhoto || ""),
+                            o = safeLink(t.image || "");
+                        return `            <article class="card">              <div class="journalist-badge">                ${"#" !== n ? `<img src="${esc(n)}" alt="صورة الصحافي">` : ""}                <div>                  <strong>${esc(t.authorName)}</strong>                  <span class="press-id">بطاقة رقم: ${esc(t.pressId)}</span>                </div>              </div>              <h3 style="margin-bottom:8px;">${esc(t.title)}</h3>              ${"#" !== o ? `<img src="${esc(o)}" class="report-img" alt="صورة الخبر">` : ""}              <p style="color:#c9d1d9; white-space:pre-line;">${esc(t.content)}</p>              <small style="color:var(--text-muted); display:block; margin-top:10px;">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>            </article>`;
+                    })
+                    .join("")),
+                    (n.textContent = r.length
+                        ? r.join("   ***   ")
+                        : "لا توجد أخبار عاجلة حالياً"));
+            },
+            (e) => console.error("news_reports listener:", e),
+        ),
+    db
+        .collection("news_videos")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(
+            (e) => {
+                const t = document.getElementById("videoPlaylist");
+                t.innerHTML = "";
+                let n = !0;
+                e.forEach((e) => {
+                    const r = e.data();
+
+                    // ✅ مرّر الكائن كاملاً ليدعم وضع تقسيم الشاشة
+                    if (n) {
+                        playVideo(r);
+                        n = !1;
+                    }
+
+                    const isSplit =
+                        r.isSplit && Array.isArray(r.streams);
+                    const badge = isSplit
+                        ? `<span class="badge-split">مقسم (${r.streams.length})</span>`
+                        : "";
+                    const thumbUrl = getVideoThumbnail(r);
+
+                    const o = document.createElement("div");
+                    o.className = "video-item";
+                    o.innerHTML = `
+                        <div style="position:relative; background:#000; height:90px; display:flex; align-items:center; justify-content:center; border-radius:4px; overflow:hidden;">
+                            ${thumbUrl && thumbUrl !== "#" ? `<img src="${esc(thumbUrl)}" alt="" loading="lazy" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'">` : ""}
+                            <div style="position:absolute; inset:0; background:rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; color:var(--accent-red); font-weight:bold;">▶</div>
+                        </div>
+                        <h4>${badge}${esc(r.title)}</h4>`;
+                    o.onclick = () => playVideo(r);
+                    t.appendChild(o);
+                });
+            },
+            (e) => console.error("news_videos listener:", e),
+        ),
+    document.addEventListener("DOMContentLoaded", loadRSSFeeds));
+let timeOffset = 0;
+
+
+            async function syncBeirutTime() {
+                try {
+                    const res = await fetch("https://timeapi.io");
+                    if (!res.ok) throw new Error("HTTP error");
+                    const data = await res.json();
+                    const serverTime = new Date(data.dateTime).getTime();
+                    timeOffset = serverTime - Date.now();
+                } catch (e) {
+                    timeOffset = 0;
+                }
+            }
+
+            function updateHeaderDateTime() {
+                const e = new Date(Date.now() + timeOffset);
+                document.getElementById("day-name").textContent = new Intl.DateTimeFormat(
+                    "ar-LB",
+                    { weekday: "long" },
+                ).format(e);
+                const t = String(e.getDate()).padStart(2, "0"),
+                    n = String(e.getMonth() + 1).padStart(2, "0"),
+                    r = e.getFullYear();
+                ((document.getElementById("gregorian-date").textContent = `${t}/${n}/${r}`),
+                    (document.getElementById("hijri-date").textContent = new Intl.DateTimeFormat(
+                        "ar-SA-u-ca-islamic",
+                        {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                        },
+                    )
+                        .format(e)
+                        .replace("هـ", "")
+                        .trim()));
+                const o = e
+                    .toLocaleTimeString("en-US", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                        hour12: !0,
+                    })
+                    .replace("AM", "ص")
+                    .replace("PM", "م");
+                document.getElementById("live-time").textContent = o;
+            }
+            (syncBeirutTime().then(updateHeaderDateTime),
+                updateHeaderDateTime(),
+                setInterval(updateHeaderDateTime, 1e3));
+
+            // ✅ تنظيف الذاكرة عند مغادرة الصفحة
+            window.addEventListener("beforeunload", destroyAllHlsInstances);
+        </script>
+        <div id="google_translate_element"></div>
+        <script>
+            const rtlLangs = [
+                "ar",
+                "he",
+                "iw",
+                "fa",
+                "ur",
+                "ps",
+                "sd",
+                "ug",
+                "yi",
+                "ckb",
+                "dv",
+            ];
+            let googleSelectElement = null;
+
+            function getSavedLanguage() {
+                const e = document.cookie.match(/(?:^|;\s*)googtrans=\/ar\/([^;]+)/);
+                return e ? e[1] : "ar";
+            }
+            const initialLang = getSavedLanguage();
+
+            function googleTranslateElementInit() {
+                new google.translate.TranslateElement(
+                    {
+                        pageLanguage: "ar",
+                        autoDisplay: !1,
+                    },
+                    "google_translate_element",
+                );
+                const e = setInterval(() => {
+                    const t = document.querySelector("select.goog-te-combo");
+                    t &&
+                        t.options.length > 1 &&
+                        (clearInterval(e),
+                        (googleSelectElement = t),
+                        populateCustomSelect(t));
+                }, 200);
+            }
+
+            function populateCustomSelect(e) {
+                const t = document.getElementById("custom-lang-select");
+                if (!t) return;
+                Array.from(e.options).forEach((e) => {
+                    if (e.value && "ar" !== e.value) {
+                        const n = document.createElement("option");
+                        ((n.value = e.value),
+                            (n.textContent = e.textContent),
+                            t.appendChild(n));
+                    }
+                });
+                const n = getSavedLanguage();
+                ((t.value = n),
+                    (document.documentElement.dir = rtlLangs.includes(n) ? "rtl" : "ltr"));
+            }
+
+            function changeLanguage(e) {
+                if (
+                    ((document.documentElement.dir = rtlLangs.includes(e) ? "rtl" : "ltr"),
+                    "ar" === e)
+                ) {
+                    const e = location.hostname,
+                        t = e.split(".").slice(-2).join(".");
+                    return (
+                        [
+                            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${t};`,
+                        ].forEach((e) => (document.cookie = e)),
+                        void location.reload()
+                    );
+                }
+                googleSelectElement &&
+                    ((googleSelectElement.value = e),
+                    googleSelectElement.dispatchEvent(
+                        new Event("change", {
+                            bubbles: !0,
+                        }),
+                    ));
+            }
+            ((document.documentElement.dir = rtlLangs.includes(initialLang) ? "rtl" : "ltr"),
+                (function () {
+                    const e = document.createElement("script");
+                    ((e.src =
+                        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"),
+                        (e.async = !0),
+                        document.body.appendChild(e));
+                })(),
+                (function () {
+                    const e = document.getElementById("notifList"),
+                        t = document.getElementById("notifBadge"),
+                        n = document.getElementById("bellBtn"),
+                        o = document.getElementById("notificationsDropdown");
+                    if (!n || !o) return;
+                    let a = 0,
+                        c = !0;
+                    const l = new Audio("https://mixkit.co");
+                    (db
+                        .collection("news_reports")
+                        .orderBy("createdAt", "desc")
+                        .limit(10)
+                        .onSnapshot(
+                            function (n) {
+                                (n.docChanges().forEach(function (n) {
+                                    if ("added" === n.type) {
+                                        const o = n.doc.data(),
+                                            i = n.doc.id;
+                                        let s = "الآن";
+                                        o.createdAt &&
+                                            "function" == typeof o.createdAt.toDate &&
+                                            (s = o.createdAt.toDate().toLocaleTimeString("ar-LB", {
+                                                hour: "2-digit",
+                                                minute: "2-digit",
+                                            }));
+                                        const r = o.isBreaking
+                                                ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>'
+                                                : "",
+                                            d = `                      <div class="eachNotificationHolder" id="notif-${i}">                          <a class="openInNewTab" href="#report-${i}">                              <div class="imageHolder">                                  <img src="${o.image || "https://placeholder.com"}" alt="صورة الخبر" />                              </div>                              <div class="descriptionHolder">                                  <div class="innerDescriptionHolder">                                      <h4>${r}${o.title || "تقرير صحافي جديد"}</h4>                                      <span class="time">${o.authorName ? o.authorName + " • " : ""}${s}</span>                                  </div>                              </div>                          </a>                      </div>                  `;
+                                        c
+                                            ? e.insertAdjacentHTML("beforeend", d)
+                                            : (e.insertAdjacentHTML("afterbegin", d),
+                                              a++,
+                                              (t.textContent = a),
+                                              (t.style.display = "inline-block"),
+                                              l.play().catch(function () {}));
+                                    }
+                                }),
+                                    (c = !1));
+                            },
+                            function (e) {
+                                console.error("خطأ في جلب الإشعارات:", e);
+                            },
+                        ),
+                        n.addEventListener("click", function (e) {
+                            (e.preventDefault(), e.stopPropagation());
+                            const n =
+                                "none" === o.style.display || "" === o.style.display;
+                            ((o.style.display = n ? "block" : "none"),
+                                n && ((a = 0), (t.style.display = "none")));
+                        }),
+                        document.addEventListener("click", function (e) {
+                            n.contains(e.target) ||
+                                o.contains(e.target) ||
+                                (o.style.display = "none");
+                        }));
+                })(),
+                document.addEventListener("DOMContentLoaded", function () {
+                    const e = document.getElementById("prayer-dropdown-btn"),
+                        t = document.getElementById("prayer-dropdown-menu"),
+                        n = document.getElementById("prayer-iframe");
+                    (e.addEventListener("click", function (e) {
+                        (e.stopPropagation(),
+                            n.src || (n.src = n.dataset.src),
+                            t.classList.toggle("show"));
+                    }),
+                        document.addEventListener("click", function (n) {
+                            t.contains(n.target) ||
+                                n.target === e ||
+                                t.classList.remove("show");
+                        }));
+                }));
+        //****************قسم الاذان *********//
+            // ========================================================
+// نظام الأذان التلفزيوني التلقائي (عالمي + متجاوب + شريط سفلي)
+// ========================================================
+window.scheduledRules = [];
+window.isAdhanPlaying = false;
+let savedOriginalTitle = "";
+
+// 1. جلب جداول الأذان الفعالة من Firestore
+db.collection("scheduled_adhans")
+  .where("isActive", "==", true)
+  .onSnapshot((snapshot) => {
+      window.scheduledRules = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      checkAdhanSchedules();
+  });
+
+// 2. التقاط موقع الزائر تلقائياً عبر IP (في الخلفية دون إزعاج)
+let autoDetectedCoords = JSON.parse(localStorage.getItem("auto_ip_coords") || "null");
+(async function detectVisitorLocationByIP() {
+    if (sessionStorage.getItem("ip_checked")) return;
+    sessionStorage.setItem("ip_checked", "true");
+    try {
+        const res = await fetch("https://ipapi.co");
+        if (res.ok) {
+            const data = await res.json();
+            if (data.latitude && data.longitude) {
+                autoDetectedCoords = { lat: data.latitude, lng: data.longitude, city: data.city };
+                localStorage.setItem("auto_ip_coords", JSON.stringify(autoDetectedCoords));
+            }
+        }
+    } catch (e) {}
+})();
+
+// 3. محرك حساب المواقيت العالمي (يتكيف مع المنطقة الزمنية لأي دولة)
+const QuickPrayerEngine = {
+    calculate(date, lat, lng, method) {
+        const dtr = d => d * Math.PI / 180, rtd = r => r * 180 / Math.PI;
+        const sin = d => Math.sin(dtr(d)), cos = d => Math.cos(dtr(d)), tan = d => Math.tan(dtr(d));
+        const fixAngle = a => a - 360 * Math.floor(a / 360);
+        const fixHour = a => a - 24 * Math.floor(a / 24);
+
+        let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+        if (m <= 2) { y -= 1; m += 12; }
+        const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+        const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+
+        const D = jd - 2451545.0;
+        const g = fixAngle(357.529 + 0.98560028 * D);
+        const q = fixAngle(280.459 + 0.98564736 * D);
+        const L = fixAngle(q + 1.915 * sin(g) + 0.020 * sin(2 * g));
+        const e = 23.439 - 0.00000036 * D;
+        const RA = rtd(Math.atan2(cos(e) * sin(L), cos(L))) / 15;
+        const decl = rtd(Math.asin(sin(e) * sin(L)));
+
+        // حساب معادلة الزمن بدقة بدون قفزة 12 ساعة
+        let eqt = (q / 15) - fixHour(RA);
+        if (eqt > 12) eqt -= 24;
+        if (eqt < -12) eqt += 24;
+
+        // حساب فرق التوقيت المحلي للمنطقة
+        const isLebanon = (lat >= 33.0 && lat <= 34.7 && lng >= 35.0 && lng <= 36.7);
+        const targetTZ = isLebanon ? "Asia/Beirut" : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Beirut");
+        const str = date.toLocaleString("en-US", { timeZone: targetTZ, timeZoneName: "shortOffset" });
+        const match = str.match(/GMT([+-]\d+)(?::(\d+))?/);
+        const tz = !match ? (-date.getTimezoneOffset() / 60) : parseInt(match[1], 10) + (match[2] ? parseInt(match[2], 10) / 60 : 0);
+
+        // وقت الظهر الدقيق
+        const dhuhr = 12 + tz - (lng / 15) - eqt;
+
+        const sunTime = (ang, ccw) => {
+            const v = (-sin(ang) - sin(decl) * sin(lat)) / (cos(decl) * cos(lat));
+            if (v < -1 || v > 1) return NaN;
+            const t = (1 / 15) * rtd(Math.acos(v));
+            return dhuhr + (ccw ? -t : t);
+        };
+
+        const fmt = h => {
+            if (isNaN(h)) return "--:--";
+            h = fixHour(h + 0.5 / 60);
+            return String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.floor((h % 1) * 60)).padStart(2, "0");
+        };
+
+        const isShia = method === "shia";
+        const asrAng = -rtd(Math.atan(1 / (1 + tan(Math.abs(lat - decl)))));
+
+        return {
+            fajr: fmt(sunTime(isShia ? 16 : 18, true)),
+            dhuhr: fmt(dhuhr),
+            asr: fmt(sunTime(asrAng, false)),
+            maghrib: fmt(sunTime(isShia ? 4 : 0.833, false)),
+            isha: fmt(sunTime(isShia ? 14 : 17, false))
+        };
+    }
+};
+
+// 4. جلب المواقيت واسم المنطقة للعرض في الشريط السفلي
+function getCurrentPrayerTimes() {
+    // 1. الأولوية الأولى: الأوقات المحسوبة والمحفوظة من صفحة المواقيت لهذا اليوم
+    const synced = JSON.parse(localStorage.getItem("synced_prayer_times") || "null");
+    if (synced && synced.date === new Date().toDateString() && synced.times) {
+        return synced.times;
+    }
+
+    // 2. الأولوية الثانية: الحساب الفلكي التلقائي للزائر حسب GPS أو المدينة أو IP
+    const cities = {
+        beirut: { lat: 33.8938, lng: 35.5018 }, zahle: { lat: 33.8463, lng: 35.9020 },
+        baalbek: { lat: 34.0047, lng: 36.2110 }, hermel: { lat: 34.3956, lng: 36.3847 },
+        tripoli: { lat: 34.4367, lng: 35.8497 }, saida: { lat: 33.5571, lng: 35.3729 },
+        tyre: { lat: 33.2705, lng: 35.2038 }, nabatieh: { lat: 33.3772, lng: 35.4836 }
+    };
+    const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
+    const savedCityKey = localStorage.getItem("prayer_city");
+    const savedMethod = localStorage.getItem("prayer_method") || "sunni";
+
+    let coords = cities.beirut;
+    if (savedGps && savedGps.lat) coords = savedGps;
+    else if (savedCityKey && cities[savedCityKey]) coords = cities[savedCityKey];
+    else if (autoDetectedCoords && autoDetectedCoords.lat) coords = autoDetectedCoords;
+
+    return QuickPrayerEngine.calculate(new Date(), coords.lat, coords.lng, savedMethod);
+}
+
+
+function getDetectedLocationName() {
+    const cityNamesAr = {
+        beirut: "بيروت", zahle: "زحلة والبقاع", baalbek: "بعلبك", hermel: "الهرمل",
+        tripoli: "طرابلس", saida: "صيدا", tyre: "صور", nabatieh: "النبطية"
+    };
+    const savedGps = JSON.parse(localStorage.getItem("prayer_custom_coords") || "null");
+    if (savedGps && savedGps.lat) return "موقعك الجغرافي (GPS)";
+    const savedCityKey = localStorage.getItem("prayer_city");
+    if (savedCityKey && cityNamesAr[savedCityKey]) return cityNamesAr[savedCityKey];
+    if (autoDetectedCoords && autoDetectedCoords.city) return autoDetectedCoords.city;
+    return "بيروت";
+}
+
+// 5. دالة المراقبة والتشغيل التلفزيوني
+window.checkAdhanSchedules = function() {
+    if (!window.scheduledRules.length) return;
+    const mainPlayer = document.getElementById("mainVideoPlayer");
+    if (!mainPlayer) return;
+
+    const now = new Date();
+    const currentSecondsTotal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+    const calculatedTimes = getCurrentPrayerTimes();
+
+    let activeAdhan = null;
+    for (const rule of window.scheduledRules) {
+        const startTimeStr = rule.customTime || calculatedTimes[rule.prayerKey];
+        if (!startTimeStr || startTimeStr === "--:--" || !startTimeStr.includes(":")) continue;
+
+        const [h, m] = startTimeStr.split(":").map(Number);
+        const extraSeconds = Number(rule.offsetSeconds) || 0;
+        const startSecondsTotal = (h * 3600) + (m * 60) + extraSeconds;
+        const endSecondsTotal = startSecondsTotal + ((Number(rule.durationMinutes) || 2) * 60);
+
+        if (currentSecondsTotal >= startSecondsTotal && currentSecondsTotal < endSecondsTotal) {
+            activeAdhan = rule;
+            break;
+        }
+    }
+
+    if (activeAdhan) {
+        if (mainPlayer.dataset.adhanId !== activeAdhan.id) {
+            window.isAdhanPlaying = true;
+            mainPlayer.dataset.adhanId = activeAdhan.id;
+
+            if (typeof destroyAllHlsInstances === "function") destroyAllHlsInstances();
+
+            const titleEl = document.getElementById("currentVideoTitle");
+            if (titleEl) {
+                savedOriginalTitle = titleEl.textContent;
+                titleEl.textContent = activeAdhan.title || "حان الآن موعد الأذان";
+            }
+
+            let mediaElementHTML = "";
+            if (activeAdhan.videoUrl.includes("player.cloudinary.com")) {
+                const sep = activeAdhan.videoUrl.includes("?") ? "&" : "?";
+                mediaElementHTML = `<iframe src="${activeAdhan.videoUrl}${sep}autoplay=true" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%; height:100%; border:none; display:block;"></iframe>`;
+            } else {
+                mediaElementHTML = `<video src="${activeAdhan.videoUrl}" autoplay playsinline style="width:100%; height:100%; object-fit:contain; display:block;" onended="restoreOriginalStream()"></video>`;
+            }
+
+            const locationName = getDetectedLocationName();
+            const methodLabel = (localStorage.getItem("prayer_method") === "shia") ? "توقيت الشيعة" : "توقيت السنة";
+
+         mainPlayer.style.position = "relative";
+
+mainPlayer.innerHTML = `
+    ${mediaElementHTML}
+    <div style="position:absolute; bottom:0; left:0; right:0; z-index:20; background:linear-gradient(90deg, rgba(15,23,42,0.92) 0%, rgba(30,41,59,0.92) 100%); color:#f8fafc; padding:7px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; border-top:2px solid #d97706; pointer-events:none;">
+        <span style="font-weight:bold; color:#fbbf24;">🕌 ${activeAdhan.title || "حان الآن موعد الأذان"}</span>
+        <span style="color:#e2e8f0;">📍 حسب التوقيت المحلي: <strong>${locationName}</strong> (${methodLabel})</span>
+    </div>
+`;
+        }
+    } else if (window.isAdhanPlaying) {
+        restoreOriginalStream();
+    }
+};
+
+window.restoreOriginalStream = function() {
+    const mainPlayer = document.getElementById("mainVideoPlayer");
+    if (!mainPlayer || !window.isAdhanPlaying) return;
+
+    delete mainPlayer.dataset.adhanId;
+    window.isAdhanPlaying = false;
+
+    if (window.currentPlayingVideoData && typeof playVideo === "function") {
+        playVideo(window.currentPlayingVideoData);
+    } else {
+        const titleEl = document.getElementById("currentVideoTitle");
+        if (titleEl && savedOriginalTitle) titleEl.textContent = savedOriginalTitle;
+        mainPlayer.innerHTML = "";
+    }
+};
+
+setInterval(window.checkAdhanSchedules, 1000);
+
+
+        </script>
+    </body>
+</html>
