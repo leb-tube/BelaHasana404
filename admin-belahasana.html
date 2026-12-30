@@ -411,14 +411,29 @@ async function saveGlobalAdhanUrl() {
 
     // ===== الإجراءات =====
     async function setJournalistStatus(uid, status) {
-      if (!["active", "disabled", "banned"].includes(status)) return;
-      try {
-        await db.collection("journalists").doc(uid).update({ status });
-      } catch (e) {
-        console.error("setJournalistStatus:", e);
-        alert("تعذر تحديث الحالة: " + e.message);
-      }
-    }
+  if (!["active", "disabled", "banned"].includes(status)) return;
+  try {
+    const journalistRef = db.collection("journalists").doc(uid);
+    const jSnap = await journalistRef.get();
+    const jData = jSnap.exists ? jSnap.data() : {};
+
+    // محاولة جلب أحدث صورة من جدول المستخدمين (users) كاحتياط
+    const userSnap = await db.collection("users").doc(uid).get();
+    const uData = userSnap.exists ? userSnap.data() : {};
+
+    // اختيار أول رابط صورة صالح متوفر
+    const validPhoto = uData.photoURL || uData.avatar || uData.photo || jData.photo || jData.photoURL || jData.avatar || "";
+
+    await journalistRef.update({
+      status,
+      ...(validPhoto && { photo: validPhoto, photoURL: validPhoto }) // حفظ الرابط في كلا الحقلين لضمان ظهوره
+    });
+  } catch (e) {
+    console.error("setJournalistStatus:", e);
+    alert("تعذر تحديث الحالة: " + e.message);
+  }
+}
+
 
     async function adminDeleteJournalist(uid, name) {
       if (!confirm(`هل تريد حذف الصحافي "${name || uid}" نهائياً؟
