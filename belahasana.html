@@ -1818,6 +1818,54 @@ let timeOffset = 0;
         },
         (err) => console.error("news_reports listener:", err)
     );
+document.addEventListener("click", function (e) {
+    const shareBtn = e.target.closest(".btn-share-news");
+    if (!shareBtn) return;
+
+    const newsId = shareBtn.dataset.shareId;
+    const title = shareBtn.dataset.shareTitle || "خبر عاجل";
+    const url = new URL(window.location.origin + window.location.pathname);
+    url.searchParams.set("news", newsId);
+    const shareUrl = url.toString();
+
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: `خبر عاجل عبر Y-TUBE: ${title}`,
+            url: shareUrl
+        }).catch(() => {});
+        return;
+    }
+
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl)
+            .then(() => alert("تم نسخ رابط الخبر! يمكنك لصقه ومشاركته الآن."))
+            .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
+    } else {
+        prompt("انسخ رابط الخبر:", shareUrl);
+    }
+});
+
+let sharedNewsScrolled = false;
+function scrollToSharedNews() {
+    if (sharedNewsScrolled) return;
+    const params = new URLSearchParams(window.location.search);
+    const newsId = params.get("news");
+    if (!newsId) return;
+
+    const targetCard = document.getElementById(`news-${newsId}`);
+    if (targetCard) {
+        sharedNewsScrolled = true;
+        setTimeout(() => {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            targetCard.style.outline = "3px solid #dc2626";
+            targetCard.style.transition = "outline 0.5s ease";
+            setTimeout(() => {
+                targetCard.style.outline = "none";
+            }, 4000);
+        }, 300);
+    }
+}
 
 
     n.addEventListener("click", function (ev) {
