@@ -1817,10 +1817,8 @@ let timeOffset = 0;
             }
         },
         (err) => console.error("news_reports listener:", err)
-    ),
-
-
-
+ );
+            // إغلاق دالة الإشعارات الأصلية بشكل سليم
     n.addEventListener("click", function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1837,7 +1835,11 @@ let timeOffset = 0;
             o.style.display = "none";
         }
     });
-})();
+})(); // <-- تأكد من وجود هذا القوس لإغلاق دالة الإشعارات
+
+// ==========================================
+// دوال الانتقال والمشاركة (خارج أي دالة مغلقة)
+// ==========================================
 window.goToNewsCard = function (e, newsId) {
     if (e) e.preventDefault();
     const dropdown = document.getElementById("notificationsDropdown");
@@ -1854,32 +1856,12 @@ window.goToNewsCard = function (e, newsId) {
     }
 };
 
-window.shareNews = function (newsId, title) {
-    const url = new URL(window.location.origin + window.location.pathname);
-    url.searchParams.set("news", newsId);
-    const shareUrl = url.toString();
-
-    if (navigator.share) {
-        navigator.share({
-            title: title || "خبر عاجل",
-            text: `خبر عاجل عبر Y-TUBE: ${title || ""}`,
-            url: shareUrl
-        }).catch(() => {});
-        return;
-    }
-
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl)
-            .then(() => alert("تم نسخ رابط الخبر بنجاح!"))
-            .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
-    } else {
-        prompt("انسخ رابط الخبر:", shareUrl);
-    }
-};
+// مستمع زر مشاركة الخبر
 document.addEventListener("click", function (e) {
     const shareBtn = e.target.closest(".btn-share-news");
     if (!shareBtn) return;
 
+    e.preventDefault();
     const newsId = shareBtn.dataset.shareId;
     const title = shareBtn.dataset.shareTitle || "خبر عاجل";
     const url = new URL(window.location.origin + window.location.pathname);
@@ -1904,6 +1886,7 @@ document.addEventListener("click", function (e) {
     }
 });
 
+// التمرير التلقائي عند فتح رابط مشترك
 let sharedNewsScrolled = false;
 function scrollToSharedNews() {
     if (sharedNewsScrolled) return;
@@ -1924,6 +1907,7 @@ function scrollToSharedNews() {
         }, 300);
     }
 }
+   
         //****************قسم الاذان *********//
             // ========================================================
 // نظام الأذان التلفزيوني التلقائي (عالمي + متجاوب + شريط سفلي)
