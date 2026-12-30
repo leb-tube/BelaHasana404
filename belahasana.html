@@ -1764,57 +1764,61 @@ let timeOffset = 0;
         c = !0;
     const l = new Audio("https://mixkit.co");
 
-    db.collection("news_reports")
-        .orderBy("createdAt", "desc")
-        .limit(10)
-        .onSnapshot(
-            function (snap) {
-                snap.docChanges().forEach(function (change) {
-                    if ("added" === change.type) {
-                        const data = change.doc.data(),
-                            docId = change.doc.id;
-                        let timeStr = "الآن";
-                        if (data.createdAt && "function" == typeof data.createdAt.toDate) {
-                            timeStr = data.createdAt.toDate().toLocaleTimeString("ar-LB", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                            });
-                        }
-                        const breakingBadge = data.isBreaking
-                            ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>'
-                            : "";
-                        const fallbackImg = "https://placehold.co";
-                        const notifHtml = `
-                            <div class="eachNotificationHolder" id="notif-${docId}">
-                                <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
-                                    <div class="imageHolder">
-                                        <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
-                                    </div>
-                                    <div class="descriptionHolder">
-                                        <div class="innerDescriptionHolder">
-                                            <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
-                                            <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>`;
-                        if (c) {
-                            e.insertAdjacentHTML("beforeend", notifHtml);
-                        } else {
-                            e.insertAdjacentHTML("afterbegin", notifHtml);
-                            a++;
-                            t.textContent = a;
-                            t.style.display = "inline-block";
-                            l.play().catch(function () {});
-                        }
+   db.collection("news_reports")
+    .orderBy("createdAt", "desc")
+    .limit(20)
+    .onSnapshot(
+        (snap) => {
+            const feed = document.getElementById("reportsFeed"),
+                ticker = document.getElementById("breakingTicker"),
+                breakingList = [];
+
+            if (!feed) return;
+
+            feed.innerHTML = snap.docs
+                .map((doc) => {
+                    const data = doc.data();
+                    if (data.isBreaking) {
+                        breakingList.push(`🔴 ${data.title} (${data.authorName})`);
                     }
-                });
-                c = !1;
-            },
-            function (err) {
-                console.error("خطأ في جلب الإشعارات:", err);
+                    const authorImg = safeLink(data.authorPhoto || ""),
+                        reportImg = safeLink(data.image || "");
+
+                    return `
+                    <article class="card" id="news-${esc(doc.id)}">
+                      <div class="journalist-badge">
+                        ${"#" !== authorImg ? `<img src="${esc(authorImg)}" alt="صورة الصحافي" onerror="this.style.display='none'">` : ""}
+                        <div>
+                          <strong>${esc(data.authorName)}</strong>
+                          <span class="press-id">بطاقة رقم: ${esc(data.pressId)}</span>
+                        </div>
+                      </div>
+                      <h3 style="margin-bottom:8px;">${esc(data.title)}</h3>
+                      ${"#" !== reportImg ? `<img src="${esc(reportImg)}" class="report-img" alt="صورة الخبر" onerror="this.style.display='none'">` : ""}
+                      <p style="color:#c9d1d9; white-space:pre-line;">${esc(data.content)}</p>
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:10px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                        <small style="color:var(--text-muted);">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>
+                        <button type="button" class="btn-share-news" data-share-id="${esc(doc.id)}" data-share-title="${esc(data.title || '')}" style="background:#dc2626; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+                          <i class="fas fa-share-alt"></i> مشاركة الخبر
+                        </button>
+                      </div>
+                    </article>`;
+                })
+                .join("");
+
+            if (ticker) {
+                ticker.textContent = breakingList.length
+                    ? breakingList.join("   ***   ")
+                    : "لا توجد أخبار عاجلة حالياً";
             }
-        );
+
+            if (typeof scrollToSharedNews === "function") {
+                scrollToSharedNews();
+            }
+        },
+        (err) => console.error("news_reports listener:", err)
+    );
+
 
     n.addEventListener("click", function (ev) {
         ev.preventDefault();
