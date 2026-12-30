@@ -887,6 +887,82 @@ height: clamp(24px, 3vw, 42px);
     display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
     color:var(--ink); font-size:clamp(30px,4.2vw,54px); line-height:1;
   }
+/* حاوية تذييل بطاقة الخبر (الملاحظة + زر المشاركة) */
+.card-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* زر مشاركة الخبر */
+.btn-share-news {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    user-select: none;
+}
+
+/* تأثير التمرير بالماوس (Hover) */
+.btn-share-news:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+}
+
+/* تأثير الضغط الفعلي (Active) */
+.btn-share-news:active {
+    transform: translateY(0) scale(0.96);
+    box-shadow: 0 1px 4px rgba(220, 38, 38, 0.3);
+}
+
+/* أيقونة المشاركة داخل الزر */
+.btn-share-news i,
+.btn-share-news svg {
+    font-size: 14px;
+    transition: transform 0.25s ease;
+}
+
+.btn-share-news:hover i,
+.btn-share-news:hover svg {
+    transform: rotate(-12deg) scale(1.1);
+}
+
+/* حالة تمييز بطاقة الخبر عند فتحها عبر رابط مشاركة أو إشعار */
+.card.highlighted-news {
+    outline: 2px solid #dc2626;
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.35);
+    transition: outline 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* توافق شاشات الهواتف الصغيرة */
+@media (max-width: 576px) {
+    .card-footer-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .btn-share-news {
+        width: 100%;
+        padding: 10px 16px;
+    }
+}
 
  
 </style>
