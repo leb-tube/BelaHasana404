@@ -1739,19 +1739,7 @@ let timeOffset = 0;
         </script>
         <div id="google_translate_element"></div>
         <script>
-            const rtlLangs = [
-                "ar",
-                "he",
-                "iw",
-                "fa",
-                "ur",
-                "ps",
-                "sd",
-                "ug",
-                "yi",
-                "ckb",
-                "dv",
-            ];
+                 const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
             let googleSelectElement = null;
 
             function getSavedLanguage() {
@@ -1772,11 +1760,58 @@ let timeOffset = 0;
                     const t = document.querySelector("select.goog-te-combo");
                     t &&
                         t.options.length > 1 &&
-                        (clearInterval(e),
-                        (googleSelectElement = t),
-                        populateCustomSelect(t));
+                        (clearInterval(e), (googleSelectElement = t), populateCustomSelect(t));
                 }, 200);
             }
+
+            function populateCustomSelect(e) {
+                const t = document.getElementById("custom-lang-select");
+                if (!t) return;
+                Array.from(e.options).forEach((e) => {
+                    if (e.value && "ar" !== e.value) {
+                        const o = document.createElement("option");
+                        ((o.value = e.value), (o.textContent = e.textContent), t.appendChild(o));
+                    }
+                });
+                const o = getSavedLanguage();
+                ((t.value = o),
+                    (document.documentElement.dir = rtlLangs.includes(o) ? "rtl" : "ltr"));
+            }
+
+            function changeLanguage(e) {
+                if (
+                    ((document.documentElement.dir = rtlLangs.includes(e) ? "rtl" : "ltr"),
+                    "ar" === e)
+                ) {
+                    const e = location.hostname,
+                        t = e.split(".").slice(-2).join(".");
+                    return (
+                        [
+                            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${t};`,
+                        ].forEach((e) => (document.cookie = e)),
+                        void location.reload()
+                    );
+                }
+                googleSelectElement &&
+                    ((googleSelectElement.value = e),
+                    googleSelectElement.dispatchEvent(
+                        new Event("change", {
+                            bubbles: !0,
+                        }),
+                    ));
+            }
+            ((document.documentElement.dir = rtlLangs.includes(initialLang) ? "rtl" : "ltr"),
+                (function () {
+                    const e = document.createElement("script");
+                    ((e.src =
+                        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"),
+                        (e.async = !0),
+                        document.body.appendChild(e));
+                })());
+ 
 
 // ==========================================
 // 1. دالة الإشعارات المستقلة (تعبئة القائمة + الجرس)
