@@ -1862,6 +1862,18 @@ let timeOffset = 0;
             console.error("خطأ في جلب الإشعارات:", err);
         },
     ),
+function goToNewsCard(e, newsId) {
+    if (e) e.preventDefault();
+    const targetCard = document.getElementById(`news-${newsId}`);
+    if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetCard.style.outline = "3px solid #dc2626";
+        targetCard.style.transition = "outline 0.5s ease";
+        setTimeout(() => {
+            targetCard.style.outline = "none";
+        }, 4000);
+    }
+}
 
                         n.addEventListener("click", function (e) {
                             (e.preventDefault(), e.stopPropagation());
