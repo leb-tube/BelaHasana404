@@ -1754,116 +1754,90 @@ let timeOffset = 0;
                 }, 200);
             }
 
-            function populateCustomSelect(e) {
-                const t = document.getElementById("custom-lang-select");
-                if (!t) return;
-                Array.from(e.options).forEach((e) => {
-                    if (e.value && "ar" !== e.value) {
-                        const n = document.createElement("option");
-                        ((n.value = e.value),
-                            (n.textContent = e.textContent),
-                            t.appendChild(n));
+       (function () {
+    const e = document.getElementById("notifList"),
+        t = document.getElementById("notifBadge"),
+        n = document.getElementById("bellBtn"),
+        o = document.getElementById("notificationsDropdown");
+    if (!n || !o) return;
+    let a = 0,
+        c = !0;
+    const l = new Audio("https://mixkit.co");
+
+    db.collection("news_reports")
+        .orderBy("createdAt", "desc")
+        .limit(10)
+        .onSnapshot(
+            function (snap) {
+                snap.docChanges().forEach(function (change) {
+                    if ("added" === change.type) {
+                        const data = change.doc.data(),
+                            docId = change.doc.id;
+                        let timeStr = "الآن";
+                        if (data.createdAt && "function" == typeof data.createdAt.toDate) {
+                            timeStr = data.createdAt.toDate().toLocaleTimeString("ar-LB", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                            });
+                        }
+                        const breakingBadge = data.isBreaking
+                            ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>'
+                            : "";
+                        const fallbackImg = "https://placehold.co";
+                        const notifHtml = `
+                            <div class="eachNotificationHolder" id="notif-${docId}">
+                                <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
+                                    <div class="imageHolder">
+                                        <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
+                                    </div>
+                                    <div class="descriptionHolder">
+                                        <div class="innerDescriptionHolder">
+                                            <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
+                                            <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>`;
+                        if (c) {
+                            e.insertAdjacentHTML("beforeend", notifHtml);
+                        } else {
+                            e.insertAdjacentHTML("afterbegin", notifHtml);
+                            a++;
+                            t.textContent = a;
+                            t.style.display = "inline-block";
+                            l.play().catch(function () {});
+                        }
                     }
                 });
-                const n = getSavedLanguage();
-                ((t.value = n),
-                    (document.documentElement.dir = rtlLangs.includes(n) ? "rtl" : "ltr"));
+                c = !1;
+            },
+            function (err) {
+                console.error("خطأ في جلب الإشعارات:", err);
             }
+        );
 
-            function changeLanguage(e) {
-                if (
-                    ((document.documentElement.dir = rtlLangs.includes(e) ? "rtl" : "ltr"),
-                    "ar" === e)
-                ) {
-                    const e = location.hostname,
-                        t = e.split(".").slice(-2).join(".");
-                    return (
-                        [
-                            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
-                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${e};`,
-                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${e};`,
-                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${t};`,
-                        ].forEach((e) => (document.cookie = e)),
-                        void location.reload()
-                    );
-                }
-                googleSelectElement &&
-                    ((googleSelectElement.value = e),
-                    googleSelectElement.dispatchEvent(
-                        new Event("change", {
-                            bubbles: !0,
-                        }),
-                    ));
-            }
-            ((document.documentElement.dir = rtlLangs.includes(initialLang) ? "rtl" : "ltr"),
-                (function () {
-                    const e = document.createElement("script");
-                    ((e.src =
-                        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"),
-                        (e.async = !0),
-                        document.body.appendChild(e));
-                })(),
-                (function () {
-                    const e = document.getElementById("notifList"),
-                        t = document.getElementById("notifBadge"),
-                        n = document.getElementById("bellBtn"),
-                        o = document.getElementById("notificationsDropdown");
-                    if (!n || !o) return;
-                    let a = 0,
-                        c = !0;
-                    const l = new Audio("https://mixkit.co");
-                    (db
-                     .collection("news_reports")
-    .orderBy("createdAt", "desc")
-    .limit(10)
-    .onSnapshot(
-        function (n) {
-            n.docChanges().forEach(function (change) {
-                if ("added" === change.type) {
-                    const data = change.doc.data(),
-                        docId = change.doc.id;
-                    let timeStr = "الآن";
-                    if (data.createdAt && "function" == typeof data.createdAt.toDate) {
-                        timeStr = data.createdAt.toDate().toLocaleTimeString("ar-LB", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                        });
-                    }
-                    const breakingBadge = data.isBreaking
-                            ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>'
-                            : "",
-                        fallbackImg = "https://placehold.co",
-                        notifHtml = `
-                        <div class="eachNotificationHolder" id="notif-${docId}">
-                            <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
-                                <div class="imageHolder">
-                                    <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
-                                </div>
-                                <div class="descriptionHolder">
-                                    <div class="innerDescriptionHolder">
-                                        <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
-                                        <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>`;
-                    c
-                        ? e.insertAdjacentHTML("beforeend", notifHtml)
-                        : (e.insertAdjacentHTML("afterbegin", notifHtml),
-                          a++,
-                          (t.textContent = a),
-                          (t.style.display = "inline-block"),
-                          l.play().catch(function () {}));
-                }
-            });
-            c = !1;
-        },
-        function (err) {
-            console.error("خطأ في جلب الإشعارات:", err);
-        },
-    ),
-function goToNewsCard(e, newsId) {
+    n.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const isHidden = "none" === o.style.display || "" === o.style.display;
+        o.style.display = isHidden ? "block" : "none";
+        if (isHidden) {
+            a = 0;
+            t.style.display = "none";
+        }
+    });
+
+    document.addEventListener("click", function (ev) {
+        if (!n.contains(ev.target) && !o.contains(ev.target)) {
+            o.style.display = "none";
+        }
+    });
+})();
+window.goToNewsCard = function (e, newsId) {
     if (e) e.preventDefault();
+    const dropdown = document.getElementById("notificationsDropdown");
+    if (dropdown) dropdown.style.display = "none";
+
     const targetCard = document.getElementById(`news-${newsId}`);
     if (targetCard) {
         targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1873,36 +1847,31 @@ function goToNewsCard(e, newsId) {
             targetCard.style.outline = "none";
         }, 4000);
     }
-}
+};
 
-                        n.addEventListener("click", function (e) {
-                            (e.preventDefault(), e.stopPropagation());
-                            const n =
-                                "none" === o.style.display || "" === o.style.display;
-                            ((o.style.display = n ? "block" : "none"),
-                                n && ((a = 0), (t.style.display = "none")));
-                        }),
-                        document.addEventListener("click", function (e) {
-                            n.contains(e.target) ||
-                                o.contains(e.target) ||
-                                (o.style.display = "none");
-                        }));
-                })(),
-                document.addEventListener("DOMContentLoaded", function () {
-                    const e = document.getElementById("prayer-dropdown-btn"),
-                        t = document.getElementById("prayer-dropdown-menu"),
-                        n = document.getElementById("prayer-iframe");
-                    (e.addEventListener("click", function (e) {
-                        (e.stopPropagation(),
-                            n.src || (n.src = n.dataset.src),
-                            t.classList.toggle("show"));
-                    }),
-                        document.addEventListener("click", function (n) {
-                            t.contains(n.target) ||
-                                n.target === e ||
-                                t.classList.remove("show");
-                        }));
-                }));
+window.shareNews = function (newsId, title) {
+    const url = new URL(window.location.origin + window.location.pathname);
+    url.searchParams.set("news", newsId);
+    const shareUrl = url.toString();
+
+    if (navigator.share) {
+        navigator.share({
+            title: title || "خبر عاجل",
+            text: `خبر عاجل عبر Y-TUBE: ${title || ""}`,
+            url: shareUrl
+        }).catch(() => {});
+        return;
+    }
+
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl)
+            .then(() => alert("تم نسخ رابط الخبر بنجاح!"))
+            .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
+    } else {
+        prompt("انسخ رابط الخبر:", shareUrl);
+    }
+};
+
         //****************قسم الاذان *********//
             // ========================================================
 // نظام الأذان التلفزيوني التلقائي (عالمي + متجاوب + شريط سفلي)
