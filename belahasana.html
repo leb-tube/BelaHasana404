@@ -1754,7 +1754,10 @@ let timeOffset = 0;
                 }, 200);
             }
 
-       (function () {
+// ==========================================
+// 1. دالة الإشعارات المستقلة (تعبئة القائمة + الجرس)
+// ==========================================
+(function () {
     const e = document.getElementById("notifList"),
         t = document.getElementById("notifBadge"),
         n = document.getElementById("bellBtn"),
@@ -1764,73 +1767,71 @@ let timeOffset = 0;
         c = !0;
     const l = new Audio("https://mixkit.co");
 
-   db.collection("news_reports")
-    .orderBy("createdAt", "desc")
-    .limit(20)
-    .onSnapshot(
-        (snap) => {
-            const feed = document.getElementById("reportsFeed"),
-                ticker = document.getElementById("breakingTicker"),
-                breakingList = [];
-
-            if (!feed) return;
-
-            feed.innerHTML = snap.docs
-                .map((doc) => {
-                    const data = doc.data();
-                    if (data.isBreaking) {
-                        breakingList.push(`🔴 ${data.title} (${data.authorName})`);
+    db.collection("news_reports")
+        .orderBy("createdAt", "desc")
+        .limit(10)
+        .onSnapshot(
+            function (snap) {
+                snap.docChanges().forEach(function (change) {
+                    if ("added" === change.type) {
+                        const data = change.doc.data(),
+                            docId = change.doc.id;
+                        let timeStr = "الآن";
+                        if (data.createdAt && "function" == typeof data.createdAt.toDate) {
+                            timeStr = data.createdAt.toDate().toLocaleTimeString("ar-LB", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                            });
+                        }
+                        const breakingBadge = data.isBreaking
+                            ? '<span style="color:#e63946; font-weight:bold; margin-left:4px;">[عاجل]</span>'
+                            : "";
+                        const fallbackImg = "https://placehold.co";
+                        const notifHtml = `
+                            <div class="eachNotificationHolder" id="notif-${docId}">
+                                <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
+                                    <div class="imageHolder">
+                                        <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
+                                    </div>
+                                    <div class="descriptionHolder">
+                                        <div class="innerDescriptionHolder">
+                                            <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
+                                            <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>`;
+                        if (c) {
+                            if (e) e.insertAdjacentHTML("beforeend", notifHtml);
+                        } else {
+                            if (e) e.insertAdjacentHTML("afterbegin", notifHtml);
+                            a++;
+                            if (t) {
+                                t.textContent = a;
+                                t.style.display = "inline-block";
+                            }
+                            l.play().catch(function () {});
+                        }
                     }
-                    const authorImg = safeLink(data.authorPhoto || ""),
-                        reportImg = safeLink(data.image || "");
-
-                    return `
-                    <article class="card" id="news-${esc(doc.id)}">
-                      <div class="journalist-badge">
-                        ${"#" !== authorImg ? `<img src="${esc(authorImg)}" alt="صورة الصحافي" onerror="this.style.display='none'">` : ""}
-                        <div>
-                          <strong>${esc(data.authorName)}</strong>
-                          <span class="press-id">بطاقة رقم: ${esc(data.pressId)}</span>
-                        </div>
-                      </div>
-                      <h3 style="margin-bottom:8px;">${esc(data.title)}</h3>
-                      ${"#" !== reportImg ? `<img src="${esc(reportImg)}" class="report-img" alt="صورة الخبر" onerror="this.style.display='none'">` : ""}
-                      <p style="color:#c9d1d9; white-space:pre-line;">${esc(data.content)}</p>
-                      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:10px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
-                        <small style="color:var(--text-muted);">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>
-                        <button type="button" class="btn-share-news" data-share-id="${esc(doc.id)}" data-share-title="${esc(data.title || '')}" style="background:#dc2626; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
-                          <i class="fas fa-share-alt"></i> مشاركة الخبر
-                        </button>
-                      </div>
-                    </article>`;
-                })
-                .join("");
-
-            if (ticker) {
-                ticker.textContent = breakingList.length
-                    ? breakingList.join("   ***   ")
-                    : "لا توجد أخبار عاجلة حالياً";
+                });
+                c = !1;
+            },
+            function (err) {
+                console.error("خطأ في جلب الإشعارات:", err);
             }
-
-            if (typeof scrollToSharedNews === "function") {
-                scrollToSharedNews();
-            }
-        },
-        (err) => console.error("news_reports listener:", err)
-    // إغلاق دالة الإشعارات الأصلية بشكل سليم
-);
+        );
+})(); // <-- إغلاق دالة الإشعارات بشكل سليم 100%
 
 // ==========================================
-// 1. تشغيل زر الإشعارات بالمعرّفات الصريحة (مضمون 100%)
+// 2. مستمع النقر الموحد (الجرس + زر المشاركة + الانتقال للخبر)
 // ==========================================
 document.addEventListener("click", function (e) {
+    // أ) فتح وإغلاق قائمة الإشعارات عند الضغط على الجرس
     const bell = e.target.closest("#bellBtn");
     const dropdown = document.getElementById("notificationsDropdown");
     const badge = document.getElementById("notifBadge");
 
-    if (!dropdown) return;
-
-    if (bell) {
+    if (bell && dropdown) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
@@ -1844,13 +1845,39 @@ document.addEventListener("click", function (e) {
         return;
     }
 
-    if (!dropdown.contains(e.target)) {
+    // إغلاق قائمة الإشعارات عند النقر خارجها
+    if (dropdown && !dropdown.contains(e.target)) {
         dropdown.style.display = "none";
+    }
+
+    // ب) مشاركة الخبر عند الضغط على زر "مشاركة الخبر"
+    const shareBtn = e.target.closest(".btn-share-news");
+    if (shareBtn) {
+        e.preventDefault();
+        const newsId = shareBtn.dataset.shareId;
+        const title = shareBtn.dataset.shareTitle || "خبر عاجل";
+        const url = new URL(window.location.origin + window.location.pathname);
+        url.searchParams.set("news", newsId);
+        const shareUrl = url.toString();
+
+        if (navigator.share) {
+            navigator.share({
+                title: title,
+                text: `خبر عاجل عبر Y-TUBE: ${title}`,
+                url: shareUrl
+            }).catch(() => {});
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl)
+                .then(() => alert("تم نسخ رابط الخبر! يمكنك لصقه ومشاركته الآن."))
+                .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
+        } else {
+            prompt("انسخ رابط الخبر:", shareUrl);
+        }
     }
 }, true);
 
 // ==========================================
-// 2. دوال الانتقال والمشاركة
+// 3. دوال التمرير للخبر (من الإشعار أو من رابط المشاركة)
 // ==========================================
 window.goToNewsCard = function (e, newsId) {
     if (e) e.preventDefault();
@@ -1867,35 +1894,6 @@ window.goToNewsCard = function (e, newsId) {
         }, 4000);
     }
 };
-
-document.addEventListener("click", function (e) {
-    const shareBtn = e.target.closest(".btn-share-news");
-    if (!shareBtn) return;
-
-    e.preventDefault();
-    const newsId = shareBtn.dataset.shareId;
-    const title = shareBtn.dataset.shareTitle || "خبر عاجل";
-    const url = new URL(window.location.origin + window.location.pathname);
-    url.searchParams.set("news", newsId);
-    const shareUrl = url.toString();
-
-    if (navigator.share) {
-        navigator.share({
-            title: title,
-            text: `خبر عاجل عبر Y-TUBE: ${title}`,
-            url: shareUrl
-        }).catch(() => {});
-        return;
-    }
-
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(shareUrl)
-            .then(() => alert("تم نسخ رابط الخبر! يمكنك لصقه ومشاركته الآن."))
-            .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
-    } else {
-        prompt("انسخ رابط الخبر:", shareUrl);
-    }
-});
 
 let sharedNewsScrolled = false;
 function scrollToSharedNews() {
@@ -1917,6 +1915,7 @@ function scrollToSharedNews() {
         }, 300);
     }
 }
+
 
    
         //****************قسم الاذان *********//
