@@ -1596,30 +1596,54 @@ function getVideoThumbnail(r) {
         t.innerHTML =
             'يجب تسجيل الدخول بحساب جوجل أولاً لتقديم طلب صحافي: <button type="button" onclick="loginGoogle()" style="padding:4px 10px; margin-top:5px;">تسجيل الدخول عبر Google</button>';
 }),
-    db
-        .collection("news_reports")
-        .orderBy("createdAt", "desc")
-        .limit(20)
-        .onSnapshot(
-            (e) => {
-                const t = document.getElementById("reportsFeed"),
-                    n = document.getElementById("breakingTicker"),
-                    r = [];
-                ((t.innerHTML = e.docs
-                    .map((e) => {
-                        const t = e.data();
-                        t.isBreaking && r.push(`🔴 ${t.title} (${t.authorName})`);
-                        const n = safeLink(t.authorPhoto || ""),
-                            o = safeLink(t.image || "");
-                        return `            <article class="card">              <div class="journalist-badge">                ${"#" !== n ? `<img src="${esc(n)}" alt="صورة الصحافي">` : ""}                <div>                  <strong>${esc(t.authorName)}</strong>                  <span class="press-id">بطاقة رقم: ${esc(t.pressId)}</span>                </div>              </div>              <h3 style="margin-bottom:8px;">${esc(t.title)}</h3>              ${"#" !== o ? `<img src="${esc(o)}" class="report-img" alt="صورة الخبر">` : ""}              <p style="color:#c9d1d9; white-space:pre-line;">${esc(t.content)}</p>              <small style="color:var(--text-muted); display:block; margin-top:10px;">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>            </article>`;
-                    })
-                    .join("")),
-                    (n.textContent = r.length
-                        ? r.join("   ***   ")
-                        : "لا توجد أخبار عاجلة حالياً"));
-            },
-            (e) => console.error("news_reports listener:", e),
-        ),
+  db
+    .collection("news_reports")
+    .orderBy("createdAt", "desc")
+    .limit(20)
+    .onSnapshot(
+        (e) => {
+            const t = document.getElementById("reportsFeed"),
+                n = document.getElementById("breakingTicker"),
+                r = [];
+            t.innerHTML = e.docs
+                .map((doc) => {
+                    const data = doc.data();
+                    data.isBreaking && r.push(`🔴 ${data.title} (${data.authorName})`);
+                    const authorImg = safeLink(data.authorPhoto || ""),
+                        reportImg = safeLink(data.image || "");
+                    return `
+                    <article class="card" id="news-${esc(doc.id)}">
+                      <div class="journalist-badge">
+                        ${"#" !== authorImg ? `<img src="${esc(authorImg)}" alt="صورة الصحافي" onerror="this.style.display='none'">` : ""}
+                        <div>
+                          <strong>${esc(data.authorName)}</strong>
+                          <span class="press-id">بطاقة رقم: ${esc(data.pressId)}</span>
+                        </div>
+                      </div>
+                      <h3 style="margin-bottom:8px;">${esc(data.title)}</h3>
+                      ${"#" !== reportImg ? `<img src="${esc(reportImg)}" class="report-img" alt="صورة الخبر" onerror="this.style.display='none'">` : ""}
+                      <p style="color:#c9d1d9; white-space:pre-line;">${esc(data.content)}</p>
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:10px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
+                        <small style="color:var(--text-muted);">* ينشر هذا التقرير على المسؤولية الشخصية للصحافي.</small>
+                        <button type="button" class="btn-share-news" data-share-id="${esc(doc.id)}" data-share-title="${esc(data.title || '')}" style="background:#dc2626; color:#fff; border:none; padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+                          <i class="fas fa-share-alt"></i> مشاركة الخبر
+                        </button>
+                      </div>
+                    </article>`;
+                })
+                .join("");
+
+            n.textContent = r.length
+                ? r.join("   ***   ")
+                : "لا توجد أخبار عاجلة حالياً";
+
+            if (typeof scrollToSharedNews === "function") {
+                scrollToSharedNews();
+            }
+        },
+        (e) => console.error("news_reports listener:", e),
+    ),
+
     db
         .collection("news_videos")
         .orderBy("createdAt", "desc")
