@@ -2248,21 +2248,29 @@ setInterval(window.checkAdhanSchedules, 1000);
                 text-decoration: none !important;
                 color: #fff !important;
                 font-size: 12px !important;
+                transition: background 0.15s ease, transform 0.1s ease !important;
             }
-            .ytube-share-link i {
-                width: 40px !important;
-                height: 40px !important;
+            .ytube-share-link:hover {
+                background: rgba(255,255,255,0.12) !important;
+                transform: translateY(-1px) !important;
+            }
+            .ytube-share-link i,
+            .ytube-share-link svg {
+                width: 42px !important;
+                height: 42px !important;
                 border-radius: 50% !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                font-size: 18px !important;
-                color: #fff !important;
             }
-            .ytube-wa i { background: #25D366 !important; }
-            .ytube-fb i { background: #1877F2 !important; }
-            .ytube-x i  { background: #000000 !important; border: 1px solid #333 !important; }
-            .ytube-tg i { background: #26A5E4 !important; }
+            .ytube-share-link svg {
+                padding: 10px !important;
+                box-sizing: border-box !important;
+            }
+            .ytube-wa i, .ytube-wa svg { background: #25D366 !important; }
+            .ytube-fb i, .ytube-fb svg { background: #1877F2 !important; }
+            .ytube-x i,  .ytube-x svg  { background: #000000 !important; border: 1px solid #333 !important; }
+            .ytube-tg i, .ytube-tg svg { background: #26A5E4 !important; }
             .ytube-copy-row {
                 display: flex !important;
                 background: #0d1117 !important;
@@ -2280,6 +2288,7 @@ setInterval(window.checkAdhanSchedules, 1000);
                 padding: 6px 8px !important;
                 outline: none !important;
                 direction: ltr !important;
+                min-width: 0 !important;
             }
             #ytubeCopyBtn {
                 background: #dc2626 !important;
@@ -2304,16 +2313,20 @@ setInterval(window.checkAdhanSchedules, 1000);
                 <p id="ytubeShareNewsTitle"></p>
                 <div class="ytube-share-icons">
                     <a id="ytubeWaLink" href="#" target="_blank" rel="noopener" class="ytube-share-link ytube-wa">
-                        <i class="fab fa-whatsapp"></i><span>واتساب</span>
+                        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.02c-.24.68-1.4 1.31-1.94 1.36-.54.05-1.04.24-3.51-.73-2.97-1.17-4.86-4.2-5.01-4.4-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.78-.37.19 0 .39.01.56.01.18 0 .42-.07.66.5.24.57.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.73-.85.93-1.15.2-.3.39-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.35.07.13.07.74-.17 1.42z"/></svg>
+                        <span>واتساب</span>
                     </a>
                     <a id="ytubeFbLink" href="#" target="_blank" rel="noopener" class="ytube-share-link ytube-fb">
-                        <i class="fab fa-facebook-f"></i><span>فيسبوك</span>
+                        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.09 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.45 2.91h-2.33V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>
+                        <span>فيسبوك</span>
                     </a>
                     <a id="ytubeXLink" href="#" target="_blank" rel="noopener" class="ytube-share-link ytube-x">
-                        <i class="fab fa-x-twitter"></i><span>منصة X</span>
+                        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.01 4.13H5.05l12.03 15.64z"/></svg>
+                        <span>منصة X</span>
                     </a>
                     <a id="ytubeTgLink" href="#" target="_blank" rel="noopener" class="ytube-share-link ytube-tg">
-                        <i class="fab fa-telegram-plane"></i><span>تيليغرام</span>
+                        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg"><path d="M21.94 4.3l-3.32 15.66c-.25 1.1-.9 1.37-1.83.85l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1.02.5l.36-5.15 9.37-8.47c.41-.36-.09-.56-.63-.2L6.02 13.4l-4.98-1.56c-1.08-.34-1.1-1.08.23-1.6L20.53 3.1c.9-.33 1.69.22 1.41 1.2z"/></svg>
+                        <span>تيليغرام</span>
                     </a>
                 </div>
                 <div class="ytube-copy-row">
@@ -2371,10 +2384,16 @@ document.addEventListener("click", function (e) {
         if (overlay) {
             document.getElementById("ytubeShareNewsTitle").textContent = title;
             document.getElementById("ytubeShareUrlInput").value = shareUrl;
-            document.getElementById("ytubeWaLink").href = `https://whatsapp.com{encText}${encUrl}`;
-            document.getElementById("ytubeFbLink").href = `https://facebook.com{encUrl}`;
-            document.getElementById("ytubeXLink").href = `https://twitter.com{encText}&url=${encUrl}`;
-            document.getElementById("ytubeTgLink").href = `https://t.me{encUrl}&text=${encText}`;
+
+            // روابط المشاركة الحقيقية (تم تصحيحها)
+            document.getElementById("ytubeWaLink").href =
+                `https://api.whatsapp.com/send?text=${encText}${encUrl}`;
+            document.getElementById("ytubeFbLink").href =
+                `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+            document.getElementById("ytubeXLink").href =
+                `https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`;
+            document.getElementById("ytubeTgLink").href =
+                `https://t.me/share/url?url=${encUrl}&text=${encText}`;
 
             const copyBtn = document.getElementById("ytubeCopyBtn");
             if (copyBtn) copyBtn.textContent = "نسخ الرابط";
@@ -2403,11 +2422,11 @@ document.addEventListener("click", function (e) {
                 input.select();
                 document.execCommand("copy");
                 copyBtn.textContent = "تم النسخ ✓";
+                setTimeout(() => (copyBtn.textContent = "نسخ الرابط"), 2000);
             });
         }
     }
 });
-     
 
         </script
 
