@@ -866,7 +866,193 @@ height: clamp(24px, 3vw, 42px);
                 font-size: 0.86rem;
             }
         }
-     
+     /* خلفية التعتيم العائمة */
+.share-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(5px);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+    animation: fadeInModal 0.2s ease;
+}
+
+@keyframes fadeInModal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* صندوق المشاركة العائم */
+.share-modal-box {
+    background: #161b22;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    padding: 22px;
+    color: #f0f6fc;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    animation: slideUpModal 0.25s ease;
+}
+
+@keyframes slideUpModal {
+    from { transform: translateY(20px) scale(0.96); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* رأس النافذة */
+.share-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.share-modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+}
+
+.share-modal-header h3 i {
+    color: #dc2626;
+}
+
+.share-modal-close {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #c9d1d9;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.share-modal-close:hover {
+    background: #dc2626;
+    color: #fff;
+}
+
+/* عنوان الخبر المختصر داخل النافذة */
+.share-modal-news-title {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: #8b949e;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* شبكة أيقونات التواصل الاجتماعي */
+.share-social-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.share-social-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    text-decoration: none;
+    color: #e6edf3;
+    font-size: 12px;
+    font-weight: 600;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.share-social-item i {
+    font-size: 22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+/* ألوان المنصات */
+.share-social-item.whatsapp i { background: #25D366; }
+.share-social-item.facebook i { background: #1877F2; }
+.share-social-item.twitter i  { background: #000000; border: 1px solid #333; }
+.share-social-item.telegram i { background: #26A5E4; }
+
+.share-social-item:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* مربع نسخ الرابط */
+.share-copy-box {
+    display: flex;
+    align-items: center;
+    background: #0d1117;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 6px;
+}
+
+.share-copy-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #8b949e;
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    direction: ltr;
+    text-align: left;
+}
+
+.share-copy-box button {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.share-copy-box button:hover {
+    background: #b91c1c;
+}
+
+.share-copy-box button.copied {
+    background: #16a34a;
+}
+
     </style>
        <style>
   :root { --ink:#0e0d0c; --paper:#f3efe8; --alarm:#ff4a2b; --mute:#8d877d; }
@@ -887,84 +1073,7 @@ height: clamp(24px, 3vw, 42px);
     display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
     color:var(--ink); font-size:clamp(30px,4.2vw,54px); line-height:1;
   }
-/* حاوية تذييل بطاقة الخبر (الملاحظة + زر المشاركة) */
-.card-footer-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 14px;
-    padding-top: 12px;
-    gap: 12px;
-    flex-wrap: wrap;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
 
-/* زر مشاركة الخبر */
-.btn-share-news {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 8px 16px;
-    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    user-select: none;
-}
-
-/* تأثير التمرير بالماوس (Hover) */
-.btn-share-news:hover {
-    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
-}
-
-/* تأثير الضغط الفعلي (Active) */
-.btn-share-news:active {
-    transform: translateY(0) scale(0.96);
-    box-shadow: 0 1px 4px rgba(220, 38, 38, 0.3);
-}
-
-/* أيقونة المشاركة داخل الزر */
-.btn-share-news i,
-.btn-share-news svg {
-    font-size: 14px;
-    transition: transform 0.25s ease;
-}
-
-.btn-share-news:hover i,
-.btn-share-news:hover svg {
-    transform: rotate(-12deg) scale(1.1);
-}
-
-/* حالة تمييز بطاقة الخبر عند فتحها عبر رابط مشاركة أو إشعار */
-.card.highlighted-news {
-    outline: 2px solid #dc2626;
-    box-shadow: 0 0 20px rgba(220, 38, 38, 0.35);
-    transition: outline 0.4s ease, box-shadow 0.4s ease;
-}
-
-/* توافق شاشات الهواتف الصغيرة */
-@media (max-width: 576px) {
-    .card-footer-actions {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .btn-share-news {
-        width: 100%;
-        padding: 10px 16px;
-    }
-}
-
- 
 </style>
     <body>
 
@@ -1950,31 +2059,70 @@ document.addEventListener("click", function (e) {
         dropdown.style.display = "none";
     }
 
-    // ب) مشاركة الخبر عند الضغط على زر "مشاركة الخبر"
+    // ب) فتح نافذة المشاركة العائمة عند الضغط على زر "مشاركة الخبر"
     const shareBtn = e.target.closest(".btn-share-news");
     if (shareBtn) {
         e.preventDefault();
         const newsId = shareBtn.dataset.shareId;
-        const title = shareBtn.dataset.shareTitle || "خبر عاجل";
+        const title = shareBtn.dataset.shareTitle || "خبر عاجل عبر Y-TUBE";
+
         const url = new URL(window.location.origin + window.location.pathname);
         url.searchParams.set("news", newsId);
         const shareUrl = url.toString();
 
-        if (navigator.share) {
-            navigator.share({
-                title: title,
-                text: `خبر عاجل عبر Y-TUBE: ${title}`,
-                url: shareUrl
-            }).catch(() => {});
-        } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(shareUrl)
-                .then(() => alert("تم نسخ رابط الخبر! يمكنك لصقه ومشاركته الآن."))
-                .catch(() => prompt("انسخ رابط الخبر:", shareUrl));
-        } else {
-            prompt("انسخ رابط الخبر:", shareUrl);
+        const encodedUrl = encodeURIComponent(shareUrl);
+        const encodedText = encodeURIComponent(`🔴 ${title}\n`);
+
+        const modal = document.getElementById("customShareModal");
+        if (modal) {
+            document.getElementById("shareModalTitle").textContent = title;
+            document.getElementById("shareLinkInput").value = shareUrl;
+            document.getElementById("shareWhatsapp").href = `https://whatsapp.com{encodedText}${encodedUrl}`;
+            document.getElementById("shareFacebook").href = `https://facebook.com{encodedUrl}`;
+            document.getElementById("shareX").href = `https://twitter.com{encodedText}&url=${encodedUrl}`;
+            document.getElementById("shareTelegram").href = `https://t.me{encodedUrl}&text=${encodedText}`;
+
+            const copyBtn = document.getElementById("copyShareLinkBtn");
+            if (copyBtn) {
+                copyBtn.innerHTML = '<i class="fas fa-copy"></i> نسخ';
+                copyBtn.classList.remove("copied");
+            }
+
+            modal.style.display = "flex";
+        }
+        return;
+    }
+
+    // ج) إغلاق نافذة المشاركة العائمة عند الضغط على X أو الخلفية
+    const modal = document.getElementById("customShareModal");
+    if (modal && modal.style.display === "flex") {
+        if (e.target.closest("#closeShareModal") || e.target === modal) {
+            modal.style.display = "none";
+            return;
+        }
+    }
+
+    // د) نسخ الرابط من داخل النافذة العائمة
+    const copyBtn = e.target.closest("#copyShareLinkBtn");
+    if (copyBtn) {
+        e.preventDefault();
+        const input = document.getElementById("shareLinkInput");
+        if (input && navigator.clipboard) {
+            navigator.clipboard.writeText(input.value).then(() => {
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> تم النسخ';
+                copyBtn.classList.add("copied");
+                setTimeout(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-copy"></i> نسخ';
+                    copyBtn.classList.remove("copied");
+                }, 2500);
+            }).catch(() => {
+                input.select();
+                document.execCommand("copy");
+            });
         }
     }
 }, true);
+
 
 // ==========================================
 // 3. دوال التمرير للخبر (من الإشعار أو من رابط المشاركة)
@@ -2238,6 +2386,43 @@ window.restoreOriginalStream = function() {
 setInterval(window.checkAdhanSchedules, 1000);
 
 
-        </script>
+        </script
+            <div id="customShareModal" class="share-modal-overlay" style="display: none;">
+    <div class="share-modal-box">
+        <div class="share-modal-header">
+            <h3><i class="fas fa-share-nodes"></i> مشاركة الخبر</h3>
+            <button type="button" id="closeShareModal" class="share-modal-close">&times;</button>
+        </div>
+        
+        <p id="shareModalTitle" class="share-modal-news-title"></p>
+
+        <div class="share-social-grid">
+            <a id="shareWhatsapp" href="#" target="_blank" rel="noopener" class="share-social-item whatsapp">
+                <i class="fab fa-whatsapp"></i>
+                <span>واتساب</span>
+            </a>
+            <a id="shareFacebook" href="#" target="_blank" rel="noopener" class="share-social-item facebook">
+                <i class="fab fa-facebook-f"></i>
+                <span>فيسبوك</span>
+            </a>
+            <a id="shareX" href="#" target="_blank" rel="noopener" class="share-social-item twitter">
+                <i class="fab fa-x-twitter"></i>
+                <span>منصة X</span>
+            </a>
+            <a id="shareTelegram" href="#" target="_blank" rel="noopener" class="share-social-item telegram">
+                <i class="fab fa-telegram-plane"></i>
+                <span>تيليغرام</span>
+            </a>
+        </div>
+
+        <div class="share-copy-box">
+            <input type="text" id="shareLinkInput" readonly>
+            <button type="button" id="copyShareLinkBtn">
+                <i class="fas fa-copy"></i> نسخ
+            </button>
+        </div>
+    </div>
+</div>
+
     </body>
 </html>
