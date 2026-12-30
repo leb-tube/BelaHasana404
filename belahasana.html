@@ -1817,28 +1817,40 @@ let timeOffset = 0;
             }
         },
         (err) => console.error("news_reports listener:", err)
- );
-            // إغلاق دالة الإشعارات الأصلية بشكل سليم
-    n.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const isHidden = "none" === o.style.display || "" === o.style.display;
-        o.style.display = isHidden ? "block" : "none";
-        if (isHidden) {
-            a = 0;
-            t.style.display = "none";
-        }
-    });
-
-    document.addEventListener("click", function (ev) {
-        if (!n.contains(ev.target) && !o.contains(ev.target)) {
-            o.style.display = "none";
-        }
-    });
-})(); // <-- تأكد من وجود هذا القوس لإغلاق دالة الإشعارات
+    // إغلاق دالة الإشعارات الأصلية بشكل سليم
+})();
 
 // ==========================================
-// دوال الانتقال والمشاركة (خارج أي دالة مغلقة)
+// 1. تشغيل زر الإشعارات بالمعرّفات الصريحة (مضمون 100%)
+// ==========================================
+document.addEventListener("click", function (e) {
+    const bell = e.target.closest("#bellBtn");
+    const dropdown = document.getElementById("notificationsDropdown");
+    const badge = document.getElementById("notifBadge");
+
+    if (!dropdown) return;
+
+    if (bell) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const isHidden = dropdown.style.display === "none" || getComputedStyle(dropdown).display === "none";
+        dropdown.style.display = isHidden ? "block" : "none";
+
+        if (isHidden && badge) {
+            badge.style.display = "none";
+        }
+        return;
+    }
+
+    if (!dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+    }
+}, true);
+
+// ==========================================
+// 2. دوال الانتقال والمشاركة
 // ==========================================
 window.goToNewsCard = function (e, newsId) {
     if (e) e.preventDefault();
@@ -1856,7 +1868,6 @@ window.goToNewsCard = function (e, newsId) {
     }
 };
 
-// مستمع زر مشاركة الخبر
 document.addEventListener("click", function (e) {
     const shareBtn = e.target.closest(".btn-share-news");
     if (!shareBtn) return;
@@ -1886,7 +1897,6 @@ document.addEventListener("click", function (e) {
     }
 });
 
-// التمرير التلقائي عند فتح رابط مشترك
 let sharedNewsScrolled = false;
 function scrollToSharedNews() {
     if (sharedNewsScrolled) return;
@@ -1907,6 +1917,7 @@ function scrollToSharedNews() {
         }, 300);
     }
 }
+
    
         //****************قسم الاذان *********//
             // ========================================================
