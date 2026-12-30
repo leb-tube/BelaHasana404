@@ -1889,7 +1889,32 @@ function scrollToSharedNews() {
 }
 
 
-   
+   // ==========================================
+// إعادة تشغيل زر مواقيت الصلاة (prayer-dropdown)
+// ==========================================
+document.addEventListener("click", function (e) {
+    const prayerBtn = e.target.closest("#prayer-dropdown-btn");
+    const prayerMenu = document.getElementById("prayer-dropdown-menu");
+    const prayerIframe = document.getElementById("prayer-iframe");
+
+    if (!prayerBtn || !prayerMenu) return;
+
+    // عند النقر على زر الصلاة
+    if (prayerBtn.contains(e.target)) {
+        e.stopPropagation();
+        if (prayerIframe && !prayerIframe.src && prayerIframe.dataset.src) {
+            prayerIframe.src = prayerIframe.dataset.src;
+        }
+        prayerMenu.classList.toggle("show");
+        return;
+    }
+
+    // إغلاق قائمة الصلاة عند النقر خارجها
+    if (!prayerMenu.contains(e.target)) {
+        prayerMenu.classList.remove("show");
+    }
+});
+
         //****************قسم الاذان *********//
             // ========================================================
 // نظام الأذان التلفزيوني التلقائي (عالمي + متجاوب + شريط سفلي)
