@@ -29,6 +29,119 @@
     .multi-row input.multi-url { width: 340px; direction: ltr; }
     .multi-row input.multi-title { width: 200px; }
     .badge-split { background: #1f6feb; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px; }
+ /* تنسيق بطاقة إدارة الأذان التلقائي بالوضع الداكن */
+.adhan-admin-card {
+    background: #161b22;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+    margin-top: 20px;
+    color: #e6edf3;
+}
+
+.adhan-admin-card h3 {
+    margin-bottom: 15px;
+    font-size: 1.15rem;
+    color: #f3efe8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.adhan-url-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.adhan-url-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 12px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #e6edf3;
+    font-family: inherit;
+    font-size: 0.9rem;
+    direction: ltr;
+}
+
+.adhan-url-input:focus {
+    outline: none;
+    border-color: #58a6ff;
+}
+
+.adhan-update-btn {
+    background: #238636;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.adhan-update-btn:hover {
+    background: #2ea043;
+}
+
+/* تنسيق صفوف الصلوات الخمس المولدة بالجافاسكربت */
+.adhan-schedule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.adhan-schedule-info strong {
+    color: #f3efe8;
+    font-size: 0.98rem;
+}
+
+.adhan-schedule-meta {
+    font-size: 0.82rem;
+    color: #8b949e;
+    margin-inline-start: 6px;
+}
+
+.adhan-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.adhan-mini-input {
+    padding: 6px 8px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 5px;
+    color: #e6edf3;
+    font-size: 0.85rem;
+    font-family: inherit;
+}
+
+.adhan-toggle-btn {
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
   </style>
 </head>
 <body>
