@@ -1826,12 +1826,12 @@ let timeOffset = 0;
     let a = 0,
         c = !0;
 
-    // رابط ملف الصوت المباشر من مستودعك على GitHub
+    // رابط الصوت الخام المباشر من مستودعك
     const notifSound = new Audio("https://github.com/leb-tube/BelaHasana404/raw/refs/heads/main/NOT-3.wav");
     notifSound.preload = "auto";
     notifSound.volume = 1.0;
 
-    // فك قفل الصوت تلقائياً عند أول نقرة أو لمسة للزائر في الموقع
+    // تهيئة الصوت عند أول تفاعل للزائر لتجاوز حظر المتصفحات
     const unlockAudio = () => {
         notifSound.play().then(() => {
             notifSound.pause();
@@ -1886,7 +1886,7 @@ let timeOffset = 0;
                                 t.textContent = a;
                                 t.style.display = "inline-block";
                             }
-                            // تشغيل نغمة الجرس عند وصول خبر جديد
+                            // تشغيل نغمة التنبيه فور وصول إشعار جديد
                             notifSound.currentTime = 0;
                             notifSound.play().catch(function () {});
                         }
@@ -1900,7 +1900,6 @@ let timeOffset = 0;
         );
 })();
 
- 
 
 // ==========================================
 // 3. دوال التمرير للخبر (من الإشعار أو من رابط المشاركة)
