@@ -1258,7 +1258,7 @@ height: clamp(24px, 3vw, 42px);
 
         // 2. إذا كان التقرير محدداً كـ "خبر عاجل"، نرسل إشعار المتصفح فوراً عبر Vercel
         if (isBreaking) {
-            fetch("https://vercel.app", {
+            fetch("https://belahasana404-4aoa.vercel.app/", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -2650,7 +2650,7 @@ async function publishReport() {
 
         // الرابط الكامل لمشروعك على Vercel مع مسار دالة الإرسال
         if (isBreaking) {
-            fetch("https://vercel.app", {
+            fetch("https://belahasana404-4aoa.vercel.app/", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
