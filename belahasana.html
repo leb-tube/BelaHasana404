@@ -1227,35 +1227,55 @@ height: clamp(24px, 3vw, 42px);
                         alert("تعذر إرسال الطلب: " + e.message));
                 }
             }
-            async function publishReport() {
-                if (!currentJournalist || "active" !== currentJournalist.status)
-                    return alert("غير مصرح لك بالنشر.");
-                const e = document.getElementById("reportTitle").value.trim(),
-                    t = document.getElementById("reportContent").value.trim(),
-                    n = document.getElementById("reportImage").value.trim();
-                if (!e || !t) return alert("يرجى إدخال العنوان والمحتوى");
-                if (n && !isValidHttpUrl(n)) return alert("رابط الصورة غير صالح");
-                try {
-                    (await db.collection("news_reports").add({
-                        title: e,
-                        image: n,
-                        content: t,
-                        isBreaking: document.getElementById("reportIsBreaking").checked,
-                        authorUid: auth.currentUser.uid,
-                        authorName: currentJournalist.name,
-                        authorPhoto: currentJournalist.photo,
-                        pressId: currentJournalist.pressId,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    }),
-                        (document.getElementById("reportTitle").value = ""),
-                        (document.getElementById("reportContent").value = ""),
-                        (document.getElementById("reportImage").value = ""),
-                        (document.getElementById("reportIsBreaking").checked = !1),
-                        alert("تم نشر التقرير بنجاح"));
-                } catch (e) {
-                    (console.error("publishReport:", e), alert("تعذر النشر: " + e.message));
-                }
-            }
+         async function publishReport() {
+    if (!currentJournalist || "active" !== currentJournalist.status)
+        return alert("غير مصرح لك بالنشر.");
+    const e = document.getElementById("reportTitle").value.trim(),
+        t = document.getElementById("reportContent").value.trim(),
+        n = document.getElementById("reportImage").value.trim(),
+        isBreaking = document.getElementById("reportIsBreaking").checked;
+
+    if (!e || !t) return alert("يرجى إدخال العنوان والمحتوى");
+    if (n && !isValidHttpUrl(n)) return alert("رابط الصورة غير صالح");
+
+    try {
+        // 1. حفظ التقرير في مجموعة news_reports وأخذ معرّفه (docRef.id)
+        const docRef = await db.collection("news_reports").add({
+            title: e,
+            image: n,
+            content: t,
+            isBreaking: isBreaking,
+            authorUid: auth.currentUser.uid,
+            authorName: currentJournalist.name,
+            authorPhoto: currentJournalist.photo,
+            pressId: currentJournalist.pressId,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+
+        // 2. إذا كان التقرير محدداً كـ "خبر عاجل"، نرسل إشعار المتصفح فوراً عبر Vercel
+        if (isBreaking) {
+            fetch("https://vercel.app", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    secret: "BELA_HASANA_SECRET_404",
+                    title: e,
+                    summary: t.substring(0, 120),
+                    newsId: docRef.id
+                })
+            }).catch(err => console.error("خطأ في إرسال الإشعار الخارجي:", err));
+        }
+
+        document.getElementById("reportTitle").value = "";
+        document.getElementById("reportContent").value = "";
+        document.getElementById("reportImage").value = "";
+        document.getElementById("reportIsBreaking").checked = false;
+        alert("تم نشر التقرير بنجاح");
+    } catch (err) {
+        console.error("publishReport:", err);
+        alert("تعذر النشر: " + err.message);
+    }
+}
 
             /* ============================================================
                إدارة مشغّلات الفيديو والبث المباشر (HLS + تقسيم الشاشة)
