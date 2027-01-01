@@ -1,9 +1,9 @@
-importScripts('https://gstatic.com');
-importScripts('https://gstatic.com');
+importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js');
+importScripts('https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js');
 
 firebase.initializeApp({
   apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
-  authDomain: "firebaseapp.com",
+  authDomain: "belahasana404.firebaseapp.com",
   projectId: "belahasana404",
   storageBucket: "belahasana404.firebasestorage.app",
   messagingSenderId: "94753126610",
@@ -13,17 +13,16 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// الدالة الصحيحة لإصدار Firebase 8.10.1 عند إغلاق الموقع
 messaging.setBackgroundMessageHandler((payload) => {
   const notificationTitle = payload.notification?.title || "عاجل - بلا حصانة 404";
   const notificationOptions = {
     body: payload.notification?.body || "اضغط لقراءة التفاصيل",
-    icon: './icon.png',
-    badge: './icon.png',
+    icon: '/BelaHasana404/icon.png',
+    badge: '/BelaHasana404/icon.png',
     vibrate: [200, 100, 200],
     requireInteraction: true,
     data: {
-      url: payload.data?.url || 'https://github.io'
+      url: payload.data?.url || 'https://leb-tube.github.io/BelaHasana404/'
     }
   };
 
@@ -32,7 +31,7 @@ messaging.setBackgroundMessageHandler((payload) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || 'https://github.io';
+  const targetUrl = event.notification.data?.url || 'https://leb-tube.github.io/BelaHasana404/';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
