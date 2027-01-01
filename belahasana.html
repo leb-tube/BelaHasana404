@@ -2461,18 +2461,31 @@ document.addEventListener("click", function (e) {
 });
 
 const messaging = firebase.messaging();
-// استقبال الإشعارات الفورية عندما يكون الزائر فاتحاً للموقع أمامه
+ 
+messaging.usePublicVapidKey("BI7YIj2Qk0c2I85T9rVTXWhcv-mAELeZ4b-mC5KjcZ30bjKkFKRYLA28b_MmoRF5cYjvzi2Odu8MmYKG4bHsHpA");
+
+// ==========================================
+// 1. استقبال الإشعارات والصوت عندما يكون الزائر فاتحاً للموقع أمامه
+// ==========================================
 messaging.onMessage((payload) => {
     const title = payload.notification?.title || "عاجل 404";
     const body = payload.notification?.body || "";
 
-    // 1. تشغيل صوت التنبيه الخاص بموقعك (استبدل المسار بملف الصوت لديك أو استخدم نغمة بسيطة)
+    // تشغيل نغمة تنبيه برمجية خفيفة (تعمل مباشرة دون الاعتماد على روابط خارجية قد تُحظر)
     try {
-        const audio = new Audio("https://mixkit.co");
-        audio.play().catch(() => {}); // يتجنب الخطأ إذا منع المتصفح التشغيل التلقائي للصوت
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // نغمة تنبيه واضحة
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.25);
     } catch (e) {}
 
-    // 2. إظهار إشعار المتصفح يدوياً حتى أثناء فتح الصفحة
+    // إظهار إشعار المتصفح حتى أثناء فتح الصفحة
     if (Notification.permission === "granted") {
         new Notification(title, {
             body: body,
@@ -2481,7 +2494,10 @@ messaging.onMessage((payload) => {
     }
 });
 
-// 1. تفعيل زر الاشتراك في إشعارات العاجل (متوافق مع Firebase 8.10.1)
+// ==========================================
+// 2. تفعيل زر الاشتراك في إشعارات العاجل (بدون تكرار useServiceWorker)
+// ==========================================
+let swConfigured = false;
 const subBtn = document.getElementById("subscribePushBtn");
 const subBtnText = document.getElementById("subBtnText");
 
@@ -2492,13 +2508,11 @@ if (Notification.permission === "granted" && localStorage.getItem("fcm_subscribe
 
 if (subBtn) {
     subBtn.addEventListener("click", async () => {
-        // 1. إذا كان المتصفح يدعم الإشعارات أم لا
         if (!("Notification" in window)) {
             alert("عذراً، متصفحك الحالي لا يدعم ميزة الإشعارات الفورية.");
             return;
         }
 
-        // 2. إذا كان الزائر قد حظر الإشعارات سابقاً، نرشده لمكان تفعيلها في المتصفح
         if (Notification.permission === "denied") {
             alert(
                 "الإشعارات محظورة حالياً من إعدادات متصفحك.\n\n" +
@@ -2510,7 +2524,6 @@ if (subBtn) {
             return;
         }
 
-        // 3. سؤال الزائر بلطف قبل إظهار نافذة المتصفح الرسمية
         if (Notification.permission === "default") {
             const userWants = confirm("هل ترغب في تفعيل إشعارات الأخبار العاجلة من «بلا حصانة 404» لتصلك فور حدوثها؟");
             if (!userWants) return;
@@ -2526,10 +2539,14 @@ if (subBtn) {
                 return;
             }
 
-            const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
-            messaging.useServiceWorker(swRegistration);
-            messaging.usePublicVapidKey("ضع_مفتاح_VAPID_الخاص_بك_هنا");
+            // تسجيل ملف الخلفية وتمريره لـ Firebase مرة واحدة فقط
+            if (!swConfigured) {
+                const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+                messaging.useServiceWorker(swRegistration);
+                swConfigured = true;
+            }
 
+            // جلب رمز الاشتراك وحفظه في Firestore
             const token = await messaging.getToken();
 
             if (token) {
@@ -2541,7 +2558,12 @@ if (subBtn) {
                 localStorage.setItem("fcm_subscribed", "true");
                 if (subBtnText) subBtnText.textContent = "مفعّل ✓";
                 subBtn.style.background = "#2ea043";
-                alert("تم تفعيل إشعارات عاجل بلا حصانة 404 بنجاح!");
+
+                // إظهار إشعار ترحيبي فوري للتأكيد
+                new Notification("بلا حصانة 404", {
+                    body: "تم تفعيل إشعارات الأخبار العاجلة بنجاح! ستصلك أهم الأخبار فور حدوثها.",
+                    icon: "./icon.png"
+                });
             }
         } catch (error) {
             console.error("خطأ في تفعيل الإشعارات:", error);
@@ -2550,6 +2572,7 @@ if (subBtn) {
         }
     });
 }
+
 
 
 // 2. دالة نشر التقرير وإرسال الإشعار عبر رابط Vercel الفعلي الخاص بك
