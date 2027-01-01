@@ -2397,7 +2397,313 @@ document.addEventListener("click", function (e) {
     if (dropdown && !dropdown.contains(e.target)) {
         dropdown.style.display = "none";
     }
+// ==========================================
+// ب) زر مشاركة الخبر
+// ==========================================
+document.addEventListener("click", (e) => {
+    const shareBtn = e.target.closest(".btn-share-news");
+    if (shareBtn) {
+        e.preventDefault();
+        const newsId = shareBtn.dataset.shareId;
+        const title = shareBtn.dataset.shareTitle || "خبر عاجل عبر Y-TUBE";
 
+        const url = new URL(window.location.origin + window.location.pathname);
+        url.searchParams.set("news", newsId);
+        const shareUrl = url.toString();
+
+        const encUrl = encodeURIComponent(shareUrl);
+        const encText = encodeURIComponent(`🔴 ${title}\n`);
+
+        const overlay = document.getElementById("ytubeShareOverlay");
+        if (overlay) {
+            document.getElementById("ytubeShareNewsTitle").textContent = title;
+            document.getElementById("ytubeShareUrlInput").value = shareUrl;
+
+            document.getElementById("ytubeWaLink").href =
+                `https://api.whatsapp.com/send?text=${encText}${encUrl}`;
+            document.getElementById("ytubeFbLink").href =
+                `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+            document.getElementById("ytubeXLink").href =
+                `https://twitter.com/intent/tweet?text=${encText}&url=${encUrl}`;
+            document.getElementById("ytubeTgLink").href =
+                `https://t.me/share/url?url=${encUrl}&text=${encText}`;
+
+            const copyBtn = document.getElementById("ytubeCopyBtn");
+            if (copyBtn) copyBtn.textContent = "نسخ الرابط";
+
+            overlay.style.setProperty("display", "flex", "important");
+        }
+        return;
+    }
+
+    // ج) إغلاق نافذة المشاركة
+    const overlay = document.getElementById("ytubeShareOverlay");
+    if (overlay && (e.target.closest("#ytubeShareClose") || e.target === overlay)) {
+        overlay.style.setProperty("display", "none", "important");
+        return;
+    }
+
+    // د) نسخ الرابط
+    const copyBtn = e.target.closest("#ytubeCopyBtn");
+    if (copyBtn) {
+        const input = document.getElementById("ytubeShareUrlInput");
+        if (input) {
+            navigator.clipboard.writeText(input.value).then(() => {
+                copyBtn.textContent = "تم النسخ ✓";
+                setTimeout(() => (copyBtn.textContent = "نسخ الرابط"), 2000);
+            }).catch(() => {
+                input.select();
+                document.execCommand("copy");
+                copyBtn.textContent = "تم النسخ ✓";
+                setTimeout(() => (copyBtn.textContent = "نسخ الرابط"), 2000);
+            });
+        }
+    }
+});
+
+// ==========================================
+// إعداد Firebase Messaging
+// ==========================================
+const messaging = firebase.messaging();
+
+const VAPID_KEY =
+    "BI7YIj2Qk0c2I85T9rVTXWhcv-mAELeZ4b-mC5KjcZ30bjKkFKRYLA28b_MmoRF5cYjvzi2Odu8MmYKG4bHsHpA";
+
+// متغير عام لتخزين تسجيل SW بعد نجاحه
+let swRegistration = null;
+
+// ==========================================
+// دالة موحّدة لتسجيل Service Worker
+// ==========================================
+async function ensureServiceWorker() {
+    if (swRegistration) return swRegistration;
+
+    const swUrl = new URL("./firebase-messaging-sw.js", window.location.href).href;
+    const swScope = new URL("./", window.location.href).href;
+
+    swRegistration = await navigator.serviceWorker.register(swUrl, {
+        scope: swScope
+    });
+
+    await navigator.serviceWorker.ready;
+    return swRegistration;
+}
+
+// ==========================================
+// 1. استقبال الرسائل في الموقع (مع الصوت)
+// ==========================================
+messaging.onMessage((payload) => {
+    console.log("رسالة جديدة في الموقع:", payload);
+
+    const title = payload.notification?.title || "عاجل - بلا حصانة 404";
+    const body = payload.notification?.body || "اضغط لقراءة التفاصيل";
+
+    // تشغيل صوت تنبيه
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.25);
+    } catch (e) {}
+
+    // إظهار إشعار المتصفح
+    if (Notification.permission === "granted") {
+        new Notification(title, {
+            body: body,
+            icon: "/BelaHasana404/icon.png"
+        });
+    }
+});
+
+// ==========================================
+// 2. زر الاشتراك في إشعارات العاجل
+// ==========================================
+const subBtn = document.getElementById("subscribePushBtn");
+const subBtnText = document.getElementById("subBtnText");
+
+function updateSubButtonUI(isSubscribed) {
+    if (!subBtn || !subBtnText) return;
+    if (isSubscribed) {
+        subBtnText.textContent = "مفعّل ✓";
+        subBtn.style.background = "#2ea043";
+        subBtn.title = "اضغط لإلغاء الاشتراك في إشعارات العاجل";
+    } else {
+        subBtnText.textContent = "عاجل";
+        subBtn.style.background = "#e63946";
+        subBtn.title = "اضغط لتفعيل إشعارات الأخبار العاجلة";
+    }
+}
+
+// الحالة الأولية للزر
+const initialSubscribed =
+    Notification.permission === "granted" &&
+    localStorage.getItem("fcm_subscribed") === "true";
+updateSubButtonUI(initialSubscribed);
+
+if (subBtn) {
+    subBtn.addEventListener("click", async () => {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+            alert("عذراً، متصفحك الحالي لا يدعم ميزة الإشعارات الفورية.");
+            return;
+        }
+
+        // ===== أولاً: إلغاء الاشتراك =====
+        if (localStorage.getItem("fcm_subscribed") === "true") {
+            const confirmUnsub = confirm(
+                "أنت مشترك حالياً في إشعارات «عاجل 404». هل تريد إلغاء الاشتراك؟"
+            );
+            if (!confirmUnsub) return;
+
+            try {
+                subBtnText.textContent = "...";
+                await ensureServiceWorker();
+
+                const currentToken = await messaging.getToken({
+                    vapidKey: VAPID_KEY,
+                    serviceWorkerRegistration: swRegistration
+                });
+
+                if (currentToken) {
+                    await db.collection("subscribers").doc(currentToken).delete().catch(() => {});
+                    await messaging.deleteToken(currentToken).catch(() => {});
+                }
+
+                localStorage.removeItem("fcm_subscribed");
+                updateSubButtonUI(false);
+                alert("تم إلغاء اشتراكك في إشعارات العاجل بنجاح.");
+            } catch (err) {
+                console.error("خطأ أثناء إلغاء الاشتراك:", err);
+                localStorage.removeItem("fcm_subscribed");
+                updateSubButtonUI(false);
+            }
+            return;
+        }
+
+        // ===== ثانياً: تفعيل الاشتراك =====
+        if (Notification.permission === "denied") {
+            alert(
+                "الإشعارات محظورة حالياً من إعدادات متصفحك.\n\n" +
+                "لتفعيلها بسهولة:\n" +
+                "1. اضغط على أيقونة القفل (🔒) أو الإعدادات بجانب رابط الموقع في الأعلى.\n" +
+                "2. فعّل خيار (الإشعارات / Notifications) إلى السماح (Allow).\n" +
+                "3. أعد تحديث الصفحة واضغط على زر عاجل مجدداً."
+            );
+            return;
+        }
+
+        if (Notification.permission === "default") {
+            const userWants = confirm(
+                "هل ترغب في تفعيل إشعارات الأخبار العاجلة من «بلا حصانة 404» لتصلك فور حدوثها؟"
+            );
+            if (!userWants) return;
+        }
+
+        try {
+            subBtnText.textContent = "...";
+            const permission = await Notification.requestPermission();
+
+            if (permission !== "granted") {
+                alert(
+                    "لم يتم منح الإذن. يمكنك تفعيل الإشعارات في أي وقت بالضغط على أيقونة القفل 🔒 بجانب رابط الموقع في الأعلى."
+                );
+                updateSubButtonUI(false);
+                return;
+            }
+
+            await ensureServiceWorker();
+
+            const token = await messaging.getToken({
+                vapidKey: VAPID_KEY,
+                serviceWorkerRegistration: swRegistration
+            });
+
+            if (!token) {
+                throw new Error("لم يتم الحصول على التوكن");
+            }
+
+            await db.collection("subscribers").doc(token).set({
+                token: token,
+                subscribedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            localStorage.setItem("fcm_subscribed", "true");
+            updateSubButtonUI(true);
+
+            new Notification("بلا حصانة 404", {
+                body: "تم تفعيل إشعارات الأخبار العاجلة بنجاح! ستصلك أهم الأخبار فور حدوثها.",
+                icon: "/BelaHasana404/icon.png"
+            });
+        } catch (error) {
+            console.error("خطأ في تفعيل الإشعارات:", error);
+            updateSubButtonUI(false);
+            alert(
+                "تعذر تفعيل الإشعارات: " + error.message + "\n\n" +
+                "ملاحظة لمستخدمي متصفح Edge: تأكد من تفعيل خيار (استخدام خدمات Google للإشعارات الفورية) في إعدادات الخصوصية بالمتصفح."
+            );
+        }
+    });
+}
+
+// ==========================================
+// 3. دالة نشر التقرير وإرسال الإشعار عبر Vercel
+// ==========================================
+async function publishReport() {
+    if (!currentJournalist || currentJournalist.status !== "active") {
+        return alert("غير مصرح لك بالنشر.");
+    }
+
+    const title = document.getElementById("reportTitle").value.trim();
+    const content = document.getElementById("reportContent").value.trim();
+    const image = document.getElementById("reportImage").value.trim();
+    const isBreaking = document.getElementById("reportIsBreaking").checked;
+
+    if (!title || !content) return alert("يرجى إدخال العنوان والمحتوى");
+    if (image && !isValidHttpUrl(image)) return alert("رابط الصورة غير صالح");
+
+    try {
+        const docRef = await db.collection("news_reports").add({
+            title: title,
+            image: image,
+            content: content,
+            isBreaking: isBreaking,
+            authorUid: auth.currentUser.uid,
+            authorName: currentJournalist.name,
+            authorPhoto: currentJournalist.photo,
+            pressId: currentJournalist.pressId,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // إرسال إشعار عاجل عبر دالة Vercel
+        // ⚠️ تأكد من المسار الصحيح للدالة (مثال: /api/send أو /send)
+        if (isBreaking) {
+            fetch("https://belahasana404-4aoa.vercel.app/api/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    secret: "BELA_HASANA_SECRET_404",
+                    title: title,
+                    summary: content.substring(0, 120),
+                    newsId: docRef.id
+                })
+            }).catch((err) => console.error("خطأ في إرسال إشعار Vercel:", err));
+        }
+
+        document.getElementById("reportTitle").value = "";
+        document.getElementById("reportContent").value = "";
+        document.getElementById("reportImage").value = "";
+        document.getElementById("reportIsBreaking").checked = false;
+        alert("تم نشر التقرير بنجاح");
+    } catch (err) {
+        console.error("publishReport:", err);
+        alert("تعذر النشر: " + err.message);
+    }
+}
    
   </script
 
