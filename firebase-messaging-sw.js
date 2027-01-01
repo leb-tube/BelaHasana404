@@ -1,5 +1,5 @@
- importScripts('https://gstatic.com');
-importScripts('https://gstatic.com');
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
 const firebaseConfig = {
   apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
@@ -11,17 +11,15 @@ const firebaseConfig = {
   measurementId: "G-VKB3R3QDH2"
 };
 
-// تفعيل التطبيق بالبيانات أعلاه (هذا السطر ضروري جداً)
 firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
 
-// 1. استقبال وعرض الإشعار عندما يكون موقع "بلا حصانة 404" مغلقاً أو في الخلفية
 messaging.onBackgroundMessage((payload) => {
   const notificationTitle = payload.notification?.title || "عاجل - بلا حصانة 404";
   const notificationOptions = {
     body: payload.notification?.body || "اضغط لقراءة التفاصيل",
-    icon: './logo.png', // يفضل رفع صورة PNG باسم logo.png بجانب الملف
+    icon: './logo.png',
     data: {
       url: payload.data?.url || 'https://github.io'
     }
@@ -30,7 +28,6 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
-// 2. فتح رابط الخبر العاجل عند ضغط الزائر على الإشعار
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = event.notification.data?.url || 'https://github.io';
