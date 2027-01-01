@@ -1822,9 +1822,26 @@ let timeOffset = 0;
         n = document.getElementById("bellBtn"),
         o = document.getElementById("notificationsDropdown");
     if (!n || !o) return;
+
     let a = 0,
         c = !0;
-    const l = new Audio("https://mixkit.co");
+
+    // رابط ملف الصوت المباشر من مستودعك على GitHub
+    const notifSound = new Audio("https://github.com/leb-tube/BelaHasana404/blob/main/NOT-3.wav");
+    notifSound.preload = "auto";
+    notifSound.volume = 1.0;
+
+    // فك قفل الصوت تلقائياً عند أول نقرة أو لمسة للزائر في الموقع
+    const unlockAudio = () => {
+        notifSound.play().then(() => {
+            notifSound.pause();
+            notifSound.currentTime = 0;
+        }).catch(() => {});
+        document.removeEventListener("click", unlockAudio);
+        document.removeEventListener("touchstart", unlockAudio);
+    };
+    document.addEventListener("click", unlockAudio);
+    document.addEventListener("touchstart", unlockAudio);
 
     db.collection("news_reports")
         .orderBy("createdAt", "desc")
@@ -1847,19 +1864,19 @@ let timeOffset = 0;
                             : "";
                         const fallbackImg = "https://placehold.co";
                         const notifHtml = `
-                            <div class="eachNotificationHolder" id="notif-${docId}">
-                                <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
-                                    <div class="imageHolder">
-                                        <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
-                                    </div>
-                                    <div class="descriptionHolder">
-                                        <div class="innerDescriptionHolder">
-                                            <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
-                                            <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>`;
+            <div class="eachNotificationHolder" id="notif-${docId}">
+              <a class="openInNewTab" href="#news-${docId}" onclick="goToNewsCard(event, '${docId}')">
+                <div class="imageHolder">
+                  <img src="${data.image || fallbackImg}" alt="صورة الخبر" onerror="this.onerror=null; this.src='${fallbackImg}';" />
+                </div>
+                <div class="descriptionHolder">
+                  <div class="innerDescriptionHolder">
+                    <h4>${breakingBadge}${data.title || "تقرير صحافي جديد"}</h4>
+                    <span class="time">${data.authorName ? data.authorName + " • " : ""}${timeStr}</span>
+                  </div>
+                </div>
+              </a>
+            </div>`;
                         if (c) {
                             if (e) e.insertAdjacentHTML("beforeend", notifHtml);
                         } else {
@@ -1869,7 +1886,9 @@ let timeOffset = 0;
                                 t.textContent = a;
                                 t.style.display = "inline-block";
                             }
-                            l.play().catch(function () {});
+                            // تشغيل نغمة الجرس عند وصول خبر جديد
+                            notifSound.currentTime = 0;
+                            notifSound.play().catch(function () {});
                         }
                     }
                 });
@@ -1879,7 +1898,7 @@ let timeOffset = 0;
                 console.error("خطأ في جلب الإشعارات:", err);
             }
         );
-})(); // <-- إغلاق دالة الإشعارات بشكل سليم 100%
+})();
 
  
 
