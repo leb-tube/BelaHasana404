@@ -664,9 +664,8 @@
         alert("تعذر التحديث: " + error.message);
     }
 }
-
-    
-<script>
+  </script>
+  <script>
 // عرض الصلوات الخمس المخزنة والتحكم بتفعيلها أو وقتها المخصص
 db.collection("scheduled_adhans").onSnapshot((snapshot) => {
     const listEl = document.getElementById("adhanSchedulesList");
@@ -706,7 +705,5 @@ async function saveGlobalAdhanUrl() {
     alert("✅ تم تحديث رابط الأذان لجميع الصلوات!");
 }
 </script>
-
-  </script>
 </body>
 </html>
