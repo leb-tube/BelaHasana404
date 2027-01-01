@@ -32,6 +32,9 @@
             rel="stylesheet"
         />
         <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+        import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+
     </head>
   
     <style>
@@ -2455,9 +2458,19 @@ document.addEventListener("click", function (e) {
         }
     }
 });
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, doc, setDoc, serverTimestamp } from "https://gstatic.com";
-import { getMessaging, getToken } from "https://gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+  getMessaging,
+  getToken
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
