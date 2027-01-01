@@ -2460,10 +2460,72 @@ document.addEventListener("click", function (e) {
     }
 });
 
+// ===== إعداد Firebase Messaging =====
 const messaging = firebase.messaging();
- 
-messaging.usePublicVapidKey("BI7YIj2Qk0c2I85T9rVTXWhcv-mAELeZ4b-mC5KjcZ30bjKkFKRYLA28b_MmoRF5cYjvzi2Odu8MmYKG4bHsHpA");
 
+const VAPID_KEY = "BI7YIj2Qk0c2I85T9rVTXWhcv-mAELeZ4b-mC5KjcZ30bjKkFKRYLA28b_MmoRF5cYjvzi2Odu8MmYKG4bHsHpA";
+
+async function initFirebaseMessaging() {
+  try {
+    // 1) حساب مسار Service Worker حسب مسار الصفحة الحالي
+    //    على GitHub Pages يصبح: /BelaHasana404/firebase-messaging-sw.js
+    const swUrl = new URL('./firebase-messaging-sw.js', window.location.href).href;
+    const swScope = new URL('./', window.location.href).href;
+
+    // 2) تسجيل Service Worker
+    const swRegistration = await navigator.serviceWorker.register(swUrl, {
+      scope: swScope
+    });
+
+    // 3) انتظار جاهزية الـ SW
+    await navigator.serviceWorker.ready;
+
+    // 4) طلب إذن الإشعارات
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      console.warn('لم يتم منح إذن الإشعارات');
+      return null;
+    }
+
+    // 5) الحصول على التوكن مع تمرير التسجيل
+    const token = await messaging.getToken({
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: swRegistration
+    });
+
+    if (token) {
+      console.log('FCM Token:', token);
+    } else {
+      console.warn('لم يتم الحصول على التوكن');
+    }
+
+    return token;
+
+  } catch (error) {
+    console.error('فشل تسجيل Service Worker أو الحصول على التوكن:', error);
+    return null;
+  }
+}
+
+// تشغيل عند تحميل الصفحة
+window.addEventListener('load', () => {
+  initFirebaseMessaging();
+});
+
+// استقبال الرسائل أثناء فتح الموقع
+messaging.onMessage((payload) => {
+  console.log('رسالة جديدة في الموقع:', payload);
+
+  const title = payload.notification?.title || 'عاجل - بلا حصانة 404';
+  const body = payload.notification?.body || 'اضغط لقراءة التفاصيل';
+
+  if (Notification.permission === 'granted') {
+    new Notification(title, {
+      body: body,
+      icon: '/BelaHasana404/icon.png'
+    });
+  }
+});
 // ==========================================
 // 1. استقبال الإشعارات والصوت عندما يكون الزائر فاتحاً للموقع أمامه
 // ==========================================
