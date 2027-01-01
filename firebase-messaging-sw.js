@@ -21,7 +21,7 @@ messaging.onBackgroundMessage((payload) => {
   const notificationTitle = payload.notification?.title || "عاجل - بلا حصانة 404";
   const notificationOptions = {
     body: payload.notification?.body || "اضغط لقراءة التفاصيل",
-    icon: './logo.svg', // يفضل رفع صورة PNG باسم logo.png بجانب الملف
+    icon: './logo.png', // يفضل رفع صورة PNG باسم logo.png بجانب الملف
     data: {
       url: payload.data?.url || 'https://github.io'
     }
