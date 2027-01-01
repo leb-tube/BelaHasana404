@@ -1,7 +1,6 @@
-﻿const admin = require("firebase-admin");
+const admin = require("firebase-admin");
 
 if (!admin.apps.length) {
-  // يتم جلب مفتاح الخدمة السري من إعدادات Environment Variables في Vercel
   const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount)
@@ -9,8 +8,8 @@ if (!admin.apps.length) {
 }
 
 module.exports = async (req, res) => {
-  // السماح لموقعك على GitHub Pages بالاتصال بهذا الرابط
-  res.setHeader("Access-Control-Allow-Origin", "https://leb-tube.github.io/BelaHasana404/belahasana");
+  // 1. النطاق الجذري فقط (بدون مسار المجلدات) لكي يقبله المتصفح
+  res.setHeader("Access-Control-Allow-Origin", "https://leb-tube.github.io");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -42,7 +41,8 @@ module.exports = async (req, res) => {
         body: summary || "اضغط لقراءة التفاصيل"
       },
       data: {
-        url: `https://leb-tube.github.io/BelaHasana404/belahasana{newsId}`
+        // 2. الرابط الكامل لصفحتك مع امتداد .html وعلامة ?id=
+        url: `https://github.io{newsId}`
       },
       tokens: tokens
     };
