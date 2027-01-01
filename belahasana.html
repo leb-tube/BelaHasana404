@@ -2435,6 +2435,121 @@ document.addEventListener("click", function (e) {
         }
     }
 });
+import { initializeApp } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, doc, setDoc, serverTimestamp } from "https://gstatic.com";
+import { getMessaging, getToken } from "https://gstatic.com";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
+  authDomain: "firebaseapp.com",
+  projectId: "belahasana404",
+  storageBucket: "belahasana404.firebasestorage.app",
+  messagingSenderId: "94753126610",
+  appId: "1:94753126610:web:01464959716de83989950b",
+  measurementId: "G-VKB3R3QDH2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const messaging = getMessaging(app);
+
+// ==========================================
+// 1. دالة اشتراك الزوار في إشعارات العاجل
+// ==========================================
+const subBtn = document.getElementById("subscribePushBtn");
+const subBtnText = document.getElementById("subBtnText");
+
+if (Notification.permission === "granted" && localStorage.getItem("fcm_subscribed") === "true") {
+  if (subBtnText) subBtnText.textContent = "مفعّل ✓";
+  if (subBtn) subBtn.style.background = "#2ea043";
+}
+
+if (subBtn) {
+  subBtn.addEventListener("click", async () => {
+    try {
+      if (subBtnText) subBtnText.textContent = "...";
+      const permission = await Notification.requestPermission();
+
+      if (permission !== "granted") {
+        alert("يرجى السماح بالإشعارات من المتصفح لتصلك الأخبار العاجلة.");
+        if (subBtnText) subBtnText.textContent = "عاجل";
+        return;
+      }
+
+      const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+      const token = await getToken(messaging, {
+        vapidKey: "ضع_مفتاح_VAPID_الخاص_بك_هنا",
+        serviceWorkerRegistration: swRegistration
+      });
+
+      if (token) {
+        await setDoc(doc(db, "subscribers", token), {
+          token: token,
+          subscribedAt: serverTimestamp()
+        });
+
+        localStorage.setItem("fcm_subscribed", "true");
+        if (subBtnText) subBtnText.textContent = "مفعّل ✓";
+        subBtn.style.background = "#2ea043";
+        alert("تم تفعيل إشعارات عاجل بلا حصانة 404 بنجاح!");
+      }
+    } catch (error) {
+      console.error("خطأ في الاشتراك:", error);
+      if (subBtnText) subBtnText.textContent = "عاجل";
+      alert("حدث خطأ أثناء تفعيل الإشعارات.");
+    }
+  });
+}
+
+// ==========================================
+// 2. دالة نشر التقرير وإرسال الإشعار العاجل تلقائياً
+// ==========================================
+window.publishReport = async function () {
+  const title = document.getElementById("reportTitle").value.trim();
+  const image = document.getElementById("reportImage").value.trim();
+  const content = document.getElementById("reportContent").value.trim();
+  const isUrgent = document.getElementById("reportIsBreaking").checked;
+
+  if (!title || !content) {
+    alert("يرجى كتابة عنوان التقرير ونصه قبل النشر.");
+    return;
+  }
+
+  try {
+    // حفظ التقرير في مجموعة news-404 في Firestore
+    const docRef = await addDoc(collection(db, "news-404"), {
+      title: title,
+      image: image || "",
+      summary: content.substring(0, 140),
+      content: content,
+      isUrgent: isUrgent,
+      createdAt: serverTimestamp()
+    });
+
+    // إذا كان الخبر محدداً كـ "عاجل"، نرسل إشعار المتصفح للجميع
+    if (isUrgent) {
+      await fetch("https://vercel.app", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          secret: "BELA_HASANA_SECRET_404", // كلمة سر تطابق الكود في Vercel
+          title: title,
+          summary: content.substring(0, 120),
+          newsId: docRef.id
+        })
+      });
+    }
+
+    alert("تم نشر التقرير بنجاح!");
+    document.getElementById("reportTitle").value = "";
+    document.getElementById("reportImage").value = "";
+    document.getElementById("reportContent").value = "";
+    document.getElementById("reportIsBreaking").checked = false;
+  } catch (error) {
+    console.error("خطأ أثناء النشر:", error);
+    alert("حدث خطأ أثناء حفظ التقرير.");
+  }
+};
 
         </script
 
