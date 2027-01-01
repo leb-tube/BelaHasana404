@@ -2461,6 +2461,25 @@ document.addEventListener("click", function (e) {
 });
 
 const messaging = firebase.messaging();
+// استقبال الإشعارات الفورية عندما يكون الزائر فاتحاً للموقع أمامه
+messaging.onMessage((payload) => {
+    const title = payload.notification?.title || "عاجل 404";
+    const body = payload.notification?.body || "";
+
+    // 1. تشغيل صوت التنبيه الخاص بموقعك (استبدل المسار بملف الصوت لديك أو استخدم نغمة بسيطة)
+    try {
+        const audio = new Audio("https://mixkit.co");
+        audio.play().catch(() => {}); // يتجنب الخطأ إذا منع المتصفح التشغيل التلقائي للصوت
+    } catch (e) {}
+
+    // 2. إظهار إشعار المتصفح يدوياً حتى أثناء فتح الصفحة
+    if (Notification.permission === "granted") {
+        new Notification(title, {
+            body: body,
+            icon: "./icon.png"
+        });
+    }
+});
 
 // 1. تفعيل زر الاشتراك في إشعارات العاجل (متوافق مع Firebase 8.10.1)
 const subBtn = document.getElementById("subscribePushBtn");
