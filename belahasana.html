@@ -2492,19 +2492,43 @@ if (Notification.permission === "granted" && localStorage.getItem("fcm_subscribe
 
 if (subBtn) {
     subBtn.addEventListener("click", async () => {
+        // 1. إذا كان المتصفح يدعم الإشعارات أم لا
+        if (!("Notification" in window)) {
+            alert("عذراً، متصفحك الحالي لا يدعم ميزة الإشعارات الفورية.");
+            return;
+        }
+
+        // 2. إذا كان الزائر قد حظر الإشعارات سابقاً، نرشده لمكان تفعيلها في المتصفح
+        if (Notification.permission === "denied") {
+            alert(
+                "الإشعارات محظورة حالياً من إعدادات متصفحك.\n\n" +
+                "لتفعيلها بسهولة:\n" +
+                "1. اضغط على أيقونة القفل (🔒) أو الإعدادات بجانب رابط الموقع في الأعلى.\n" +
+                "2. فعّل خيار (الإشعارات / Notifications) إلى السماح (Allow).\n" +
+                "3. أعد تحديث الصفحة واضغط على زر عاجل مجدداً."
+            );
+            return;
+        }
+
+        // 3. سؤال الزائر بلطف قبل إظهار نافذة المتصفح الرسمية
+        if (Notification.permission === "default") {
+            const userWants = confirm("هل ترغب في تفعيل إشعارات الأخبار العاجلة من «بلا حصانة 404» لتصلك فور حدوثها؟");
+            if (!userWants) return;
+        }
+
         try {
             if (subBtnText) subBtnText.textContent = "...";
             const permission = await Notification.requestPermission();
 
             if (permission !== "granted") {
-                alert("يرجى السماح بالإشعارات من المتصفح لتصلك الأخبار العاجلة.");
+                alert("لم يتم منح الإذن. يمكنك تفعيل الإشعارات في أي وقت بالضغط على أيقونة القفل 🔒 بجانب رابط الموقع في الأعلى.");
                 if (subBtnText) subBtnText.textContent = "عاجل";
                 return;
             }
 
             const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
             messaging.useServiceWorker(swRegistration);
-            messaging.usePublicVapidKey("BI7YIj2Qk0c2I85T9rVTXWhcv-mAELeZ4b-mC5KjcZ30bjKkFKRYLA28b_MmoRF5cYjvzi2Odu8MmYKG4bHsHpA");
+            messaging.usePublicVapidKey("ضع_مفتاح_VAPID_الخاص_بك_هنا");
 
             const token = await messaging.getToken();
 
@@ -2526,6 +2550,7 @@ if (subBtn) {
         }
     });
 }
+
 
 // 2. دالة نشر التقرير وإرسال الإشعار عبر رابط Vercel الفعلي الخاص بك
 async function publishReport() {
