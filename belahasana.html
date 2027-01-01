@@ -2501,18 +2501,66 @@ let swConfigured = false;
 const subBtn = document.getElementById("subscribePushBtn");
 const subBtnText = document.getElementById("subBtnText");
 
-if (Notification.permission === "granted" && localStorage.getItem("fcm_subscribed") === "true") {
-    if (subBtnText) subBtnText.textContent = "مفعّل ✓";
-    if (subBtn) subBtn.style.background = "#2ea043";
+// دالة تحديث شكل ولون الزر حسب حالة الاشتراك
+function updateSubButtonUI(isSubscribed) {
+    if (!subBtn || !subBtnText) return;
+    if (isSubscribed) {
+        subBtnText.textContent = "مفعّل ✓";
+        subBtn.style.background = "#2ea043";
+        subBtn.title = "اضغط لإلغاء الاشتراك في إشعارات العاجل";
+    } else {
+        subBtnText.textContent = "عاجل";
+        subBtn.style.background = "#e63946";
+        subBtn.title = "اضغط لتفعيل إشعارات الأخبار العاجلة";
+    }
 }
+
+// ضبط الحالة الأولية للزر عند فتح الصفحة
+const initialSubscribed = Notification.permission === "granted" && localStorage.getItem("fcm_subscribed") === "true";
+updateSubButtonUI(initialSubscribed);
 
 if (subBtn) {
     subBtn.addEventListener("click", async () => {
-        if (!("Notification" in window)) {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
             alert("عذراً، متصفحك الحالي لا يدعم ميزة الإشعارات الفورية.");
             return;
         }
 
+        // ==========================================
+        // أولاً: إلغاء الاشتراك إذا كان مفعّلاً بالفعل
+        // ==========================================
+        if (localStorage.getItem("fcm_subscribed") === "true") {
+            const confirmUnsub = confirm("أنت مشترك حالياً في إشعارات «عاجل 404». هل تريد إلغاء الاشتراك؟");
+            if (!confirmUnsub) return;
+
+            try {
+                subBtnText.textContent = "...";
+                if (!swConfigured) {
+                    const swReg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+                    messaging.useServiceWorker(swReg);
+                    swConfigured = true;
+                }
+
+                const currentToken = await messaging.getToken();
+                if (currentToken) {
+                    await db.collection("subscribers").doc(currentToken).delete().catch(() => {});
+                    await messaging.deleteToken(currentToken).catch(() => {});
+                }
+
+                localStorage.removeItem("fcm_subscribed");
+                updateSubButtonUI(false);
+                alert("تم إلغاء اشتراكك في إشعارات العاجل بنجاح.");
+            } catch (err) {
+                console.error("خطأ أثناء إلغاء الاشتراك:", err);
+                localStorage.removeItem("fcm_subscribed");
+                updateSubButtonUI(false);
+            }
+            return;
+        }
+
+        // ==========================================
+        // ثانياً: تفعيل الاشتراك للمشترك الجديد
+        // ==========================================
         if (Notification.permission === "denied") {
             alert(
                 "الإشعارات محظورة حالياً من إعدادات متصفحك.\n\n" +
@@ -2530,23 +2578,21 @@ if (subBtn) {
         }
 
         try {
-            if (subBtnText) subBtnText.textContent = "...";
+            subBtnText.textContent = "...";
             const permission = await Notification.requestPermission();
 
             if (permission !== "granted") {
                 alert("لم يتم منح الإذن. يمكنك تفعيل الإشعارات في أي وقت بالضغط على أيقونة القفل 🔒 بجانب رابط الموقع في الأعلى.");
-                if (subBtnText) subBtnText.textContent = "عاجل";
+                updateSubButtonUI(false);
                 return;
             }
 
-            // تسجيل ملف الخلفية وتمريره لـ Firebase مرة واحدة فقط
             if (!swConfigured) {
                 const swRegistration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
                 messaging.useServiceWorker(swRegistration);
                 swConfigured = true;
             }
 
-            // جلب رمز الاشتراك وحفظه في Firestore
             const token = await messaging.getToken();
 
             if (token) {
@@ -2556,10 +2602,8 @@ if (subBtn) {
                 });
 
                 localStorage.setItem("fcm_subscribed", "true");
-                if (subBtnText) subBtnText.textContent = "مفعّل ✓";
-                subBtn.style.background = "#2ea043";
+                updateSubButtonUI(true);
 
-                // إظهار إشعار ترحيبي فوري للتأكيد
                 new Notification("بلا حصانة 404", {
                     body: "تم تفعيل إشعارات الأخبار العاجلة بنجاح! ستصلك أهم الأخبار فور حدوثها.",
                     icon: "./icon.png"
@@ -2567,15 +2611,18 @@ if (subBtn) {
             }
         } catch (error) {
             console.error("خطأ في تفعيل الإشعارات:", error);
-            if (subBtnText) subBtnText.textContent = "عاجل";
-            alert("تعذر تفعيل الإشعارات: " + error.message);
+            updateSubButtonUI(false);
+            alert(
+                "تعذر تفعيل الإشعارات: " + error.message + "\n\n" +
+                "ملاحظة لمستخدمي متصفح Edge: تأكد من تفعيل خيار (استخدام خدمات Google للإشعارات الفورية) في إعدادات الخصوصية بالمتصفح."
+            );
         }
     });
 }
 
-
-
-// 2. دالة نشر التقرير وإرسال الإشعار عبر رابط Vercel الفعلي الخاص بك
+// ==========================================
+// ثالثاً: دالة نشر التقرير وإرسال الإشعار عبر رابط Vercel الكامل
+// ==========================================
 async function publishReport() {
     if (!currentJournalist || "active" !== currentJournalist.status)
         return alert("غير مصرح لك بالنشر.");
@@ -2601,7 +2648,7 @@ async function publishReport() {
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         });
 
-        // إرسال إشعار المتصفح فوراً عبر رابط Vercel الفعلي الخاص بمشروعك
+        // الرابط الكامل لمشروعك على Vercel مع مسار دالة الإرسال
         if (isBreaking) {
             fetch("https://vercel.app", {
                 method: "POST",
@@ -2626,8 +2673,7 @@ async function publishReport() {
     }
 }
 
-
-        </script
+  </script
 
 
     </body>
