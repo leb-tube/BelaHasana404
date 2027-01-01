@@ -1,31 +1,33 @@
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+importScripts('https://gstatic.com');
+importScripts('https://gstatic.com');
 
-const firebaseConfig = {
+firebase.initializeApp({
   apiKey: "AIzaSyCH0YSVkk4jJWQVV1bmFb_BdLX_ftas7FI",
-  authDomain: "belahasana404.firebaseapp.com",
+  authDomain: "firebaseapp.com",
   projectId: "belahasana404",
   storageBucket: "belahasana404.firebasestorage.app",
   messagingSenderId: "94753126610",
   appId: "1:94753126610:web:01464959716de83989950b",
   measurementId: "G-VKB3R3QDH2"
-};
-
-firebase.initializeApp(firebaseConfig);
+});
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage((payload) => {
+// الدالة الصحيحة لإصدار Firebase 8.10.1 عند إغلاق الموقع
+messaging.setBackgroundMessageHandler((payload) => {
   const notificationTitle = payload.notification?.title || "عاجل - بلا حصانة 404";
   const notificationOptions = {
     body: payload.notification?.body || "اضغط لقراءة التفاصيل",
-    icon: './logo.png',
+    icon: './icon.png',
+    badge: './icon.png',
+    vibrate: [200, 100, 200],
+    requireInteraction: true,
     data: {
       url: payload.data?.url || 'https://github.io'
     }
   };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 self.addEventListener('notificationclick', (event) => {
