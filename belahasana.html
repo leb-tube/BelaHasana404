@@ -2442,59 +2442,5 @@ document.addEventListener("click", function (e) {
 });
 
         </script
-
-
-
-  <script>
-    const proxyBase = "https://broad-king-d9ca.gannaharfile.workers.dev/";
-    const originalStreamUrl = "https://live2.alalam.ir/alalam.m3u8";
-    const proxiedUrl = `${proxyBase}?url=${encodeURIComponent(originalStreamUrl)}`;
-
-    console.log("Proxied URL:", proxiedUrl);
-
-    const video = document.getElementById("videoPlayer");
-    const status = document.getElementById("status");
-
-    if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls({ debug: true });
-      hls.loadSource(proxiedUrl);
-      hls.attachMedia(video);
-
-      hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-        console.log("✅ Manifest parsed — levels:", data.levels.length);
-        status.textContent = `جاهز — ${data.levels.length} جودات متاحة`;
-        video.play().catch(e => console.warn("Autoplay blocked:", e));
-      });
-
-      hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
-        console.log("Level loaded:", data.level, data.details);
-      });
-
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        console.error("❌ HLS:", data.type, data.details, "fatal:", data.fatal);
-        status.textContent = `خطأ: ${data.details}`;
-
-        if (data.fatal) {
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            console.warn("Retrying network...");
-            hls.startLoad();
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            console.warn("Recovering media...");
-            hls.recoverMediaError();
-          } else {
-            hls.destroy();
-          }
-        }
-      });
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = proxiedUrl;
-      status.textContent = "تشغيل أصلي (Safari)";
-    } else {
-      status.textContent = "المتصفح لا يدعم HLS";
-    }
-  </script>
-
-
-
     </body>
 </html>
