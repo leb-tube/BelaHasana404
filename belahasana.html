@@ -1383,63 +1383,209 @@ height: clamp(24px, 3vw, 42px);
                 } ${muted ? "muted" : ""} preload="metadata"
                     style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
             }
+/* ============================================================
+   إعدادات الـ Worker
+   ============================================================ */
+const PROXY_BASE = "https://broad-king-d9ca.gannaharfile.workers.dev/";
 
-            /* التشغيل الرئيسي — يقبل كائن الفيديو كاملاً */
-            function playVideo(videoData) {
-                window.currentPlayingVideoData = videoData;
-                if (window.isAdhanPlaying) return;
-        
-                const n = document.getElementById("mainVideoPlayer");
-                document.getElementById("currentVideoTitle").textContent =
-                    videoData.title || "";
+/**
+ * يحوّل أي رابط بث إلى رابط مُموَّه عبر الـ Worker.
+ * - يتجاهل الروابط المُموَّهة مسبقاً (منع التمويه المزدوج)
+ * - يتجاهل blob: و data: (لا تحتاج Worker)
+ */
+function toProxiedUrl(url) {
+  if (!url) return url;
+  if (typeof url !== "string") return url;
+  if (url.startsWith(PROXY_BASE)) return url;
+  if (url.startsWith("blob:") || url.startsWith("data:")) return url;
+  return `${PROXY_BASE}?url=${encodeURIComponent(url)}`;
+}
 
-                // 1) نظّف كل المشغّلات السابقة فوراً
-                destroyAllHlsInstances();
-                const myGen = ++currentGeneration;
+/* ============================================================
+   إدارة نسخ HLS (لمنع التسريب عند تبديل القنوات)
+   ============================================================ */
+let currentGeneration = 0;
+const activeHlsInstances = new Set();
 
-                // 2) وضع الشاشة المقسمة (2-4 قنوات)
-                if (
-                    videoData.isSplit &&
-                    Array.isArray(videoData.streams) &&
-                    videoData.streams.length >= 2
-                ) {
-                    const streams = videoData.streams.slice(0, 4);
-                    const gridClass = streams.length === 2 ? "grid-2" : "grid-4";
+function destroyAllHlsInstances() {
+  activeHlsInstances.forEach((hls) => {
+    try {
+      hls.destroy();
+    } catch (e) {
+      console.warn("HLS destroy error:", e);
+    }
+  });
+  activeHlsInstances.clear();
+}
 
-                    n.innerHTML = `<div class="split-screen ${gridClass}">${streams
-                        .map(
-                            (s, i) => `
-                        <div class="split-cell" data-stream-index="${i}">
-                            <div class="split-media"></div>
-                            <div class="split-label">${esc(
-                                s.title || "قناة " + (i + 1),
-                            )}</div>
-                        </div>`,
-                        )
-                        .join("")}</div>`;
+/* ============================================================
+   إنشاء مشغّل بث واحد داخل حاوية
+   ============================================================ */
+function createStreamPlayer(container, url, options = {}) {
+  const { muted = false, autoplay = true, generation = currentGeneration } =
+    options;
 
-                    streams.forEach((s, i) => {
-                        const cell = n.querySelector(
-                            `.split-cell[data-stream-index="${i}"] .split-media`,
-                        );
-                        if (!cell) return;
-                        createStreamPlayer(cell, s.url, {
-                            muted: i > 0, // القناة الرئيسية فقط بالصوت
-                            autoplay: true,
-                            generation: myGen,
-                        });
-                    });
-                    return;
-                }
+  if (!container || !url) {
+    console.warn("createStreamPlayer: missing container or url");
+    return null;
+  }
 
-                // 3) وضع الفيديو الواحد (السلوك القديم)
-                createStreamPlayer(n, videoData.videoUrl, {
-                    muted: false,
-                    autoplay: true,
-                    generation: myGen,
-                });
-            }
+  // ✅ التمويه عبر الـ Worker
+  const proxiedUrl = toProxiedUrl(url);
+  console.log("▶️ createStreamPlayer:", url, "→", proxiedUrl);
 
+  // أنشئ عنصر الفيديو
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.muted = muted;
+  video.autoplay = autoplay;
+  video.style.width = "100%";
+  video.style.height = "100%";
+  video.style.background = "#000";
+  video.style.display = "block";
+
+  container.innerHTML = "";
+  container.appendChild(video);
+
+  // حالة: HLS.js مدعوم
+  if (window.Hls && Hls.isSupported()) {
+    const hls = new Hls({
+      debug: false,
+      enableWorker: true,
+      lowLatencyMode: true,
+      backBufferLength: 30,
+    });
+
+    activeHlsInstances.add(hls);
+
+    hls.loadSource(proxiedUrl);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+      console.log(
+        `✅ Manifest parsed (gen ${generation}) — levels: ${data.levels.length}`,
+      );
+      if (autoplay) {
+        video.play().catch((e) => {
+          console.warn("Autoplay blocked:", e.message);
+          // إذا مُنع التشغيل التلقائي، أظهر زر تشغيل
+          video.controls = true;
+        });
+      }
+    });
+
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      // تجاهل الأخطاء من نسخ قديمة
+      if (generation !== currentGeneration) return;
+
+      console.error(
+        `❌ HLS error (gen ${generation}):`,
+        data.type,
+        data.details,
+        "fatal:",
+        data.fatal,
+      );
+
+      if (data.fatal) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          console.warn("Retrying network load...");
+          hls.startLoad();
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          console.warn("Recovering media error...");
+          hls.recoverMediaError();
+        } else {
+          hls.destroy();
+          activeHlsInstances.delete(hls);
+          // أظهر رسالة خطأ للمستخدم
+          const msg = document.createElement("div");
+          msg.textContent = "تعذّر تشغيل البث — حاول مرة أخرى";
+          msg.style.cssText =
+            "color:#fff;background:rgba(0,0,0,0.7);padding:12px;" +
+            "text-align:center;font-family:sans-serif;";
+          container.appendChild(msg);
+        }
+      }
+    });
+
+    return hls;
+  }
+
+  // حالة: Safari — دعم أصلي لـ HLS
+  if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = proxiedUrl;
+    if (autoplay) {
+      video.play().catch((e) => console.warn("Autoplay blocked:", e.message));
+    }
+    return null;
+  }
+
+  // حالة: متصفح لا يدعم HLS
+  console.error("HLS not supported in this browser");
+  const msg = document.createElement("div");
+  msg.textContent = "المتصفح لا يدعم بث HLS";
+  msg.style.cssText =
+    "color:#fff;background:rgba(0,0,0,0.7);padding:12px;" +
+    "text-align:center;font-family:sans-serif;";
+  container.appendChild(msg);
+  return null;
+}
+
+/* ============================================================
+   التشغيل الرئيسي — يقبل كائن الفيديو كاملاً
+   ============================================================ */
+function playVideo(videoData) {
+  window.currentPlayingVideoData = videoData;
+  if (window.isAdhanPlaying) return;
+
+  const n = document.getElementById("mainVideoPlayer");
+  document.getElementById("currentVideoTitle").textContent =
+    videoData.title || "";
+
+  // 1) نظّف كل المشغّلات السابقة فوراً
+  destroyAllHlsInstances();
+  const myGen = ++currentGeneration;
+
+  // 2) وضع الشاشة المقسمة (2-4 قنوات)
+  if (
+    videoData.isSplit &&
+    Array.isArray(videoData.streams) &&
+    videoData.streams.length >= 2
+  ) {
+    const streams = videoData.streams.slice(0, 4);
+    const gridClass = streams.length === 2 ? "grid-2" : "grid-4";
+
+    n.innerHTML = `<div class="split-screen ${gridClass}">${streams
+      .map(
+        (s, i) => `
+      <div class="split-cell" data-stream-index="${i}">
+        <div class="split-media"></div>
+        <div class="split-label">${esc(s.title || "قناة " + (i + 1))}</div>
+      </div>`,
+      )
+      .join("")}</div>`;
+
+    streams.forEach((s, i) => {
+      const cell = n.querySelector(
+        `.split-cell[data-stream-index="${i}"] .split-media`,
+      );
+      if (!cell) return;
+      createStreamPlayer(cell, toProxiedUrl(s.url), {
+        muted: i > 0, // القناة الرئيسية فقط بالصوت
+        autoplay: true,
+        generation: myGen,
+      });
+    });
+    return;
+  }
+
+  // 3) وضع الفيديو الواحد (السلوك القديم)
+  createStreamPlayer(n, toProxiedUrl(videoData.videoUrl), {
+    muted: false,
+    autoplay: true,
+    generation: myGen,
+  });
+}
             async function fetchSourceItems(e) {
                 try {
                     const t = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(e)}`,
@@ -2448,55 +2594,6 @@ document.addEventListener("click", function (e) {
 
         </script
 
-
-  <script>
-    const proxyBase = "https://broad-king-d9ca.gannaharfile.workers.dev/";
-    const originalStreamUrl = "https://live2.alalam.ir/alalam.m3u8";
-    const proxiedUrl = `${proxyBase}?url=${encodeURIComponent(originalStreamUrl)}`;
-
-    console.log("Proxied URL:", proxiedUrl);
-
-    const video = document.getElementById("videoPlayer");
-    const status = document.getElementById("status");
-
-    if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls({ debug: true });
-      hls.loadSource(proxiedUrl);
-      hls.attachMedia(video);
-
-      hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-        console.log("✅ Manifest parsed — levels:", data.levels.length);
-        status.textContent = `جاهز — ${data.levels.length} جودات متاحة`;
-        video.play().catch(e => console.warn("Autoplay blocked:", e));
-      });
-
-      hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
-        console.log("Level loaded:", data.level, data.details);
-      });
-
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        console.error("❌ HLS:", data.type, data.details, "fatal:", data.fatal);
-        status.textContent = `خطأ: ${data.details}`;
-
-        if (data.fatal) {
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            console.warn("Retrying network...");
-            hls.startLoad();
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            console.warn("Recovering media...");
-            hls.recoverMediaError();
-          } else {
-            hls.destroy();
-          }
-        }
-      });
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = proxiedUrl;
-      status.textContent = "تشغيل أصلي (Safari)";
-    } else {
-      status.textContent = "المتصفح لا يدعم HLS";
-    }
-  </script>
 
 
 
