@@ -1269,7 +1269,7 @@ height: clamp(24px, 3vw, 42px);
             }
 
             // 🔹 ضع رابط البروكسي هنا إن وُجد (وإلا اتركه فارغاً)
-            const PROXY_BASE = "";
+            const PROXY_BASE = "https://broad-king-d9ca.gannaharfile.workers.dev/";
 
             /* إنشاء مشغّل واحد (YouTube / HLS / MP4) داخل عنصر */
             function createStreamPlayer(container, streamUrl, options = {}) {
@@ -1302,15 +1302,11 @@ height: clamp(24px, 3vw, 42px);
 
                 // 2) بث HLS (.m3u8)
                 if (r.includes(".m3u8")) {
-                    let streamUrlFinal = r;
-                    if (PROXY_BASE) {
-                        try {
-                            const u = new URL(r);
-                            streamUrlFinal = PROXY_BASE + u.pathname + u.search;
-                        } catch (_) {
-                            streamUrlFinal = PROXY_BASE + "/" + r;
-                        }
-                    }
+    if (r.includes(".m3u8")) {
+        const cleanProxy = PROXY_BASE.replace(/\/+$/, "");
+        const streamUrlFinal = cleanProxy
+            ? `${cleanProxy}?url=${encodeURIComponent(r)}`
+            : r;
 
                     const videoId =
                         "hlsVideo_" + Math.random().toString(36).slice(2);
