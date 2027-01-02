@@ -1268,117 +1268,116 @@ height: clamp(24px, 3vw, 42px);
                 }
             }
 
-            // 🔹 ضع رابط البروكسي هنا إن وُجد (وإلا اتركه فارغاً)
-            const PROXY_BASE = "https://broad-king-d9ca.gannaharfile.workers.dev/";
+           // 🔹 رابط البروكسي الخاص بك على Cloudflare
+const PROXY_BASE = "https://workers.dev";
 
-            /* إنشاء مشغّل واحد (YouTube / HLS / MP4) داخل عنصر */
-            function createStreamPlayer(container, streamUrl, options = {}) {
-                const {
-                    muted = false,
-                    autoplay = true,
-                    generation = currentGeneration,
-                } = options;
+/* إنشاء مشغّل واحد (YouTube / HLS / MP4) داخل عنصر */
+function createStreamPlayer(container, streamUrl, options = {}) {
+    const {
+        muted = false,
+        autoplay = true,
+        generation = currentGeneration,
+    } = options;
 
-                const r = safeLink(streamUrl);
-                if (r === "#") {
-                    container.innerHTML =
-                        '<p style="text-align:center; padding-top:20%; color:#888;">رابط غير صالح</p>';
-                    return;
-                }
+    const r = safeLink(streamUrl);
+    if (r === "#") {
+        container.innerHTML =
+            '<p style="text-align:center; padding-top:20%; color:#888;">رابط غير صالح</p>';
+        return;
+    }
 
-                // 1) يوتيوب
-                const yt = r.match(
-                    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-                );
-                if (yt && yt[1]) {
-                    const muteParam = muted ? "&mute=1" : "";
-                    container.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0&autoplay=${
-                        autoplay ? 1 : 0
-                    }${muteParam}"
-                        allowfullscreen allow="autoplay; encrypted-media"
-                        style="width:100%;height:100%;border:0;"></iframe>`;
-                    return;
-                }
+    // 1) يوتيوب
+    const yt = r.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    );
+    if (yt && yt[1]) {
+        const muteParam = muted ? "&mute=1" : "";
+        container.innerHTML = `<iframe src="https://youtube.com{yt[1]}?rel=0&autoplay=${
+            autoplay ? 1 : 0
+        }${muteParam}"
+            allowfullscreen allow="autoplay; encrypted-media"
+            style="width:100%;height:100%;border:0;"></iframe>`;
+        return;
+    }
 
-                // 2) بث HLS (.m3u8)
-                if (r.includes(".m3u8")) {
+    // 2) بث HLS (.m3u8) عبر البروكسي
     if (r.includes(".m3u8")) {
         const cleanProxy = PROXY_BASE.replace(/\/+$/, "");
         const streamUrlFinal = cleanProxy
             ? `${cleanProxy}?url=${encodeURIComponent(r)}`
             : r;
 
-                    const videoId =
-                        "hlsVideo_" + Math.random().toString(36).slice(2);
-                    container.innerHTML = `<video id="${videoId}" controls playsinline ${
-                        autoplay ? "autoplay" : ""
-                    } ${muted ? "muted" : ""}
-                        referrerpolicy="no-referrer"
-                        style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
-                    const videoEl = document.getElementById(videoId);
+        const videoId = "hlsVideo_" + Math.random().toString(36).slice(2);
+        container.innerHTML = `<video id="${videoId}" controls playsinline ${
+            autoplay ? "autoplay" : ""
+        } ${muted ? "muted" : ""}
+            referrerpolicy="no-referrer"
+            style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
+        const videoEl = document.getElementById(videoId);
 
-                    if (typeof Hls !== "undefined" && Hls.isSupported()) {
-                        const hls = new Hls({
-                            startLevel: -1,
-                            capLevelToPlayerSize: true,
-                            maxBufferLength: 30,
-                            maxMaxBufferLength: 60,
-                            xhrSetup: (xhr) => {
-                                xhr.withCredentials = false;
-                            },
-                        });
-                        activeHlsInstances.push(hls);
-                        hls.loadSource(streamUrlFinal);
-                        hls.attachMedia(videoEl);
-                        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-                            if (generation !== currentGeneration) return;
-                            videoEl.play().catch(() => {});
-                        });
-                        hls.on(Hls.Events.ERROR, (event, data) => {
-                            if (generation !== currentGeneration) return;
-                            if (!data.fatal) return;
-                            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                                try {
-                                    hls.recoverMediaError();
-                                } catch (e) {}
-                                return;
-                            }
-                            container.innerHTML =
-                                '<p style="text-align:center;padding-top:20%;color:#c00;">' +
-                                (PROXY_BASE
-                                    ? "تعذّر الاتصال بالبث عبر البروكسي"
-                                    : "البث محجوب بسبب CORS. يلزم إعداد بروكسي.") +
-                                "</p>";
-                        });
-                    } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-                        videoEl.src = streamUrlFinal;
-                        videoEl.addEventListener("error", () => {
-                            container.innerHTML =
-                                '<p style="text-align:center;padding-top:20%;color:#c00;">تعذّر تشغيل البث المباشر</p>';
-                        });
-                    } else {
-                        container.innerHTML =
-                            '<p style="text-align:center;padding-top:20%;color:#c00;">المتصفح لا يدعم البث المباشر</p>';
-                    }
+        if (typeof Hls !== "undefined" && Hls.isSupported()) {
+            const hls = new Hls({
+                startLevel: -1,
+                capLevelToPlayerSize: true,
+                maxBufferLength: 30,
+                maxMaxBufferLength: 60,
+                xhrSetup: (xhr) => {
+                    xhr.withCredentials = false;
+                },
+            });
+            activeHlsInstances.push(hls);
+            hls.loadSource(streamUrlFinal);
+            hls.attachMedia(videoEl);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                if (generation !== currentGeneration) return;
+                videoEl.play().catch(() => {});
+            });
+            hls.on(Hls.Events.ERROR, (event, data) => {
+                if (generation !== currentGeneration) return;
+                if (!data.fatal) return;
+                if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                    try {
+                        hls.recoverMediaError();
+                    } catch (e) {}
                     return;
                 }
+                container.innerHTML =
+                    '<p style="text-align:center;padding-top:20%;color:#c00;">' +
+                    (PROXY_BASE
+                        ? "تعذّر الاتصال بالبث عبر البروكسي"
+                        : "البث محجوب بسبب CORS. يلزم إعداد بروكسي.") +
+                    "</p>";
+            });
+        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+            videoEl.src = streamUrlFinal;
+            videoEl.addEventListener("error", () => {
+                container.innerHTML =
+                    '<p style="text-align:center;padding-top:20%;color:#c00;">تعذّر تشغيل البث المباشر</p>';
+            });
+        } else {
+            container.innerHTML =
+                '<p style="text-align:center;padding-top:20%;color:#c00;">المتصفح لا يدعم البث المباشر</p>';
+        }
+        return;
+    }
 
-                // 3) روابط Cloudinary المحسّنة
-                let finalUrl = r;
-                if (
-                    r.includes("cloudinary.com") &&
-                    r.includes("/upload/") &&
-                    !r.includes("q_auto")
-                ) {
-                    finalUrl = r.replace("/upload/", "/upload/q_auto,f_auto,w_1280/");
-                }
+    // 3) روابط Cloudinary المحسّنة
+    let finalUrl = r;
+    if (
+        r.includes("cloudinary.com") &&
+        r.includes("/upload/") &&
+        !r.includes("q_auto")
+    ) {
+        finalUrl = r.replace("/upload/", "/upload/q_auto,f_auto,w_1280/");
+    }
 
-                // 4) فيديو عادي
-                container.innerHTML = `<video src="${esc(finalUrl)}" controls playsinline ${
-                    autoplay ? "autoplay" : ""
-                } ${muted ? "muted" : ""} preload="metadata"
-                    style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
-            }
+    // 4) فيديو عادي
+    container.innerHTML = `<video src="${esc(finalUrl)}" controls playsinline ${
+        autoplay ? "autoplay" : ""
+    } ${muted ? "muted" : ""} preload="metadata"
+        style="width:100%;height:100%;background:#000;object-fit:contain;"></video>`;
+}
+
 
             /* التشغيل الرئيسي — يقبل كائن الفيديو كاملاً */
             function playVideo(videoData) {
