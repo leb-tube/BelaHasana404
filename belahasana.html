@@ -1406,7 +1406,15 @@ function toProxiedUrl(url) {
    ============================================================ */
 let currentGeneration = 0;
 const activeHlsInstances = new Set();
-
+function esc(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[c]);
+}
 function destroyAllHlsInstances() {
   activeHlsInstances.forEach((hls) => {
     try {
